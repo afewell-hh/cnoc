@@ -1,0 +1,287 @@
+<!-- Common CRD Template Enhancements -->
+<!-- This template provides reusable patterns for enhancing all CRD list templates -->
+
+{{/* Breadcrumb Template Pattern */}}
+{{define "crd_breadcrumbs"}}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a href="/" title="Dashboard"><i class="bi bi-house"></i> Home</a>
+        </li>
+        <li class="breadcrumb-item">
+            <a href="/crds" title="All CRDs">CRDs</a>
+        </li>
+        <li class="breadcrumb-item">
+            <a href="#" class="text-decoration-none" title="{{.APIGroup}} Resources">{{.APIGroup}}</a>
+        </li>
+        <li class="breadcrumb-item active" aria-current="page">{{.ResourceName}}</li>
+    </ol>
+</nav>
+{{end}}
+
+{{/* Enhanced Help Section Pattern */}}
+{{define "crd_help_section"}}
+<div class="card mb-4 border-info">
+    <div class="card-header bg-info bg-opacity-10">
+        <div class="d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-question-circle-fill text-info fs-5 me-2"></i>
+                <h6 class="mb-0 fw-bold">{{.HelpTitle}}</h6>
+            </div>
+            <button class="btn btn-sm btn-outline-info" type="button" data-bs-toggle="collapse" 
+                    data-bs-target="#{{.ResourceType}}HelpSection" aria-expanded="false">
+                <i class="bi bi-chevron-down" id="helpToggleIcon"></i> Learn More
+            </button>
+        </div>
+    </div>
+    <div class="collapse" id="{{.ResourceType}}HelpSection">
+        <div class="card-body">
+            {{.HelpContent}}
+        </div>
+    </div>
+</div>
+{{end}}
+
+{{/* Enhanced Filter Section Pattern */}}
+{{define "crd_filter_section"}}
+<div class="card mb-4 border-primary bg-primary bg-opacity-5">
+    <div class="card-header border-bottom-0 bg-primary bg-opacity-10">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h6 class="mb-0 fw-bold">
+                    <i class="bi bi-funnel-fill text-primary"></i> Advanced Filters & Search
+                </h6>
+            </div>
+            <div class="col-md-6 text-end">
+                <div class="btn-group btn-group-sm" role="group">
+                    <button class="btn btn-outline-success" onclick="saveCurrentFilter()" title="Save current filter set">
+                        <i class="bi bi-bookmark-plus"></i> Save Filter
+                    </button>
+                    <div class="btn-group btn-group-sm" role="group">
+                        <button class="btn btn-outline-info dropdown-toggle" type="button" 
+                                data-bs-toggle="dropdown" aria-expanded="false" title="Load saved filters">
+                            <i class="bi bi-bookmark-check"></i> Saved Filters
+                        </button>
+                        <ul class="dropdown-menu" id="saved-filters-menu">
+                            <li><a class="dropdown-item text-muted" href="#"><i>No saved filters yet</i></a></li>
+                        </ul>
+                    </div>
+                    <button class="btn btn-outline-warning" onclick="clearAllFilters()" title="Clear all active filters">
+                        <i class="bi bi-x-circle"></i> Clear All
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="card-body">
+        {{.FilterContent}}
+        
+        <!-- Filter Status and Active Filter Tags -->
+        <div class="row mt-3" id="active-filters-row" style="display: none;">
+            <div class="col-12">
+                <div class="d-flex align-items-center">
+                    <span class="fw-semibold text-muted me-2">Active Filters:</span>
+                    <div id="active-filter-tags" class="d-flex flex-wrap gap-1"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{{end}}
+
+{{/* Enhanced Table Header Pattern */}}
+{{define "crd_table_header"}}
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-light border-0 d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center">
+            <h6 class="mb-0 fw-bold">
+                <i class="bi bi-table text-primary"></i> {{.ResourceName}} Resources
+            </h6>
+            <span class="badge bg-secondary ms-2" id="filtered-count-badge">{{.TotalCount}} total</span>
+        </div>
+        <div class="d-flex gap-2">
+            <!-- Quick Action Buttons -->
+            <div class="btn-group btn-group-sm" role="group">
+                <button class="btn btn-outline-primary" onclick="refresh{{.ResourceType}}List()" title="Refresh data">
+                    <i class="bi bi-arrow-clockwise"></i> Refresh
+                </button>
+                <button class="btn btn-outline-success" onclick="bulkValidate{{.ResourceType}}s()" 
+                        title="Validate selected items" id="bulk-validate-btn" disabled>
+                    <i class="bi bi-check2-square"></i> Validate Selected
+                </button>
+                <button class="btn btn-outline-info" onclick="bulkSync{{.ResourceType}}s()" 
+                        title="Sync selected items" id="bulk-sync-btn" disabled>
+                    <i class="bi bi-arrow-repeat"></i> Sync Selected
+                </button>
+            </div>
+            <!-- Export Options -->
+            <div class="dropdown">
+                <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" 
+                        data-bs-toggle="dropdown" title="Export options">
+                    <i class="bi bi-download"></i> Export
+                </button>
+                <ul class="dropdown-menu">
+                    <li><h6 class="dropdown-header">Export Format</h6></li>
+                    <li><a class="dropdown-item" href="#" onclick="export{{.ResourceType}}s('csv')">
+                        <i class="bi bi-file-earmark-spreadsheet text-success me-2"></i>CSV Spreadsheet
+                    </a></li>
+                    <li><a class="dropdown-item" href="#" onclick="export{{.ResourceType}}s('json')">
+                        <i class="bi bi-file-earmark-code text-info me-2"></i>JSON Data
+                    </a></li>
+                    <li><a class="dropdown-item" href="#" onclick="export{{.ResourceType}}s('yaml')">
+                        <i class="bi bi-file-earmark-text text-warning me-2"></i>YAML Config
+                    </a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+{{end}}
+
+{{/* JavaScript Common Functions Pattern */}}
+{{define "crd_common_js"}}
+<script>
+// Common JavaScript functions for enhanced CRD templates
+// Provides consistent UX across all CRD resource types
+
+// Global state management
+let savedFilters = JSON.parse(localStorage.getItem('{{.storageKey}}-saved-filters') || '[]');
+let currentFilterState = {};
+
+// Initialize enhanced features
+document.addEventListener('DOMContentLoaded', function() {
+    initializeTooltips();
+    initializeSavedFilters();
+    initializeAdvancedFiltering();
+    initializeBulkOperations();
+    updateFilterStatus();
+});
+
+// Initialize Bootstrap tooltips
+function initializeTooltips() {
+    const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+    const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl));
+}
+
+// Show notification to user
+function showNotification(message, type = 'info') {
+    const alertClass = {
+        'success': 'alert-success',
+        'info': 'alert-info', 
+        'warning': 'alert-warning',
+        'error': 'alert-danger'
+    }[type] || 'alert-info';
+    
+    const notification = document.createElement('div');
+    notification.className = `alert ${alertClass} alert-dismissible fade show position-fixed`;
+    notification.style.cssText = 'top: 20px; right: 20px; z-index: 1050; min-width: 300px;';
+    notification.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    // Auto-dismiss after 5 seconds
+    setTimeout(() => {
+        if (notification.parentNode) {
+            notification.remove();
+        }
+    }, 5000);
+}
+
+// Update filter status and active filter tags
+function updateFilterStatus() {
+    const activeFiltersRow = document.getElementById('active-filters-row');
+    const activeFilterTags = document.getElementById('active-filter-tags');
+    const filteredCountBadge = document.getElementById('filtered-count-badge');
+    
+    // Collect active filters (this should be customized per resource type)
+    const filters = collectActiveFilters();
+    
+    // Filter out empty values
+    const activeFilters = Object.entries(filters).filter(([key, value]) => value);
+    
+    // Update display
+    if (activeFilters.length > 0) {
+        activeFiltersRow.style.display = 'block';
+        activeFilterTags.innerHTML = activeFilters.map(([key, value]) => 
+            `<span class="badge bg-primary me-1">
+                ${key}: ${value}
+                <button type="button" class="btn-close btn-close-white" style="font-size: 0.6em;" 
+                        onclick="clearSingleFilter('${key.toLowerCase().replace(' ', '-')}')" 
+                        aria-label="Remove filter"></button>
+            </span>`
+        ).join('');
+    } else {
+        activeFiltersRow.style.display = 'none';
+    }
+    
+    // Update filtered count
+    const visibleRows = Array.from(document.querySelectorAll('{{.tableSelector}} tbody tr'))
+                           .filter(row => row.style.display !== 'none').length;
+    const totalRows = document.querySelectorAll('{{.tableSelector}} tbody tr').length;
+    
+    if (visibleRows === totalRows) {
+        filteredCountBadge.textContent = `${totalRows} total`;
+        filteredCountBadge.className = 'badge bg-secondary ms-2';
+    } else {
+        filteredCountBadge.textContent = `${visibleRows} of ${totalRows} shown`;
+        filteredCountBadge.className = 'badge bg-primary ms-2';
+    }
+}
+
+// Initialize bulk operations
+function initializeBulkOperations() {
+    const selectAllCheckbox = document.getElementById('select-all-{{.resourceType}}s');
+    const itemCheckboxes = document.querySelectorAll('.{{.resourceType}}-checkbox');
+    
+    if (!selectAllCheckbox || itemCheckboxes.length === 0) return;
+    
+    // Select all functionality
+    selectAllCheckbox.addEventListener('change', function() {
+        itemCheckboxes.forEach(checkbox => {
+            if (checkbox.closest('tr').style.display !== 'none') {
+                checkbox.checked = this.checked;
+            }
+        });
+        updateBulkActionButtons();
+    });
+    
+    // Individual checkbox functionality
+    itemCheckboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+            const visibleCheckboxes = Array.from(itemCheckboxes).filter(cb => 
+                cb.closest('tr').style.display !== 'none'
+            );
+            const checkedCheckboxes = visibleCheckboxes.filter(cb => cb.checked);
+            
+            selectAllCheckbox.checked = checkedCheckboxes.length === visibleCheckboxes.length;
+            selectAllCheckbox.indeterminate = checkedCheckboxes.length > 0 && 
+                                           checkedCheckboxes.length < visibleCheckboxes.length;
+            updateBulkActionButtons();
+        });
+    });
+}
+
+// Update bulk action button states
+function updateBulkActionButtons() {
+    const checkedBoxes = document.querySelectorAll('.{{.resourceType}}-checkbox:checked');
+    const bulkValidateBtn = document.getElementById('bulk-validate-btn');
+    const bulkSyncBtn = document.getElementById('bulk-sync-btn');
+    
+    if (!bulkValidateBtn || !bulkSyncBtn) return;
+    
+    const hasSelection = checkedBoxes.length > 0;
+    bulkValidateBtn.disabled = !hasSelection;
+    bulkSyncBtn.disabled = !hasSelection;
+    
+    if (hasSelection) {
+        bulkValidateBtn.innerHTML = `<i class="bi bi-check2-square"></i> Validate ${checkedBoxes.length} Selected`;
+        bulkSyncBtn.innerHTML = `<i class="bi bi-arrow-repeat"></i> Sync ${checkedBoxes.length} Selected`;
+    } else {
+        bulkValidateBtn.innerHTML = `<i class="bi bi-check2-square"></i> Validate Selected`;
+        bulkSyncBtn.innerHTML = `<i class="bi bi-arrow-repeat"></i> Sync Selected`;
+    }
+}
+</script>
+{{end}}

@@ -1,10 +1,130 @@
 {{define "title"}}Connections{{end}}
 
+{{define "breadcrumbs"}}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a href="/" title="Dashboard"><i class="bi bi-house"></i> Home</a>
+        </li>
+        <li class="breadcrumb-item">
+            <a href="/crds" title="All CRDs">CRDs</a>
+        </li>
+        <li class="breadcrumb-item">
+            <a href="#" class="text-decoration-none" title="Wiring API Resources">Wiring API</a>
+        </li>
+        <li class="breadcrumb-item active" aria-current="page">Connections</li>
+    </ol>
+</nav>
+{{end}}
+
 {{define "content"}}
-<!-- Connection List Page - Traditional Networking Professional Focused -->
+<!-- Connection List Page - Enhanced UX for Networking Professionals -->
 <div class="container-fluid">
     <div class="row">
         <div class="col-12">
+            <!-- Enhanced Help Section (Collapsible) -->
+            <div class="card mb-4 border-info">
+                <div class="card-header bg-info bg-opacity-10">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-question-circle-fill text-info fs-5 me-2"></i>
+                            <h6 class="mb-0 fw-bold">What are Network Connections?</h6>
+                        </div>
+                        <button class="btn btn-sm btn-outline-info" type="button" data-bs-toggle="collapse" 
+                                data-bs-target="#connectionHelpSection" aria-expanded="false" aria-controls="connectionHelpSection">
+                            <i class="bi bi-chevron-down" id="helpToggleIcon"></i> Learn More
+                        </button>
+                    </div>
+                </div>
+                <div class="collapse" id="connectionHelpSection">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <h6 class="fw-bold mb-3"><i class="bi bi-lightbulb text-warning me-2"></i>Connection Fundamentals</h6>
+                                <p class="mb-3">
+                                    Network Connections define <strong>physical and logical links</strong> in the network topology. 
+                                    Each connection specifies endpoints, port assignments, and link characteristics for 
+                                    <span class="badge bg-info">Layer 1</span> and <span class="badge bg-info">Layer 2</span> connectivity.
+                                </p>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="card border-0 bg-light">
+                                            <div class="card-body py-2">
+                                                <h6 class="card-title mb-2"><i class="bi bi-gear-fill text-primary me-2"></i>Connection Types</h6>
+                                                <ul class="list-unstyled mb-0">
+                                                    <li class="mb-1">
+                                                        <span class="badge bg-success me-2" data-bs-toggle="tooltip" title="Connect servers to leaf switches">Server</span>
+                                                        Host to Switch Links
+                                                    </li>
+                                                    <li class="mb-1">
+                                                        <span class="badge bg-primary me-2" data-bs-toggle="tooltip" title="Inter-switch links (spine-leaf topology)">Fabric</span>
+                                                        Inter-Switch Links
+                                                    </li>
+                                                    <li class="mb-1">
+                                                        <span class="badge bg-warning me-2" data-bs-toggle="tooltip" title="Connections to external networks">External</span>
+                                                        External Network Links
+                                                    </li>
+                                                    <li class="mb-1">
+                                                        <span class="badge bg-secondary me-2" data-bs-toggle="tooltip" title="Multi-chassis link aggregation">MCLAG</span>
+                                                        Redundant Link Groups
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="card border-0 bg-light">
+                                            <div class="card-body py-2">
+                                                <h6 class="card-title mb-2"><i class="bi bi-speedometer text-success me-2"></i>Link Speeds</h6>
+                                                <ul class="list-unstyled mb-0">
+                                                    <li class="mb-1">
+                                                        <i class="bi bi-ethernet text-info me-2"></i>
+                                                        <strong>1G/10G</strong> - Server access ports
+                                                    </li>
+                                                    <li class="mb-1">
+                                                        <i class="bi bi-router text-primary me-2"></i>
+                                                        <strong>25G/40G</strong> - Leaf uplinks
+                                                    </li>
+                                                    <li class="mb-1">
+                                                        <i class="bi bi-diagram-3 text-warning me-2"></i>
+                                                        <strong>100G</strong> - Spine interconnects
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card border-success bg-success bg-opacity-10">
+                                    <div class="card-body">
+                                        <h6 class="card-title text-success mb-3"><i class="bi bi-check2-circle me-2"></i>Best Practices</h6>
+                                        <div class="d-flex flex-column gap-2">
+                                            <div class="d-flex align-items-center">
+                                                <span class="badge bg-primary me-2">Naming</span>
+                                                <small>Use descriptive connection names</small>
+                                            </div>
+                                            <div class="d-flex align-items-center">
+                                                <span class="badge bg-success me-2">Speed</span>
+                                                <small>Match link speeds on both ends</small>
+                                            </div>
+                                            <div class="d-flex align-items-center">
+                                                <span class="badge bg-warning me-2">Redundancy</span>
+                                                <small>Use MCLAG for critical paths</small>
+                                            </div>
+                                            <div class="d-flex align-items-center">
+                                                <span class="badge bg-info me-2">Testing</span>
+                                                <small>Validate connections after creation</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <!-- Page Header -->
             <div class="d-flex justify-content-between align-items-center mb-4">
                 <div>
