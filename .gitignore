@@ -1,0 +1,83 @@
+# Binaries for programs and plugins
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Test binary, built with `go test -c`
+*.test
+
+# Output of the go coverage tool
+*.out
+
+# Go workspace file
+go.work
+
+# Binary output
+cnoc
+cnoc-bin
+main
+/bin/
+/dist/
+
+# IDE specific files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS specific files
+.DS_Store
+Thumbs.db
+
+# Environment files
+.env
+.env.local
+*.env
+
+# Configuration files with secrets
+config.local.yaml
+config.prod.yaml
+secrets/
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Log files
+*.log
+logs/
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Build artifacts
+build/
+target/
+
+# Vendor directory (if not using modules)
+vendor/
+
+# Coverage reports
+coverage/
+*.coverprofile
+
+# Profiling data
+*.prof
+*.cpu
+*.mem
+
+# Generated files
+*.generated.go
+*_gen.go
+
+# Development databases
+postgres-data/
+redis-data/
+
+archive/

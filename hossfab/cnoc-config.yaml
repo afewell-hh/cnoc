@@ -1,0 +1,74 @@
+apiVersion: hoss.hedgehog.com/v1beta1
+kind: CNOCConfiguration
+metadata:
+    name: cnoc-development
+    namespace: cnoc
+spec:
+    mode: development
+    version: 1.0.0
+    mdd_compliance: standard
+    deployment_mode: k3s_direct
+    environment: development
+    bootstrap:
+        hostname: cnoc-controller
+        timezone: UTC
+        sudo_required: true
+    networking:
+        cluster:
+            cidr: 10.42.0.0/16
+            service_cidr: 10.43.0.0/16
+            dns_cluster_ip: 10.43.0.10
+        management:
+            interface: enp1s0
+            ip: dhcp
+            port: "6443"
+    storage:
+        persistent_volume_size: 50Gi
+        storage_class: local-path
+        backup_retention: 7d
+    components:
+        adminer:
+            enabled: true
+            version: latest
+            configuration:
+                port: 8081
+        cnoc_api:
+            enabled: true
+            version: latest
+            configuration:
+                base_url: http://localhost:8080
+                database_url: postgres://cnoc:cnoc@cnoc-postgres:5432/cnoc?sslmode=disable
+                log_level: debug
+                redis_url: redis://cnoc-redis:6379/0
+                server_address: :8080
+        postgresql:
+            enabled: true
+            version: 15-alpine
+            configuration:
+                database: cnoc
+                password: cnoc
+                port: 5432
+                username: cnoc
+        redis:
+            enabled: true
+            version: 7-alpine
+            configuration:
+                appendonly: true
+                port: 6379
+    development:
+        auto_reload: true
+        debug_mode: true
+        test_data: true
+        hot_reload_paths:
+            - /cnoc/internal
+            - /cnoc/cmd
+        port_forwarding:
+            - local: 8080
+              remote: 8080
+              service: cnoc-api
+            - local: 5432
+              remote: 5432
+              service: cnoc-postgres
+            - local: 6379
+              remote: 6379
+              service: cnoc-redis

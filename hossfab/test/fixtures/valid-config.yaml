@@ -1,0 +1,91 @@
+documents:
+  - apiVersion: hoss.hedgehog.com/v1beta1
+    kind: HOSSConfiguration
+    metadata:
+      name: example-config
+      namespace: hoss
+    spec:
+      mode: enterprise
+      version: v1.0.0
+      components:
+        argocd:
+          enabled: true
+          version: v2.8.4
+        prometheus:
+          enabled: true
+          version: v2.45.0
+        grafana:
+          enabled: true
+          version: v10.1.0
+        cert-manager:
+          enabled: true
+          version: v1.13.0
+  - apiVersion: hoss.hedgehog.com/v1beta1
+    kind: HOSSControlNode
+    metadata:
+      name: control-node
+      namespace: hoss
+    spec:
+      bootstrap:
+        disk: /dev/sda
+        hostname: hoss-control
+      networking:
+        management:
+          interface: eth0
+          ip: 192.168.1.100
+          netmask: 255.255.255.0
+          gateway: 192.168.1.1
+          dns:
+            - 8.8.8.8
+            - 8.8.4.4
+      storage:
+        root_size: 50Gi
+        persistent_volume_size: 100Gi
+        encryption: true
+      hardware:
+        cpu_cores: 4
+        memory: 8Gi
+        disk_type: ssd
+      security:
+        secureBoot: true
+        tpmRequired: true
+        fipsMode: false
+  - apiVersion: hoss.hedgehog.com/v1beta1
+    kind: HOSSEnterpriseConfig
+    metadata:
+      name: enterprise-config
+      namespace: hoss
+    spec:
+      authentication:
+        provider: ldap
+        ldap:
+          servers:
+            - host: ldap.example.com
+              port: 636
+              use_tls: true
+              tls_config:
+                verify_peer: true
+          bind_dn: cn=admin,dc=example,dc=com
+          search_base: dc=example,dc=com
+          search_filter: (uid=%s)
+        mfa:
+          enabled: true
+          providers:
+            - type: totp
+              issuer: HOSS
+      security:
+        secureBoot: true
+        tpmRequired: true
+        fipsMode: true
+      monitoring:
+        external_prometheus: http://prometheus.monitoring.svc.cluster.local:9090
+        metrics:
+          retention: 30d
+          scrape_interval: 15s
+        alerting:
+          enabled: true
+          webhook_url: https://alerts.example.com/webhook
+        health_checks:
+          enabled: true
+          interval: 30s
+          timeout: 10s

@@ -1,0 +1,254 @@
+# HOSS Hossfab CLI Build System
+# Following ONF Just-based methodology with enterprise enhancements
+
+# Default recipe
+default:
+    @just --list
+
+# Development environment setup
+init:
+    @echo "Initializing HOSS development environment..."
+    @mkdir -p .hoss/{cache,artifacts,registry,templates,schemas}
+    @just setup-registry
+    @just download-base-images
+    @just setup-templates
+    @just setup-schemas
+
+# Setup local registry for air-gapped development
+setup-registry:
+    @echo "Setting up local OCI registry..."
+    @docker run -d --name hoss-registry -p 5000:5000 \
+        -v hoss-registry:/var/lib/registry \
+        registry:2 || echo "Registry already running"
+
+# Download base system images
+download-base-images:
+    @echo "Downloading Flatcar Container Linux base..."
+    @mkdir -p .hoss/cache
+    @if [ ! -f .hoss/cache/flatcar-base.iso ]; then \
+        curl -L https://stable.release.flatcar-linux.net/amd64-usr/current/flatcar_production_iso_image.iso \
+            -o .hoss/cache/flatcar-base.iso; \
+    fi
+
+# Setup configuration templates
+setup-templates:
+    @echo "Setting up configuration templates..."
+    @mkdir -p .hoss/templates
+    @just create-template enterprise
+    @just create-template minimal
+    @just create-template development
+
+# Setup JSON schemas
+setup-schemas:
+    @echo "Setting up JSON schemas..."
+    @mkdir -p .hoss/schemas
+    @just create-schema hoss-control-node
+    @just create-schema hoss-configuration
+    @just create-schema hoss-enterprise-config
+
+# Build hossfab CLI
+build:
+    @echo "Building hossfab CLI..."
+    @go build -ldflags "-X main.version=$(git describe --tags --always --dirty)" \
+        -o bin/hossfab main.go
+
+# Build with race detection (development)
+build-dev:
+    @echo "Building hossfab CLI with race detection..."
+    @go build -race -ldflags "-X main.version=$(git describe --tags --always --dirty)" \
+        -o bin/hossfab-dev main.go
+
+# Install hossfab CLI
+install:
+    @echo "Installing hossfab CLI..."
+    @go install -ldflags "-X main.version=$(git describe --tags --always --dirty)" .
+
+# Test hossfab CLI
+test:
+    @echo "Running tests..."
+    @go test -v ./...
+
+# Test with coverage
+test-coverage:
+    @echo "Running tests with coverage..."
+    @go test -v -race -coverprofile=coverage.out ./...
+    @go tool cover -html=coverage.out -o coverage.html
+    @echo "Coverage report generated: coverage.html"
+
+# Run integration tests
+test-integration:
+    @echo "Running integration tests..."
+    @go test -v -tags=integration ./test/integration/...
+
+# Run linting
+lint:
+    @echo "Running linting..."
+    @golangci-lint run --enable-all --disable=exhaustivestruct,exhaustruct,gochecknoglobals,gochecknoinits,gomnd,paralleltest,testpackage,wrapcheck,nlreturn,wsl,gofumpt,gci,godox,goerr113,varnamelen,funlen,cyclop,gocognit,maintidx,nestif,lll,interfacer,maligned,scopelint,dupl,goconst,misspell,unparam,prealloc,gocyclo
+
+# Format code
+fmt:
+    @echo "Formatting code..."
+    @gofmt -s -w .
+    @goimports -w .
+
+# Tidy dependencies
+tidy:
+    @echo "Tidying dependencies..."
+    @go mod tidy
+
+# Generate code
+generate:
+    @echo "Generating code..."
+    @go generate ./...
+
+# Validate configuration
+validate config="hoss.yaml":
+    @echo "Validating configuration: {{config}}"
+    @./bin/hossfab validate --config {{config}} --strict
+
+# Build HEMC components
+build-components config="hoss.yaml":
+    @echo "Building HEMC components..."
+    @./bin/hossfab components validate --config {{config}}
+
+# Generate bootable ISO
+build-iso config="hoss.yaml" output="hoss-enterprise.iso":
+    @echo "Generating bootable ISO..."
+    @just validate {{config}}
+    @just build-components {{config}}
+    @./bin/hossfab build iso --config {{config}} --output {{output}}
+
+# Test generated ISO
+test-iso iso="hoss-enterprise.iso" platform="qemu":
+    @echo "Testing ISO on {{platform}}..."
+    @./bin/hossfab build test --iso {{iso}} --platform {{platform}} --timeout 30m
+
+# Air-gapped deployment preparation
+air-gap-prepare config="hoss.yaml" registry="registry.company.com":
+    @echo "Preparing air-gapped deployment..."
+    @./bin/hossfab enterprise air-gap prepare --config {{config}} --registry {{registry}}
+
+# Package hossfab for distribution
+package:
+    @echo "Packaging hossfab..."
+    @goreleaser build --snapshot --clean
+
+# Clean build artifacts
+clean:
+    @echo "Cleaning build artifacts..."
+    @rm -rf bin/ dist/ coverage.out coverage.html
+    @rm -rf .hoss/artifacts/*
+    @docker system prune -f
+
+# Development workflow
+dev config="hoss.yaml":
+    @echo "Starting development workflow..."
+    @just build-dev
+    @just validate {{config}}
+    @just build-components {{config}}
+    @just build-iso {{config}} "hoss-dev.iso"
+    @just test-iso "hoss-dev.iso" "qemu"
+
+# Release workflow
+release version:
+    @echo "Releasing version {{version}}..."
+    @git tag {{version}}
+    @goreleaser release --clean
+
+# Create template files
+create-template name:
+    @echo "Creating template: {{name}}"
+    @cat > .hoss/templates/{{name}}.yaml << 'EOF'
+    metadata:
+      name: "{{name}}"
+      description: "{{name}} configuration template"
+      version: "1.0.0"
+    defaults:
+      mode: "production"
+      components:
+        argocd:
+          enabled: true
+        prometheus:
+          enabled: true
+        grafana:
+          enabled: true
+    EOF
+
+# Create schema files
+create-schema name:
+    @echo "Creating schema: {{name}}"
+    @cat > .hoss/schemas/{{name}}.json << 'EOF'
+    {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "title": "{{name}} schema",
+      "description": "JSON schema for {{name}}",
+      "properties": {
+        "apiVersion": {
+          "type": "string",
+          "enum": ["hoss.hedgehog.com/v1beta1"]
+        },
+        "kind": {
+          "type": "string"
+        },
+        "metadata": {
+          "type": "object",
+          "properties": {
+            "name": {"type": "string"},
+            "namespace": {"type": "string"}
+          },
+          "required": ["name", "namespace"]
+        },
+        "spec": {
+          "type": "object"
+        }
+      },
+      "required": ["apiVersion", "kind", "metadata", "spec"]
+    }
+    EOF
+
+# Docker operations
+docker-build:
+    @echo "Building Docker image..."
+    @docker build -t hossfab:latest .
+
+docker-run:
+    @echo "Running Docker container..."
+    @docker run -it --rm -v $(pwd):/workspace hossfab:latest
+
+# Security scanning
+security-scan:
+    @echo "Running security scan..."
+    @gosec ./...
+    @govulncheck ./...
+
+# Benchmark tests
+benchmark:
+    @echo "Running benchmarks..."
+    @go test -bench=. -benchmem ./...
+
+# Performance profiling
+profile:
+    @echo "Running performance profiling..."
+    @go test -cpuprofile=cpu.prof -memprofile=mem.prof -bench=. ./...
+    @go tool pprof cpu.prof
+    @go tool pprof mem.prof
+
+# Documentation generation
+docs:
+    @echo "Generating documentation..."
+    @go run ./cmd/docs/main.go
+
+# Help documentation
+help:
+    @echo "HOSS Hossfab CLI Build System"
+    @echo ""
+    @echo "Common commands:"
+    @echo "  just init                  - Initialize development environment"
+    @echo "  just build                 - Build hossfab CLI"
+    @echo "  just test                  - Run tests"
+    @echo "  just build-iso             - Generate bootable ISO"
+    @echo "  just clean                 - Clean build artifacts"
+    @echo "  just dev                   - Development workflow"
+    @echo ""
+    @echo "For more commands, run: just --list"
