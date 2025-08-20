@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/gorilla/mux"
@@ -21,6 +22,7 @@ import (
 type TemplateData struct {
 	ActivePage      string
 	ContentTemplate string
+	PageTitle       string          // Added for page title display
 	Stats           DashboardStats
 	RecentActivity  []Activity
 	Fabrics         []Fabric
@@ -30,7 +32,14 @@ type TemplateData struct {
 	DriftSpotlight  DriftSpotlight
 	DriftSummary    DriftSummary    // Added for drift detection template
 	DriftResources  []DriftResource // Added for drift detection template
+	Breadcrumbs     []Breadcrumb    // Added for breadcrumb navigation
 	Data            interface{}
+}
+
+// Breadcrumb represents a breadcrumb item
+type Breadcrumb struct {
+	Name string
+	URL  string
 }
 
 // DashboardStats holds dashboard statistics
@@ -40,14 +49,19 @@ type DashboardStats struct {
 	InSyncCount    int
 	DriftCount     int
 	VPCCount       int
+	ActiveVPCCount int
 	SwitchCount    int
+	ActiveSwitchCount int
 	TotalFabrics   int
 	TotalCRDs      int
 	ConnectionCount int
+	ActiveConnectionCount int
 	
 	// VPC API Group stats
 	ServerCount               int
+	ServerConnectionCount     int
 	ExternalSystemCount       int
+	ExternalCount             int
 	ExternalAttachmentCount   int
 	ExternalPeeringCount      int
 	
@@ -166,9 +180,9 @@ func getExecutableDir() (string, error) {
 func resolveTemplatePath() (string, error) {
 	// Priority-based template path search with fallbacks
 	templatePaths := []string{
-		"web/templates/*.html",                                            // Current working directory (cnoc/)
-		"cnoc/web/templates/*.html",                                       // From project root
-		"/home/ubuntu/cc/hedgehog-netbox-plugin/cnoc/web/templates/*.html", // Absolute fallback
+		"web/templates/*.html",                                    // Current working directory
+		"/home/ubuntu/cc/cnoc/web/templates/*.html",               // Correct absolute path
+		"cnoc/web/templates/*.html",                               // From project root (if running from parent)
 	}
 	
 	// Add executable-relative path if possible
@@ -252,6 +266,36 @@ func NewWebHandlerWithTemplatePath(metricsCollector *monitoring.MetricsCollector
 	templates, err := template.ParseGlob(templatePattern)
 	if err != nil {
 		return nil, fmt.Errorf("failed to parse templates from %s: %v", templatePattern, err)
+	}
+	
+	// Also parse templates from crds subdirectory
+	// Extract base directory from pattern and handle both relative and absolute paths
+	baseDir := strings.TrimSuffix(templatePattern, "*.html")
+	crdsPattern := baseDir + "crds/*.html"
+	log.Printf("🔍 Attempting to load CRD templates from: %s", crdsPattern)
+	
+	// Attempt to load CRD templates and merge with main templates
+	crdsTemplates, err2 := template.ParseGlob(crdsPattern)
+	if err2 == nil && len(crdsTemplates.Templates()) > 0 {
+		// Parse crds templates with the existing template set to merge them
+		templates, err2 = templates.ParseGlob(crdsPattern)
+		if err2 == nil {
+			log.Printf("✅ Successfully merged CRD templates from %s", crdsPattern)
+			// Count and list CRD templates
+			crdCount := 0
+			for _, tmpl := range templates.Templates() {
+				if strings.HasSuffix(tmpl.Name(), "_list.html") {
+					crdCount++
+					log.Printf("  ✅ Loaded CRD template: %s", tmpl.Name())
+				}
+			}
+			log.Printf("📊 Total CRD templates loaded: %d", crdCount)
+		} else {
+			log.Printf("⚠️ Failed to merge CRD templates: %v", err2)
+		}
+	} else {
+		log.Printf("⚠️ Could not load CRD templates from %s: %v", crdsPattern, err2)
+		log.Printf("💡 This may be expected if CRD templates are in a different location")
 	}
 
 	// Validate template count (minimum 10 templates expected)
@@ -989,7 +1033,7 @@ func (h *WebHandler) HandleServerList(w http.ResponseWriter, r *http.Request) {
 		},
 	}
 
-	h.renderTemplate(w, "crds/servers_list", data)
+	h.renderTemplate(w, "servers_list", data)
 }
 
 // HandleExternalSystemList renders the external system list page
@@ -1014,7 +1058,7 @@ func (h *WebHandler) HandleExternalSystemList(w http.ResponseWriter, r *http.Req
 		},
 	}
 
-	h.renderTemplate(w, "crds/external_systems_list", data)
+	h.renderTemplate(w, "external_systems_list", data)
 }
 
 // HandleExternalAttachmentList renders the external attachment list page
@@ -1039,7 +1083,7 @@ func (h *WebHandler) HandleExternalAttachmentList(w http.ResponseWriter, r *http
 		},
 	}
 
-	h.renderTemplate(w, "crds/external_attachments_list", data)
+	h.renderTemplate(w, "external_attachments_list", data)
 }
 
 // HandleExternalPeeringList renders the external peering list page
@@ -1064,7 +1108,7 @@ func (h *WebHandler) HandleExternalPeeringList(w http.ResponseWriter, r *http.Re
 		},
 	}
 
-	h.renderTemplate(w, "crds/external_peerings_list", data)
+	h.renderTemplate(w, "external_peerings_list", data)
 }
 
 // HandleIPv4NamespaceList renders the IPv4 namespace list page
@@ -1089,7 +1133,7 @@ func (h *WebHandler) HandleIPv4NamespaceList(w http.ResponseWriter, r *http.Requ
 		},
 	}
 
-	h.renderTemplate(w, "crds/ipv4_namespaces_list", data)
+	h.renderTemplate(w, "ipv4_namespaces_list", data)
 }
 
 // HandleVPCAttachmentList renders the VPC attachment list page
@@ -1114,7 +1158,7 @@ func (h *WebHandler) HandleVPCAttachmentList(w http.ResponseWriter, r *http.Requ
 		},
 	}
 
-	h.renderTemplate(w, "crds/vpc_attachments_list", data)
+	h.renderTemplate(w, "vpc_attachments_list", data)
 }
 
 // HandleVPCPeeringList renders the VPC peering list page
@@ -1139,7 +1183,7 @@ func (h *WebHandler) HandleVPCPeeringList(w http.ResponseWriter, r *http.Request
 		},
 	}
 
-	h.renderTemplate(w, "crds/vpc_peerings_list", data)
+	h.renderTemplate(w, "vpc_peerings_list", data)
 }
 
 // HandleSwitchGroupList renders the switch group list page
@@ -1164,7 +1208,7 @@ func (h *WebHandler) HandleSwitchGroupList(w http.ResponseWriter, r *http.Reques
 		},
 	}
 
-	h.renderTemplate(w, "crds/switch_groups_list", data)
+	h.renderTemplate(w, "switch_groups_list", data)
 }
 
 // HandleVLANNamespaceList renders the VLAN namespace list page
@@ -1189,7 +1233,7 @@ func (h *WebHandler) HandleVLANNamespaceList(w http.ResponseWriter, r *http.Requ
 		},
 	}
 
-	h.renderTemplate(w, "crds/vlan_namespaces_list", data)
+	h.renderTemplate(w, "vlan_namespaces_list", data)
 }
 
 // DriftSummary represents comprehensive drift detection status
@@ -1603,8 +1647,19 @@ func (h *WebHandler) renderTemplate(w http.ResponseWriter, name string, data Tem
 	// Set ContentTemplate field to tell base.html which content block to use
 	data.ContentTemplate = name
 	
-	// Execute base.html template which will choose the right content block
-	err := h.templates.ExecuteTemplate(w, "base.html", data)
+	// Determine which base template to use
+	baseTemplate := "base.html"
+	// Use sidebar template for CRD-related pages
+	if strings.Contains(name, "_list") || strings.Contains(name, "vpc") || strings.Contains(name, "connection") || 
+	   strings.Contains(name, "server") || strings.Contains(name, "switch") || strings.Contains(name, "external") ||
+	   strings.Contains(name, "ipv4") || strings.Contains(name, "vlan") || strings.Contains(name, "attachment") ||
+	   strings.Contains(name, "peering") || strings.Contains(name, "namespace") {
+		baseTemplate = "base_with_sidebar.html"
+		log.Printf("📊 Using sidebar template for %s", name)
+	}
+	
+	// Execute the chosen base template
+	err := h.templates.ExecuteTemplate(w, baseTemplate, data)
 	if err != nil {
 		log.Printf("❌ Base template execution failed: %v", err)
 		

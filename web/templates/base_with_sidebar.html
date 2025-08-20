@@ -1,3 +1,4 @@
+{{define "base_with_sidebar.html"}}
 <!DOCTYPE html>
 <html lang="en" data-bs-theme="auto">
 <head>
@@ -254,7 +255,7 @@
                     <i class="bi bi-speedometer2"></i> Dashboard
                 </div>
                 <div class="nav-item">
-                    <a href="/" class="nav-link {{if eq .CurrentPage "dashboard"}}active{{end}}">
+                    <a href="/" class="nav-link {{if eq .ActivePage "dashboard"}}active{{end}}">
                         <i class="bi bi-house"></i>
                         Overview
                     </a>
@@ -267,7 +268,7 @@
                     <i class="bi bi-diagram-3"></i> Fabric Management
                 </div>
                 <div class="nav-item">
-                    <a href="/fabrics" class="nav-link {{if eq .CurrentPage "fabrics"}}active{{end}}">
+                    <a href="/fabrics" class="nav-link {{if eq .ActivePage "fabrics"}}active{{end}}">
                         <i class="bi bi-layers"></i>
                         Fabrics
                         <span class="nav-badge">{{.Stats.FabricCount}}</span>
@@ -281,49 +282,49 @@
                     <i class="bi bi-cloud"></i> VPC API
                 </div>
                 <div class="nav-item">
-                    <a href="/crds/vpcs" class="nav-link {{if eq .CurrentPage "vpcs"}}active{{end}}">
+                    <a href="/crds/vpcs" class="nav-link {{if eq .ActivePage "vpcs"}}active{{end}}">
                         <i class="bi bi-cloud-fill"></i>
                         VPCs
                         <span class="nav-badge">{{.Stats.VPCCount}}</span>
                     </a>
                 </div>
                 <div class="nav-item">
-                    <a href="/crds/externals" class="nav-link {{if eq .CurrentPage "externals"}}active{{end}}">
+                    <a href="/crds/externals" class="nav-link {{if eq .ActivePage "externals"}}active{{end}}">
                         <i class="bi bi-link-45deg"></i>
                         External Systems
                         <span class="nav-badge">{{.Stats.ExternalCount}}</span>
                     </a>
                 </div>
                 <div class="nav-item">
-                    <a href="/crds/external-attachments" class="nav-link {{if eq .CurrentPage "external-attachments"}}active{{end}}">
+                    <a href="/crds/external-attachments" class="nav-link {{if eq .ActivePage "external-attachments"}}active{{end}}">
                         <i class="bi bi-paperclip"></i>
                         External Attachments
                         <span class="nav-badge">{{.Stats.ExternalAttachmentCount}}</span>
                     </a>
                 </div>
                 <div class="nav-item">
-                    <a href="/crds/external-peerings" class="nav-link {{if eq .CurrentPage "external-peerings"}}active{{end}}">
+                    <a href="/crds/external-peerings" class="nav-link {{if eq .ActivePage "external-peerings"}}active{{end}}">
                         <i class="bi bi-share"></i>
                         External Peerings
                         <span class="nav-badge">{{.Stats.ExternalPeeringCount}}</span>
                     </a>
                 </div>
                 <div class="nav-item">
-                    <a href="/crds/ipv4-namespaces" class="nav-link {{if eq .CurrentPage "ipv4-namespaces"}}active{{end}}">
+                    <a href="/crds/ipv4-namespaces" class="nav-link {{if eq .ActivePage "ipv4-namespaces"}}active{{end}}">
                         <i class="bi bi-network-widearea"></i>
                         IPv4 Namespaces
                         <span class="nav-badge">{{.Stats.IPv4NamespaceCount}}</span>
                     </a>
                 </div>
                 <div class="nav-item">
-                    <a href="/crds/vpc-attachments" class="nav-link {{if eq .CurrentPage "vpc-attachments"}}active{{end}}">
+                    <a href="/crds/vpc-attachments" class="nav-link {{if eq .ActivePage "vpc-attachments"}}active{{end}}">
                         <i class="bi bi-plug"></i>
                         VPC Attachments
                         <span class="nav-badge">{{.Stats.VPCAttachmentCount}}</span>
                     </a>
                 </div>
                 <div class="nav-item">
-                    <a href="/crds/vpc-peerings" class="nav-link {{if eq .CurrentPage "vpc-peerings"}}active{{end}}">
+                    <a href="/crds/vpc-peerings" class="nav-link {{if eq .ActivePage "vpc-peerings"}}active{{end}}">
                         <i class="bi bi-shuffle"></i>
                         VPC Peerings
                         <span class="nav-badge">{{.Stats.VPCPeeringCount}}</span>
@@ -337,35 +338,35 @@
                     <i class="bi bi-diagram-2"></i> Wiring API
                 </div>
                 <div class="nav-item">
-                    <a href="/crds/connections" class="nav-link {{if eq .CurrentPage "connections"}}active{{end}}">
+                    <a href="/crds/connections" class="nav-link {{if eq .ActivePage "connections"}}active{{end}}">
                         <i class="bi bi-ethernet"></i>
                         Connections
                         <span class="nav-badge">{{.Stats.ConnectionCount}}</span>
                     </a>
                 </div>
                 <div class="nav-item">
-                    <a href="/crds/switches" class="nav-link {{if eq .CurrentPage "switches"}}active{{end}}">
+                    <a href="/crds/switches" class="nav-link {{if eq .ActivePage "switches"}}active{{end}}">
                         <i class="bi bi-router"></i>
                         Switches
                         <span class="nav-badge">{{.Stats.SwitchCount}}</span>
                     </a>
                 </div>
                 <div class="nav-item">
-                    <a href="/crds/servers" class="nav-link {{if eq .CurrentPage "servers"}}active{{end}}">
+                    <a href="/crds/servers" class="nav-link {{if eq .ActivePage "servers"}}active{{end}}">
                         <i class="bi bi-server"></i>
                         Servers
                         <span class="nav-badge">{{.Stats.ServerCount}}</span>
                     </a>
                 </div>
                 <div class="nav-item">
-                    <a href="/crds/switch-groups" class="nav-link {{if eq .CurrentPage "switch-groups"}}active{{end}}">
+                    <a href="/crds/switch-groups" class="nav-link {{if eq .ActivePage "switch-groups"}}active{{end}}">
                         <i class="bi bi-collection"></i>
                         Switch Groups
                         <span class="nav-badge">{{.Stats.SwitchGroupCount}}</span>
                     </a>
                 </div>
                 <div class="nav-item">
-                    <a href="/crds/vlan-namespaces" class="nav-link {{if eq .CurrentPage "vlan-namespaces"}}active{{end}}">
+                    <a href="/crds/vlan-namespaces" class="nav-link {{if eq .ActivePage "vlan-namespaces"}}active{{end}}">
                         <i class="bi bi-tags"></i>
                         VLAN Namespaces
                         <span class="nav-badge">{{.Stats.VLANNamespaceCount}}</span>
@@ -379,14 +380,14 @@
                     <i class="bi bi-tools"></i> Power User Tools
                 </div>
                 <div class="nav-item">
-                    <a href="/crds" class="nav-link {{if eq .CurrentPage "all-crds"}}active{{end}}">
+                    <a href="/crds" class="nav-link {{if eq .ActivePage "all-crds"}}active{{end}}">
                         <i class="bi bi-list-ul"></i>
                         All CRDs
                         <span class="nav-badge">{{.Stats.TotalCRDs}}</span>
                     </a>
                 </div>
                 <div class="nav-item">
-                    <a href="/crds/metadata" class="nav-link {{if eq .CurrentPage "crd-metadata"}}active{{end}}">
+                    <a href="/crds/metadata" class="nav-link {{if eq .ActivePage "crd-metadata"}}active{{end}}">
                         <i class="bi bi-info-circle"></i>
                         CRD Metadata
                     </a>
@@ -399,14 +400,14 @@
                     <i class="bi bi-gear"></i> System
                 </div>
                 <div class="nav-item">
-                    <a href="/health" class="nav-link {{if eq .CurrentPage "health"}}active{{end}}">
+                    <a href="/health" class="nav-link {{if eq .ActivePage "health"}}active{{end}}">
                         <i class="bi bi-heart-pulse"></i>
                         Health Status
                         <span class="status-indicator status-healthy"></span>
                     </a>
                 </div>
                 <div class="nav-item">
-                    <a href="/metrics" class="nav-link {{if eq .CurrentPage "metrics"}}active{{end}}">
+                    <a href="/metrics" class="nav-link {{if eq .ActivePage "metrics"}}active{{end}}">
                         <i class="bi bi-graph-up"></i>
                         Metrics
                     </a>
@@ -465,7 +466,33 @@
         
         <!-- Page Content -->
         <div class="content-area">
-            {{template "content" .}}
+            {{if eq .ContentTemplate "vpc_list"}}
+                {{template "vpc_content" .}}
+            {{else if eq .ContentTemplate "connection_list"}}
+                {{template "connection_content" .}}
+            {{else if eq .ContentTemplate "switch_list"}}
+                {{template "switch_content" .}}
+            {{else if eq .ContentTemplate "servers_list"}}
+                {{template "content" .}}
+            {{else if eq .ContentTemplate "external_systems_list"}}
+                {{template "content" .}}
+            {{else if eq .ContentTemplate "external_attachments_list"}}
+                {{template "content" .}}
+            {{else if eq .ContentTemplate "external_peerings_list"}}
+                {{template "content" .}}
+            {{else if eq .ContentTemplate "ipv4_namespaces_list"}}
+                {{template "content" .}}
+            {{else if eq .ContentTemplate "vpc_attachments_list"}}
+                {{template "content" .}}
+            {{else if eq .ContentTemplate "vpc_peerings_list"}}
+                {{template "content" .}}
+            {{else if eq .ContentTemplate "switch_groups_list"}}
+                {{template "content" .}}
+            {{else if eq .ContentTemplate "vlan_namespaces_list"}}
+                {{template "content" .}}
+            {{else}}
+                {{template "content" .}}
+            {{end}}
         </div>
     </main>
     
@@ -577,3 +604,4 @@
     {{template "scripts" .}}
 </body>
 </html>
+{{end}}

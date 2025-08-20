@@ -1,384 +1,483 @@
-{{define "title"}}Switch Resources - CNOC{{end}}
+{{define "title"}}Switches{{end}}
 
 {{define "switch_content"}}
+<!-- Switch List Page - Networking Professional Focused -->
 <div class="container-fluid">
     <div class="row">
         <div class="col-12">
-            <div class="card">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h3><i class="mdi mdi-switch"></i> Switch Resources</h3>
-                    <div>
-                        <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addSwitchModal">
-                            <i class="mdi mdi-plus"></i> Add Switch
-                        </button>
-                        <button class="btn btn-primary ms-2" onclick="syncAllSwitches()">
-                            <i class="mdi mdi-sync"></i> Sync Switches
-                        </button>
-                        <button class="btn btn-info ms-2" onclick="location.reload()">
-                            <i class="mdi mdi-refresh"></i> Refresh
-                        </button>
+            <!-- Page Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="h3 mb-1">
+                        <i class="bi bi-router text-success me-2"></i>
+                        Network Switches
+                    </h1>
+                    <p class="text-muted mb-0">
+                        Manage physical and virtual network switches in the fabric infrastructure
+                    </p>
+                </div>
+                <div>
+                    <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#createSwitchModal">
+                        <i class="bi bi-plus-circle"></i> Create Switch
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quick Stats Cards -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card border-0 bg-success text-white">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-grow-1">
+                                    <h5 class="card-title mb-1">Total Switches</h5>
+                                    <h3 class="mb-0" id="total-switches">{{.Stats.SwitchCount}}</h3>
+                                </div>
+                                <div class="ms-3">
+                                    <i class="bi bi-router fs-1"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-0 bg-primary text-white">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-grow-1">
+                                    <h5 class="card-title mb-1">Leaf Switches</h5>
+                                    <h3 class="mb-0" id="leaf-switches">{{.Stats.LeafSwitchCount}}</h3>
+                                </div>
+                                <div class="ms-3">
+                                    <i class="bi bi-diagram-3 fs-1"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-0 bg-info text-white">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-grow-1">
+                                    <h5 class="card-title mb-1">Spine Switches</h5>
+                                    <h3 class="mb-0" id="spine-switches">{{.Stats.SpineSwitchCount}}</h3>
+                                </div>
+                                <div class="ms-3">
+                                    <i class="bi bi-diagram-2 fs-1"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-0 bg-warning text-white">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-grow-1">
+                                    <h5 class="card-title mb-1">Management IPs</h5>
+                                    <h3 class="mb-0" id="mgmt-ips">{{.Stats.MgmtIPCount}}</h3>
+                                </div>
+                                <div class="ms-3">
+                                    <i class="bi bi-gear fs-1"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Networking Context Help -->
+            <div class="alert alert-success border-0" role="alert">
+                <div class="d-flex">
+                    <div class="flex-shrink-0">
+                        <i class="bi bi-info-circle fs-5"></i>
+                    </div>
+                    <div class="flex-grow-1 ms-3">
+                        <h6 class="alert-heading">Switch Management Overview</h6>
+                        <p class="mb-2">
+                            Switches form the backbone of your network fabric. Each switch operates as either a leaf (edge) or spine (core) 
+                            device in the Clos topology, providing connectivity and forwarding services.
+                        </p>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <strong>Switch Types:</strong>
+                                <ul class="mb-2">
+                                    <li><strong>Leaf Switches</strong>: Connect servers and provide gateway services</li>
+                                    <li><strong>Spine Switches</strong>: Provide inter-leaf connectivity and routing</li>
+                                    <li><strong>Border Switches</strong>: External connectivity and peering</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <strong>Key Attributes:</strong>
+                                <ul class="mb-2">
+                                    <li><strong>ASN</strong>: Autonomous System Number for BGP</li>
+                                    <li><strong>VTEP IP</strong>: VXLAN Tunnel Endpoint address</li>
+                                    <li><strong>Profile</strong>: Hardware and configuration template</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filters and Search -->
+            <div class="card mb-4">
+                <div class="card-header border-bottom-0 bg-light">
+                    <div class="row align-items-center">
+                        <div class="col-md-6">
+                            <h6 class="mb-0">
+                                <i class="bi bi-funnel"></i> Filters and Search
+                            </h6>
+                        </div>
+                        <div class="col-md-6 text-end">
+                            <button class="btn btn-sm btn-outline-secondary" onclick="clearAllFilters()">
+                                <i class="bi bi-x-circle"></i> Clear Filters
+                            </button>
+                        </div>
                     </div>
                 </div>
                 <div class="card-body">
-                    <div class="alert alert-info mb-3">
-                        <h5><i class="mdi mdi-information"></i> Network Switches</h5>
-                        <p>Manage network switch resources across your Hedgehog fabric. Monitor switch configuration, port status, and VLAN assignments.</p>
-                    </div>
-
-                    <!-- Switch Statistics -->
-                    <div class="row mb-4">
+                    <div class="row">
                         <div class="col-md-3">
-                            <div class="card border-primary">
-                                <div class="card-body text-center">
-                                    <h4><i class="mdi mdi-switch text-primary"></i></h4>
-                                    <h3>{{.Stats.SwitchCount}}</h3>
-                                    <small class="text-muted">Total Switches</small>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="card border-success">
-                                <div class="card-body text-center">
-                                    <h4><i class="mdi mdi-check-circle text-success"></i></h4>
-                                    <h3>{{.Stats.InSyncCount}}</h3>
-                                    <small class="text-muted">Online</small>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="card border-info">
-                                <div class="card-body text-center">
-                                    <h4><i class="mdi mdi-ethernet text-info"></i></h4>
-                                    <h3>{{.Stats.CRDCount}}</h3>
-                                    <small class="text-muted">Total Ports</small>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="card border-warning">
-                                <div class="card-body text-center">
-                                    <h4><i class="mdi mdi-lan text-warning"></i></h4>
-                                    <h3>{{.Stats.DriftCount}}</h3>
-                                    <small class="text-muted">Active VLANs</small>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    {{if .CRDResources}}
-                    <!-- Switch Configuration Table -->
-                    <div class="table-responsive">
-                        <table class="table table-hover">
-                            <thead>
-                                <tr>
-                                    <th>Switch Name</th>
-                                    <th>Switch Type</th>
-                                    <th>Switch Configuration</th>
-                                    <th>Port Status</th>
-                                    <th>Fabric</th>
-                                    <th>Status</th>
-                                    <th>Last Sync</th>
-                                    <th>Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {{range .CRDResources}}
-                                <tr>
-                                    <td>
-                                        <strong class="text-primary">
-                                            <i class="mdi mdi-switch"></i> {{.Name}}
-                                        </strong>
-                                        {{if .Description}}
-                                        <br><small class="text-muted">{{.Description}}</small>
-                                        {{end}}
-                                        {{if .Labels}}
-                                        <br>
-                                        {{range $key, $value := .Labels}}
-                                        <span class="badge bg-light text-dark">{{$key}}={{$value}}</span>
-                                        {{end}}
-                                        {{end}}
-                                    </td>
-                                    <td>
-                                        {{if eq .Type "leaf"}}
-                                            <span class="badge bg-success">
-                                                <i class="mdi mdi-leaf"></i> Leaf Switch
-                                            </span>
-                                        {{else if eq .Type "spine"}}
-                                            <span class="badge bg-primary">
-                                                <i class="mdi mdi-tree"></i> Spine Switch
-                                            </span>
-                                        {{else if eq .Type "border"}}
-                                            <span class="badge bg-warning">
-                                                <i class="mdi mdi-border-outside"></i> Border Switch
-                                            </span>
-                                        {{else if eq .Type "management"}}
-                                            <span class="badge bg-info">
-                                                <i class="mdi mdi-cog"></i> Management
-                                            </span>
-                                        {{else}}
-                                            <span class="badge bg-secondary">{{.Type}}</span>
-                                        {{end}}
-                                        {{if .Labels.model}}
-                                        <br><small class="text-muted">Model: {{.Labels.model}}</small>
-                                        {{end}}
-                                    </td>
-                                    <td>
-                                        {{if .Labels.management_ip}}
-                                        <div><strong>Mgmt IP:</strong> <code>{{.Labels.management_ip}}</code></div>
-                                        {{end}}
-                                        {{if .Labels.asn}}
-                                        <div><strong>ASN:</strong> {{.Labels.asn}}</div>
-                                        {{end}}
-                                        {{if .Labels.role}}
-                                        <div><strong>Role:</strong> <span class="badge bg-secondary">{{.Labels.role}}</span></div>
-                                        {{end}}
-                                        {{if .Labels.platform}}
-                                        <div><strong>Platform:</strong> {{.Labels.platform}}</div>
-                                        {{end}}
-                                    </td>
-                                    <td>
-                                        <div class="port-status-summary">
-                                            {{if .PortStats}}
-                                            <div class="mb-1">
-                                                <span class="badge bg-success me-1">{{.PortStats.Up}}</span>
-                                                <small class="text-success">Up</small>
-                                            </div>
-                                            <div class="mb-1">
-                                                <span class="badge bg-danger me-1">{{.PortStats.Down}}</span>
-                                                <small class="text-danger">Down</small>
-                                            </div>
-                                            <div>
-                                                <span class="badge bg-info me-1">{{.PortStats.Total}}</span>
-                                                <small class="text-muted">Total</small>
-                                            </div>
-                                            {{else}}
-                                            <span class="text-muted">No port data</span>
-                                            {{end}}
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <span class="text-decoration-none">
-                                            <i class="mdi mdi-server-network"></i> {{if .Labels.fabric}}{{.Labels.fabric}}{{else}}Default Fabric{{end}}
-                                        </span>
-                                        <br><small class="text-muted">Namespace: {{.Namespace}}</small>
-                                    </td>
-                                    <td>
-                                        {{if .Labels.status}}
-                                            {{if eq .Labels.status "online"}}
-                                                <span class="badge bg-success">
-                                                    <i class="mdi mdi-check-circle"></i> Online
-                                                </span>
-                                            {{else if eq .Labels.status "offline"}}
-                                                <span class="badge bg-danger">
-                                                    <i class="mdi mdi-close-circle"></i> Offline
-                                                </span>
-                                            {{else}}
-                                                <span class="badge bg-secondary">{{.Labels.status}}</span>
-                                            {{end}}
-                                        {{else}}
-                                            <span class="badge bg-success">
-                                                <i class="mdi mdi-check-circle"></i> Online
-                                            </span>
-                                        {{end}}
-                                        {{if .Labels.uptime}}
-                                        <br><small class="text-muted">Uptime: {{.Labels.uptime}}</small>
-                                        {{end}}
-                                    </td>
-                                    <td>
-                                        {{if .GitSyncTimestamp}}
-                                            <span title="{{.GitSyncTimestamp}}">{{.GitSyncTimestampAgo}}</span>
-                                        {{else}}
-                                            <span class="text-muted">Never</span>
-                                        {{end}}
-                                    </td>
-                                    <td>
-                                        <div class="btn-group btn-group-sm" role="group">
-                                            <button class="btn btn-primary btn-sync-switch" 
-                                                    data-switch-id="{{.ID}}" title="Sync Switch">
-                                                <i class="mdi mdi-sync"></i>
-                                            </button>
-                                            <a href="/crds/switches/{{.ID}}" class="btn btn-info" title="View Details">
-                                                <i class="mdi mdi-eye"></i>
-                                            </a>
-                                            <button class="btn btn-success" onclick="showPortStatus('{{.ID}}')" title="Port Status">
-                                                <i class="mdi mdi-ethernet"></i>
-                                            </button>
-                                            <button class="btn btn-secondary" onclick="showVLANConfig('{{.ID}}')" title="VLAN Configuration">
-                                                <i class="mdi mdi-lan"></i>
-                                            </button>
-                                            <button class="btn btn-warning" onclick="editSwitch('{{.ID}}')" title="Edit Switch">
-                                                <i class="mdi mdi-pencil"></i>
-                                            </button>
-                                            <button class="btn btn-danger" onclick="deleteSwitch('{{.ID}}')" title="Delete Switch">
-                                                <i class="mdi mdi-delete"></i>
-                                            </button>
-                                        </div>
-                                    </td>
-                                </tr>
+                            <label for="fabric-filter" class="form-label">Fabric</label>
+                            <select class="form-select form-select-sm" id="fabric-filter">
+                                <option value="">All Fabrics</option>
+                                {{range .Fabrics}}
+                                <option value="{{.ID}}">{{.Name}}</option>
                                 {{end}}
-                            </tbody>
-                        </table>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="role-filter" class="form-label">Switch Role</label>
+                            <select class="form-select form-select-sm" id="role-filter">
+                                <option value="">All Roles</option>
+                                <option value="leaf">Leaf</option>
+                                <option value="spine">Spine</option>
+                                <option value="border">Border</option>
+                                <option value="management">Management</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="status-filter" class="form-label">Status</label>
+                            <select class="form-select form-select-sm" id="status-filter">
+                                <option value="">All Statuses</option>
+                                <option value="active">Active</option>
+                                <option value="pending">Pending</option>
+                                <option value="error">Error</option>
+                                <option value="maintenance">Maintenance</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="switch-search" class="form-label">Search Switches</label>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text">
+                                    <i class="bi bi-search"></i>
+                                </span>
+                                <input type="text" class="form-control" id="switch-search" placeholder="Name, ASN, or IP...">
+                            </div>
+                        </div>
                     </div>
-                    {{else}}
-                    <div class="alert alert-info">
-                        <h5><i class="mdi mdi-information"></i> No Switch Resources Found</h5>
-                        <p>No network switches are currently configured. Add your first switch to begin managing network infrastructure.</p>
-                        <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addSwitchModal">
-                            <i class="mdi mdi-plus"></i> Add Your First Switch
+                </div>
+            </div>
+
+            <!-- Switch List Table -->
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0">
+                        <i class="bi bi-list-ul"></i> Switch List
+                    </h6>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-sm btn-outline-secondary" onclick="refreshSwitchList()">
+                            <i class="bi bi-arrow-clockwise"></i> Refresh
                         </button>
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-download"></i> Export
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="#" onclick="exportSwitches('csv')">Export as CSV</a></li>
+                                <li><a class="dropdown-item" href="#" onclick="exportSwitches('json')">Export as JSON</a></li>
+                                <li><a class="dropdown-item" href="#" onclick="exportSwitches('yaml')">Export as YAML</a></li>
+                            </ul>
+                        </div>
                     </div>
-                    {{end}}
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0" id="switches-table">
+                        <thead class="table-light">
+                            <tr>
+                                <th>
+                                    <input type="checkbox" class="form-check-input" id="select-all-switches">
+                                </th>
+                                <th>Name</th>
+                                <th>Role</th>
+                                <th>ASN</th>
+                                <th>VTEP IP</th>
+                                <th>Profile</th>
+                                <th>Fabric</th>
+                                <th>Status</th>
+                                <th>Connections</th>
+                                <th>Last Sync</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="switches-table-body">
+                            {{range .Switches}}
+                            <tr data-switch-id="{{.ID}}" data-fabric-id="{{.FabricID}}" data-switch-name="{{.Name}}">
+                                <td>
+                                    <input type="checkbox" class="form-check-input switch-checkbox" value="{{.ID}}">
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-grow-1">
+                                            <strong>{{.Name}}</strong>
+                                            {{if .Description}}
+                                                <br><small class="text-muted">{{.Description}}</small>
+                                            {{end}}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge {{.GetRoleBadgeClass}}">
+                                        {{if eq .Role "leaf"}}<i class="bi bi-diagram-3 me-1"></i>{{end}}
+                                        {{if eq .Role "spine"}}<i class="bi bi-diagram-2 me-1"></i>{{end}}
+                                        {{if eq .Role "border"}}<i class="bi bi-arrows-angle-expand me-1"></i>{{end}}
+                                        {{.Role}}
+                                    </span>
+                                </td>
+                                <td>
+                                    <code class="bg-light px-2 py-1 rounded">{{index .Spec "asn"}}</code>
+                                </td>
+                                <td>
+                                    <code class="bg-light px-2 py-1 rounded">{{index .Spec "vtepIP"}}</code>
+                                </td>
+                                <td>
+                                    <span class="badge bg-secondary">{{index .Spec "profile"}}</span>
+                                </td>
+                                <td>
+                                    {{if .Fabric}}
+                                        <a href="/fabrics/{{.FabricID}}" class="text-decoration-none">
+                                            {{.Fabric.Name}}
+                                        </a>
+                                    {{else}}
+                                        <span class="text-muted">{{.FabricID}}</span>
+                                    {{end}}
+                                </td>
+                                <td>
+                                    <span class="badge {{.GetStatusBadgeClass}}">
+                                        {{if eq .CRDStatus "active"}}<i class="bi bi-check-circle me-1"></i>{{end}}
+                                        {{if eq .CRDStatus "pending"}}<i class="bi bi-clock me-1"></i>{{end}}
+                                        {{if eq .CRDStatus "error"}}<i class="bi bi-exclamation-triangle me-1"></i>{{end}}
+                                        {{.CRDStatus}}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-info">{{.ConnectionCount}} Links</span>
+                                </td>
+                                <td>
+                                    {{if .LastSyncTime}}
+                                        <small class="text-muted">{{.GitSyncTimestampAgo}}</small><br>
+                                        <small class="text-muted">via {{.LastSyncedFrom}}</small>
+                                    {{else}}
+                                        <small class="text-muted">Never synced</small>
+                                    {{end}}
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <button type="button" class="btn btn-outline-primary" 
+                                                onclick="viewSwitchDetails('{{.ID}}')" title="View Details">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                        <button type="button" class="btn btn-outline-secondary" 
+                                                onclick="editSwitch('{{.ID}}')" title="Edit Switch">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <button type="button" class="btn btn-outline-info dropdown-toggle" 
+                                                    data-bs-toggle="dropdown" title="More Actions">
+                                                <i class="bi bi-three-dots"></i>
+                                            </button>
+                                            <ul class="dropdown-menu">
+                                                <li><a class="dropdown-item" href="#" onclick="validateSwitch('{{.ID}}')">
+                                                    <i class="bi bi-check2-square"></i> Validate
+                                                </a></li>
+                                                <li><a class="dropdown-item" href="#" onclick="syncSwitch('{{.ID}}')">
+                                                    <i class="bi bi-arrow-repeat"></i> Force Sync
+                                                </a></li>
+                                                <li><a class="dropdown-item" href="/crds/connections?switch={{.ID}}">
+                                                    <i class="bi bi-ethernet"></i> View Connections
+                                                </a></li>
+                                                <li><a class="dropdown-item" href="#" onclick="pingSwitch('{{.ID}}')">
+                                                    <i class="bi bi-wifi"></i> Ping Test
+                                                </a></li>
+                                                <li><hr class="dropdown-divider"></li>
+                                                <li><a class="dropdown-item text-danger" href="#" onclick="deleteSwitch('{{.ID}}')">
+                                                    <i class="bi bi-trash"></i> Delete
+                                                </a></li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {{end}}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Pagination -->
+                <div class="card-footer">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">
+                            Showing {{.PaginationStart}} to {{.PaginationEnd}} of {{.TotalCount}} switches
+                        </small>
+                        <nav aria-label="Switch pagination">
+                            <ul class="pagination pagination-sm mb-0">
+                                {{if .HasPrevious}}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{.PreviousPage}}">Previous</a>
+                                    </li>
+                                {{else}}
+                                    <li class="page-item disabled">
+                                        <span class="page-link">Previous</span>
+                                    </li>
+                                {{end}}
+                                
+                                {{range .PageNumbers}}
+                                    {{if .Active}}
+                                        <li class="page-item active">
+                                            <span class="page-link">{{.Number}}</span>
+                                        </li>
+                                    {{else}}
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page={{.Number}}">{{.Number}}</a>
+                                        </li>
+                                    {{end}}
+                                {{end}}
+                                
+                                {{if .HasNext}}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{.NextPage}}">Next</a>
+                                    </li>
+                                {{else}}
+                                    <li class="page-item disabled">
+                                        <span class="page-link">Next</span>
+                                    </li>
+                                {{end}}
+                            </ul>
+                        </nav>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 </div>
 
-<!-- Add Switch Modal -->
-<div class="modal fade" id="addSwitchModal" tabindex="-1">
+<!-- Create Switch Modal -->
+<div class="modal fade" id="createSwitchModal" tabindex="-1" aria-labelledby="createSwitchModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title"><i class="mdi mdi-switch"></i> Add Switch</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <h5 class="modal-title" id="createSwitchModalLabel">
+                    <i class="bi bi-router"></i> Create New Switch
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <form action="/crds/switches/create" method="POST">
+            <form id="create-switch-form" onsubmit="createSwitch(event)">
                 <div class="modal-body">
+                    <!-- Networking Context Help -->
+                    <div class="alert alert-success border-0 mb-3">
+                        <h6><i class="bi bi-lightbulb"></i> Switch Configuration Guide</h6>
+                        <p class="small mb-0">
+                            Configure switch role, ASN for BGP routing, and VTEP IP for VXLAN encapsulation. 
+                            The profile determines hardware capabilities and default configurations.
+                        </p>
+                    </div>
+                    
                     <div class="row">
-                        <div class="col-md-6">
-                            <div class="mb-3">
-                                <label for="switchName" class="form-label">Switch Name *</label>
-                                <input type="text" class="form-control" id="switchName" name="name" required>
-                                <small class="text-muted">Unique name for this switch</small>
-                            </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="switch-fabric" class="form-label">
+                                Fabric <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select" id="switch-fabric" name="fabric_id" required>
+                                <option value="">Select Fabric...</option>
+                                {{range .Fabrics}}
+                                <option value="{{.ID}}">{{.Name}}</option>
+                                {{end}}
+                            </select>
+                            <div class="form-text">Choose the fabric where this switch will be deployed</div>
                         </div>
-                        <div class="col-md-6">
-                            <div class="mb-3">
-                                <label for="switchFabric" class="form-label">Target Fabric *</label>
-                                <select class="form-select" id="switchFabric" name="fabric_id" required>
-                                    <option value="">-- Select Fabric --</option>
-                                    {{range .Fabrics}}
-                                    <option value="{{.ID}}">{{.Name}}</option>
-                                    {{end}}
-                                </select>
-                            </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="switch-name" class="form-label">
+                                Switch Name <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="switch-name" name="name" required 
+                                   placeholder="e.g., leaf-01, spine-01">
+                            <div class="form-text">Descriptive name following your naming convention</div>
                         </div>
                     </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="switch-role" class="form-label">
+                                Switch Role <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select" id="switch-role" name="role" required>
+                                <option value="">Select Role...</option>
+                                <option value="leaf">Leaf (Edge/Access)</option>
+                                <option value="spine">Spine (Core/Aggregation)</option>
+                                <option value="border">Border (External Connectivity)</option>
+                                <option value="management">Management</option>
+                            </select>
+                            <div class="form-text">Switch function in the fabric topology</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="switch-asn" class="form-label">
+                                ASN (Autonomous System Number) <span class="text-danger">*</span>
+                            </label>
+                            <input type="number" class="form-control" id="switch-asn" name="asn" required 
+                                   min="1" max="4294967295" placeholder="e.g., 65001">
+                            <div class="form-text">BGP ASN for routing (1-4294967295)</div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="switch-vtep-ip" class="form-label">
+                                VTEP IP Address <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="switch-vtep-ip" name="vtep_ip" required 
+                                   placeholder="e.g., 10.10.10.1">
+                            <div class="form-text">VXLAN Tunnel Endpoint IP address</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="switch-profile" class="form-label">
+                                Switch Profile <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select" id="switch-profile" name="profile" required>
+                                <option value="">Select Profile...</option>
+                                <option value="default">Default</option>
+                                <option value="high-density">High Density</option>
+                                <option value="low-latency">Low Latency</option>
+                                <option value="border-gateway">Border Gateway</option>
+                            </select>
+                            <div class="form-text">Hardware and configuration profile</div>
+                        </div>
+                    </div>
+                    
                     <div class="mb-3">
-                        <label for="switchDescription" class="form-label">Description</label>
-                        <textarea class="form-control" id="switchDescription" name="description" rows="2"></textarea>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="mb-3">
-                                <label for="switchType" class="form-label">Switch Type *</label>
-                                <select class="form-select" id="switchType" name="type" required>
-                                    <option value="">-- Select Type --</option>
-                                    <option value="leaf">Leaf Switch</option>
-                                    <option value="spine">Spine Switch</option>
-                                    <option value="border">Border Switch</option>
-                                    <option value="management">Management Switch</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="mb-3">
-                                <label for="switchRole" class="form-label">Role</label>
-                                <select class="form-select" id="switchRole" name="role">
-                                    <option value="">-- Select Role --</option>
-                                    <option value="access">Access</option>
-                                    <option value="distribution">Distribution</option>
-                                    <option value="core">Core</option>
-                                    <option value="border-leaf">Border Leaf</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="mb-3">
-                                <label for="switchModel" class="form-label">Model</label>
-                                <input type="text" class="form-control" id="switchModel" name="model" 
-                                       placeholder="e.g., S4248FBL-ON">
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="mb-3">
-                                <label for="switchPlatform" class="form-label">Platform</label>
-                                <select class="form-select" id="switchPlatform" name="platform">
-                                    <option value="">-- Select Platform --</option>
-                                    <option value="ONIE">ONIE</option>
-                                    <option value="SONiC">SONiC</option>
-                                    <option value="Cumulus">Cumulus Linux</option>
-                                    <option value="EOS">Arista EOS</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="mb-3">
-                                <label for="managementIP" class="form-label">Management IP</label>
-                                <input type="text" class="form-control" id="managementIP" name="management_ip" 
-                                       placeholder="192.168.1.10">
-                                <small class="text-muted">IPv4 address for switch management</small>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="mb-3">
-                                <label for="switchASN" class="form-label">ASN</label>
-                                <input type="number" class="form-control" id="switchASN" name="asn" 
-                                       min="1" max="4294967295" placeholder="65001">
-                                <small class="text-muted">Autonomous System Number</small>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="mb-3">
-                        <label for="switchNamespace" class="form-label">Namespace</label>
-                        <input type="text" class="form-control" id="switchNamespace" name="namespace" value="default">
+                        <label for="switch-description" class="form-label">Description</label>
+                        <textarea class="form-control" id="switch-description" name="description" rows="2" 
+                                  placeholder="Optional description of the switch purpose and location"></textarea>
                     </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
                     <button type="submit" class="btn btn-success">
-                        <i class="mdi mdi-plus"></i> Add Switch
+                        <i class="bi bi-check-circle"></i> Create Switch
                     </button>
                 </div>
             </form>
-        </div>
-    </div>
-</div>
-
-<!-- Port Status Modal -->
-<div class="modal fade" id="portStatusModal" tabindex="-1">
-    <div class="modal-dialog modal-xl">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title"><i class="mdi mdi-ethernet"></i> Port Status</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body">
-                <div id="portStatusContainer">
-                    <!-- Port status will be loaded here -->
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- VLAN Configuration Modal -->
-<div class="modal fade" id="vlanConfigModal" tabindex="-1">
-    <div class="modal-dialog modal-xl">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title"><i class="mdi mdi-lan"></i> VLAN Configuration</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body">
-                <div id="vlanConfigContainer">
-                    <!-- VLAN configuration will be loaded here -->
-                </div>
-            </div>
         </div>
     </div>
 </div>
@@ -386,190 +485,295 @@
 
 {{define "scripts"}}
 <script>
-function syncAllSwitches() {
-    const button = event.target;
-    button.disabled = true;
-    button.innerHTML = '<i class="mdi mdi-loading mdi-spin"></i> Syncing...';
-    
-    makeAjaxRequest('/api/v1/crds/switches/sync-all', 'POST', null, function(err, response) {
-        button.disabled = false;
-        button.innerHTML = '<i class="mdi mdi-sync"></i> Sync Switches';
-        
-        if (err) {
-            showNotification('Failed to sync switches: ' + err.message, 'danger');
-        } else {
-            showNotification('Switch synchronization started', 'success');
-            setTimeout(() => location.reload(), 2000);
-        }
-    });
+// Switch List Page JavaScript Functions
+// Networking professional focused with clear terminology
+
+// Set current page for navigation
+document.addEventListener('DOMContentLoaded', function() {
+    // Update active navigation
+    const currentPage = 'switches';
+    const navLink = document.querySelector(`[href="/crds/switches"]`);
+    if (navLink) {
+        navLink.classList.add('active');
+    }
+});
+
+// View switch details
+async function viewSwitchDetails(switchId) {
+    window.location.href = `/crds/switches/${switchId}`;
 }
 
+// Create new switch
+async function createSwitch(event) {
+    event.preventDefault();
+    
+    const form = document.getElementById('create-switch-form');
+    const formData = new FormData(form);
+    
+    const switchData = {
+        name: formData.get('name'),
+        kind: 'Switch',
+        type: 'switch',
+        namespace: 'default',
+        spec: {
+            role: formData.get('role'),
+            asn: parseInt(formData.get('asn')),
+            vtepIP: formData.get('vtep_ip'),
+            profile: formData.get('profile')
+        }
+    };
+    
+    if (formData.get('description')) {
+        switchData.spec.description = formData.get('description');
+    }
+    
+    try {
+        const fabricId = formData.get('fabric_id');
+        const response = await fetch(`/api/v1/fabrics/${fabricId}/crds`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(switchData)
+        });
+        
+        if (response.ok) {
+            alert('Switch created successfully!');
+            const modal = bootstrap.Modal.getInstance(document.getElementById('createSwitchModal'));
+            modal.hide();
+            window.location.reload();
+        } else {
+            const error = await response.text();
+            alert(`Failed to create switch: ${error}`);
+        }
+    } catch (error) {
+        console.error('Error creating switch:', error);
+        alert('An error occurred while creating the switch');
+    }
+}
+
+// Edit switch
 function editSwitch(switchId) {
     window.location.href = `/crds/switches/${switchId}/edit`;
 }
 
-function deleteSwitch(switchId) {
-    if (confirm('This will permanently delete the switch configuration. This action cannot be undone. Continue?')) {
-        makeAjaxRequest(`/api/v1/crds/switches/${switchId}`, 'DELETE', null, function(err, response) {
-            if (err) {
-                showNotification('Failed to delete switch: ' + err.message, 'danger');
-            } else {
-                showNotification('Switch deleted successfully', 'success');
-                setTimeout(() => location.reload(), 1000);
-            }
+// Validate switch
+async function validateSwitch(switchId) {
+    try {
+        const switchResponse = await fetch(`/api/v1/crds/switches/${switchId}`);
+        if (!switchResponse.ok) {
+            throw new Error('Failed to get switch details');
+        }
+        
+        const switchData = await switchResponse.json();
+        const response = await fetch(`/api/v1/fabrics/${switchData.fabric_id}/crds/${switchId}/validate`, {
+            method: 'POST'
         });
+        
+        if (response.ok) {
+            const result = await response.json();
+            if (result.valid) {
+                alert('✅ Switch validation passed! The switch configuration is valid.');
+            } else {
+                alert(`❌ Switch validation failed: ${result.error}`);
+            }
+        } else {
+            alert('Failed to validate switch');
+        }
+    } catch (error) {
+        console.error('Error validating switch:', error);
+        alert('An error occurred while validating the switch');
     }
 }
 
-function showPortStatus(switchId) {
-    makeAjaxRequest(`/api/v1/crds/switches/${switchId}/ports`, 'GET', null, function(err, response) {
-        if (err) {
-            showNotification('Failed to load port status: ' + err.message, 'danger');
-            return;
-        }
+// Sync switch
+async function syncSwitch(switchId) {
+    try {
+        const response = await fetch(`/api/v1/crds/switches/${switchId}/sync`, {
+            method: 'POST'
+        });
         
-        const modal = new bootstrap.Modal(document.getElementById('portStatusModal'));
-        const container = document.getElementById('portStatusContainer');
-        
-        let portsHTML = `
-            <h6>Switch: ${response.switch_name}</h6>
-            <div class="table-responsive">
-                <table class="table table-sm">
-                    <thead>
-                        <tr>
-                            <th>Port</th>
-                            <th>Status</th>
-                            <th>Speed</th>
-                            <th>Type</th>
-                            <th>VLAN</th>
-                            <th>Description</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-        `;
-        
-        if (response.ports && response.ports.length > 0) {
-            response.ports.forEach(port => {
-                portsHTML += `
-                    <tr>
-                        <td><strong>${port.name}</strong></td>
-                        <td>
-                            <span class="badge ${port.status === 'up' ? 'bg-success' : 'bg-danger'}">
-                                <i class="mdi mdi-${port.status === 'up' ? 'check-circle' : 'close-circle'}"></i>
-                                ${port.status.toUpperCase()}
-                            </span>
-                        </td>
-                        <td>${port.speed || 'N/A'}</td>
-                        <td>${port.type || 'N/A'}</td>
-                        <td>${port.vlan ? `<span class="badge bg-primary">${port.vlan}</span>` : 'None'}</td>
-                        <td>${port.description || ''}</td>
-                    </tr>
-                `;
-            });
+        if (response.ok) {
+            alert('✅ Switch sync initiated successfully!');
+            setTimeout(() => window.location.reload(), 1000);
         } else {
-            portsHTML += '<tr><td colspan="6" class="text-center text-muted">No port information available</td></tr>';
+            alert('❌ Failed to sync switch');
         }
-        
-        portsHTML += `
-                    </tbody>
-                </table>
-            </div>
-        `;
-        
-        container.innerHTML = portsHTML;
-        modal.show();
-    });
+    } catch (error) {
+        console.error('Error syncing switch:', error);
+        alert('An error occurred while syncing the switch');
+    }
 }
 
-function showVLANConfig(switchId) {
-    makeAjaxRequest(`/api/v1/crds/switches/${switchId}/vlans`, 'GET', null, function(err, response) {
-        if (err) {
-            showNotification('Failed to load VLAN configuration: ' + err.message, 'danger');
-            return;
-        }
+// Ping switch
+async function pingSwitch(switchId) {
+    try {
+        const response = await fetch(`/api/v1/crds/switches/${switchId}/ping`, {
+            method: 'POST'
+        });
         
-        const modal = new bootstrap.Modal(document.getElementById('vlanConfigModal'));
-        const container = document.getElementById('vlanConfigContainer');
-        
-        let vlansHTML = `
-            <h6>Switch: ${response.switch_name}</h6>
-            <div class="table-responsive">
-                <table class="table table-sm">
-                    <thead>
-                        <tr>
-                            <th>VLAN ID</th>
-                            <th>Name</th>
-                            <th>Status</th>
-                            <th>Ports</th>
-                            <th>Description</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-        `;
-        
-        if (response.vlans && response.vlans.length > 0) {
-            response.vlans.forEach(vlan => {
-                vlansHTML += `
-                    <tr>
-                        <td><span class="badge bg-primary">${vlan.id}</span></td>
-                        <td><strong>${vlan.name}</strong></td>
-                        <td>
-                            <span class="badge ${vlan.status === 'active' ? 'bg-success' : 'bg-secondary'}">
-                                ${vlan.status.toUpperCase()}
-                            </span>
-                        </td>
-                        <td>${vlan.ports ? vlan.ports.join(', ') : 'None'}</td>
-                        <td>${vlan.description || ''}</td>
-                    </tr>
-                `;
-            });
+        if (response.ok) {
+            const result = await response.json();
+            if (result.reachable) {
+                alert(`✅ Switch is reachable! RTT: ${result.rtt}ms`);
+            } else {
+                alert(`❌ Switch is not reachable: ${result.error}`);
+            }
         } else {
-            vlansHTML += '<tr><td colspan="5" class="text-center text-muted">No VLAN information available</td></tr>';
+            alert('❌ Failed to ping switch');
         }
-        
-        vlansHTML += `
-                    </tbody>
-                </table>
-            </div>
-        `;
-        
-        container.innerHTML = vlansHTML;
-        modal.show();
-    });
+    } catch (error) {
+        console.error('Error pinging switch:', error);
+        alert('An error occurred while pinging the switch');
+    }
 }
 
-// Sync individual switch
-document.addEventListener('DOMContentLoaded', function() {
-    document.querySelectorAll('.btn-sync-switch').forEach(button => {
-        button.addEventListener('click', function() {
-            const switchId = this.dataset.switchId;
-            this.disabled = true;
-            this.innerHTML = '<i class="mdi mdi-loading mdi-spin"></i>';
+// Delete switch
+async function deleteSwitch(switchId) {
+    if (!confirm('⚠️ Are you sure you want to delete this switch? This action cannot be undone and will affect all connections.')) {
+        return;
+    }
+    
+    try {
+        const switchResponse = await fetch(`/api/v1/crds/switches/${switchId}`);
+        if (!switchResponse.ok) {
+            throw new Error('Failed to get switch details');
+        }
+        
+        const switchData = await switchResponse.json();
+        const response = await fetch(`/api/v1/fabrics/${switchData.fabric_id}/crds/${switchId}`, {
+            method: 'DELETE'
+        });
+        
+        if (response.ok) {
+            alert('✅ Switch deleted successfully!');
+            window.location.reload();
+        } else {
+            alert('❌ Failed to delete switch');
+        }
+    } catch (error) {
+        console.error('Error deleting switch:', error);
+        alert('An error occurred while deleting the switch');
+    }
+}
+
+// Clear all filters
+function clearAllFilters() {
+    document.getElementById('fabric-filter').value = '';
+    document.getElementById('role-filter').value = '';
+    document.getElementById('status-filter').value = '';
+    document.getElementById('switch-search').value = '';
+    filterSwitches();
+}
+
+// Filter switches
+function filterSwitches() {
+    const fabricFilter = document.getElementById('fabric-filter').value;
+    const roleFilter = document.getElementById('role-filter').value;
+    const statusFilter = document.getElementById('status-filter').value;
+    const searchTerm = document.getElementById('switch-search').value.toLowerCase();
+    
+    const rows = document.querySelectorAll('#switches-table-body tr');
+    
+    rows.forEach(row => {
+        const fabricId = row.getAttribute('data-fabric-id');
+        const switchName = row.getAttribute('data-switch-name').toLowerCase();
+        const roleCell = row.querySelector('td:nth-child(3)');
+        const statusCell = row.querySelector('td:nth-child(8)');
+        
+        let show = true;
+        
+        // Fabric filter
+        if (fabricFilter && fabricId !== fabricFilter) {
+            show = false;
+        }
+        
+        // Role filter
+        if (roleFilter && roleCell) {
+            const role = roleCell.textContent.toLowerCase().trim();
+            if (!role.includes(roleFilter)) {
+                show = false;
+            }
+        }
+        
+        // Status filter
+        if (statusFilter && statusCell) {
+            const status = statusCell.textContent.toLowerCase().trim();
+            if (!status.includes(statusFilter)) {
+                show = false;
+            }
+        }
+        
+        // Search filter
+        if (searchTerm && !switchName.includes(searchTerm)) {
+            const description = row.querySelector('td:nth-child(2) small');
+            const asnCell = row.querySelector('td:nth-child(4)');
+            const vtepCell = row.querySelector('td:nth-child(5)');
             
-            makeAjaxRequest(`/api/v1/crds/switches/${switchId}/sync`, 'POST', null, function(err, response) {
-                button.disabled = false;
-                button.innerHTML = '<i class="mdi mdi-sync"></i>';
-                
-                if (err) {
-                    showNotification('Failed to sync switch: ' + err.message, 'danger');
-                } else {
-                    showNotification('Switch synchronized successfully', 'success');
-                    setTimeout(() => location.reload(), 1000);
+            if (!description || !description.textContent.toLowerCase().includes(searchTerm)) {
+                const asn = asnCell ? asnCell.textContent.toLowerCase() : '';
+                const vtep = vtepCell ? vtepCell.textContent.toLowerCase() : '';
+                if (!asn.includes(searchTerm) && !vtep.includes(searchTerm)) {
+                    show = false;
                 }
-            });
+            }
+        }
+        
+        row.style.display = show ? '' : 'none';
+    });
+}
+
+// Add event listeners for filters
+document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('fabric-filter').addEventListener('change', filterSwitches);
+    document.getElementById('role-filter').addEventListener('change', filterSwitches);
+    document.getElementById('status-filter').addEventListener('change', filterSwitches);
+    document.getElementById('switch-search').addEventListener('input', filterSwitches);
+});
+
+// Refresh switch list
+function refreshSwitchList() {
+    window.location.reload();
+}
+
+// Export switches
+function exportSwitches(format) {
+    const selectedSwitches = [];
+    const checkboxes = document.querySelectorAll('.switch-checkbox:checked');
+    
+    checkboxes.forEach(cb => {
+        selectedSwitches.push(cb.value);
+    });
+    
+    if (selectedSwitches.length === 0) {
+        alert('Please select switches to export');
+        return;
+    }
+    
+    const exportUrl = `/api/v1/crds/switches/export?format=${format}&ids=${selectedSwitches.join(',')}`;
+    window.open(exportUrl, '_blank');
+}
+
+// Select all switches
+document.addEventListener('DOMContentLoaded', function() {
+    const selectAllCheckbox = document.getElementById('select-all-switches');
+    const switchCheckboxes = document.querySelectorAll('.switch-checkbox');
+    
+    selectAllCheckbox.addEventListener('change', function() {
+        switchCheckboxes.forEach(checkbox => {
+            checkbox.checked = this.checked;
+        });
+    });
+    
+    switchCheckboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+            const allChecked = Array.from(switchCheckboxes).every(cb => cb.checked);
+            const someChecked = Array.from(switchCheckboxes).some(cb => cb.checked);
+            
+            selectAllCheckbox.checked = allChecked;
+            selectAllCheckbox.indeterminate = someChecked && !allChecked;
         });
     });
 });
 </script>
-
-<style>
-.port-status-summary {
-    font-size: 0.9em;
-}
-
-.port-status-summary .badge {
-    min-width: 25px;
-    text-align: center;
-}
-</style>
 {{end}}
