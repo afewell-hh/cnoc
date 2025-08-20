@@ -1,0 +1,830 @@
+{{define "title"}}VPC Attachments{{end}}
+
+{{define "content"}}
+<!-- VPC Attachment List Page - Networking Professional Focused -->
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <!-- Page Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="h3 mb-1">
+                        <i class="bi bi-cloud-arrow-up text-primary me-2"></i>
+                        VPC Attachments
+                    </h1>
+                    <p class="text-muted mb-0">
+                        Manage server connections to VPCs for network segment access and isolation
+                    </p>
+                </div>
+                <div>
+                    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createVPCAttachmentModal">
+                        <i class="bi bi-plus-circle"></i> Create VPC Attachment
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quick Stats Cards -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card border-0 bg-primary text-white">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-grow-1">
+                                    <h5 class="card-title mb-1">Total Attachments</h5>
+                                    <h3 class="mb-0" id="total-vpc-attachments">{{.Stats.VPCAttachmentCount}}</h3>
+                                </div>
+                                <div class="ms-3">
+                                    <i class="bi bi-cloud-arrow-up fs-1"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-0 bg-success text-white">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-grow-1">
+                                    <h5 class="card-title mb-1">Active Attachments</h5>
+                                    <h3 class="mb-0" id="active-vpc-attachments">{{.Stats.ActiveVPCAttachmentCount}}</h3>
+                                </div>
+                                <div class="ms-3">
+                                    <i class="bi bi-check-circle fs-1"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-0 bg-warning text-white">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-grow-1">
+                                    <h5 class="card-title mb-1">Untagged Attachments</h5>
+                                    <h3 class="mb-0" id="untagged-attachments">{{.Stats.UntaggedAttachmentCount}}</h3>
+                                </div>
+                                <div class="ms-3">
+                                    <i class="bi bi-tag fs-1"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-0 bg-info text-white">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-grow-1">
+                                    <h5 class="card-title mb-1">Multi-VPC Servers</h5>
+                                    <h3 class="mb-0" id="multi-vpc-servers">{{.Stats.MultiVPCServerCount}}</h3>
+                                </div>
+                                <div class="ms-3">
+                                    <i class="bi bi-diagram-3 fs-1"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Networking Context Help -->
+            <div class="alert alert-primary border-0" role="alert">
+                <div class="d-flex">
+                    <div class="flex-shrink-0">
+                        <i class="bi bi-info-circle fs-5"></i>
+                    </div>
+                    <div class="flex-grow-1 ms-3">
+                        <h6 class="alert-heading">VPC Attachment Overview</h6>
+                        <p class="mb-2">
+                            VPC attachments connect servers to specific VPCs, enabling network segment isolation and access control. 
+                            Each attachment defines VLAN tagging, IP addressing, and connectivity parameters for server interfaces.
+                        </p>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <strong>Attachment Types:</strong>
+                                <ul class="mb-2">
+                                    <li><strong>Untagged</strong>: Native VLAN, single VPC access</li>
+                                    <li><strong>Tagged</strong>: VLAN tagged, multiple VPC support</li>
+                                    <li><strong>Trunk</strong>: Multiple VLANs on single interface</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <strong>Key Components:</strong>
+                                <ul class="mb-2">
+                                    <li><strong>Server</strong>: Physical or virtual server endpoint</li>
+                                    <li><strong>VPC</strong>: Target virtual network segment</li>
+                                    <li><strong>Switch Connection</strong>: Physical connectivity details</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filters and Search -->
+            <div class="card mb-4">
+                <div class="card-header border-bottom-0 bg-light">
+                    <div class="row align-items-center">
+                        <div class="col-md-6">
+                            <h6 class="mb-0">
+                                <i class="bi bi-funnel"></i> Filters and Search
+                            </h6>
+                        </div>
+                        <div class="col-md-6 text-end">
+                            <button class="btn btn-sm btn-outline-secondary" onclick="clearAllFilters()">
+                                <i class="bi bi-x-circle"></i> Clear Filters
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <label for="fabric-filter" class="form-label">Fabric</label>
+                            <select class="form-select form-select-sm" id="fabric-filter">
+                                <option value="">All Fabrics</option>
+                                {{range .Fabrics}}
+                                <option value="{{.ID}}">{{.Name}}</option>
+                                {{end}}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="vpc-filter" class="form-label">VPC</label>
+                            <select class="form-select form-select-sm" id="vpc-filter">
+                                <option value="">All VPCs</option>
+                                {{range .VPCs}}
+                                <option value="{{.ID}}">{{.Name}}</option>
+                                {{end}}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="type-filter" class="form-label">Attachment Type</label>
+                            <select class="form-select form-select-sm" id="type-filter">
+                                <option value="">All Types</option>
+                                <option value="untagged">Untagged</option>
+                                <option value="tagged">Tagged</option>
+                                <option value="trunk">Trunk</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="vpc-attachment-search" class="form-label">Search Attachments</label>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text">
+                                    <i class="bi bi-search"></i>
+                                </span>
+                                <input type="text" class="form-control" id="vpc-attachment-search" placeholder="Server, VPC, or switch...">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VPC Attachment List Table -->
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0">
+                        <i class="bi bi-list-ul"></i> VPC Attachment List
+                    </h6>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-sm btn-outline-secondary" onclick="refreshVPCAttachmentList()">
+                            <i class="bi bi-arrow-clockwise"></i> Refresh
+                        </button>
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-download"></i> Export
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="#" onclick="exportVPCAttachments('csv')">Export as CSV</a></li>
+                                <li><a class="dropdown-item" href="#" onclick="exportVPCAttachments('json')">Export as JSON</a></li>
+                                <li><a class="dropdown-item" href="#" onclick="exportVPCAttachments('yaml')">Export as YAML</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0" id="vpc-attachments-table">
+                        <thead class="table-light">
+                            <tr>
+                                <th>
+                                    <input type="checkbox" class="form-check-input" id="select-all-vpc-attachments">
+                                </th>
+                                <th>Name</th>
+                                <th>Server</th>
+                                <th>VPC</th>
+                                <th>Connection Type</th>
+                                <th>VLAN</th>
+                                <th>Switch</th>
+                                <th>Fabric</th>
+                                <th>Status</th>
+                                <th>Last Sync</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="vpc-attachments-table-body">
+                            {{range .VPCAttachments}}
+                            <tr data-vpc-attachment-id="{{.ID}}" data-fabric-id="{{.FabricID}}" data-vpc-attachment-name="{{.Name}}">
+                                <td>
+                                    <input type="checkbox" class="form-check-input vpc-attachment-checkbox" value="{{.ID}}">
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-grow-1">
+                                            <strong>{{.Name}}</strong>
+                                            {{if .Description}}
+                                                <br><small class="text-muted">{{.Description}}</small>
+                                            {{end}}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    {{if .Server}}
+                                        <a href="/crds/servers/{{.ServerID}}" class="text-decoration-none">
+                                            <span class="badge bg-info">{{.Server.Name}}</span>
+                                        </a>
+                                    {{else}}
+                                        <span class="text-muted">{{.ServerID}}</span>
+                                    {{end}}
+                                </td>
+                                <td>
+                                    {{if .VPC}}
+                                        <a href="/crds/vpcs/{{.VPCID}}" class="text-decoration-none">
+                                            <span class="badge bg-primary">{{.VPC.Name}}</span>
+                                        </a>
+                                        <br><small class="text-muted">VNI: {{.VPC.VNI}}</small>
+                                    {{else}}
+                                        <span class="text-muted">{{.VPCID}}</span>
+                                    {{end}}
+                                </td>
+                                <td>
+                                    <span class="badge {{.GetConnectionTypeBadgeClass}}">
+                                        {{if eq .ConnectionType "untagged"}}<i class="bi bi-tag me-1"></i>{{end}}
+                                        {{if eq .ConnectionType "tagged"}}<i class="bi bi-tags me-1"></i>{{end}}
+                                        {{if eq .ConnectionType "trunk"}}<i class="bi bi-diagram-3 me-1"></i>{{end}}
+                                        {{.ConnectionType}}
+                                    </span>
+                                </td>
+                                <td>
+                                    {{if index .Spec "vlan"}}
+                                        <code class="bg-light px-2 py-1 rounded">{{index .Spec "vlan"}}</code>
+                                    {{else}}
+                                        <span class="text-muted">Native</span>
+                                    {{end}}
+                                </td>
+                                <td>
+                                    {{if index .Spec "switch"}}
+                                        <code class="bg-secondary text-white px-2 py-1 rounded">{{index .Spec "switch"}}</code>
+                                    {{else}}
+                                        <span class="text-muted">Not specified</span>
+                                    {{end}}
+                                </td>
+                                <td>
+                                    {{if .Fabric}}
+                                        <a href="/fabrics/{{.FabricID}}" class="text-decoration-none">
+                                            {{.Fabric.Name}}
+                                        </a>
+                                    {{else}}
+                                        <span class="text-muted">{{.FabricID}}</span>
+                                    {{end}}
+                                </td>
+                                <td>
+                                    <span class="badge {{.GetStatusBadgeClass}}">
+                                        {{if eq .CRDStatus "active"}}<i class="bi bi-check-circle me-1"></i>{{end}}
+                                        {{if eq .CRDStatus "pending"}}<i class="bi bi-clock me-1"></i>{{end}}
+                                        {{if eq .CRDStatus "error"}}<i class="bi bi-exclamation-triangle me-1"></i>{{end}}
+                                        {{.CRDStatus}}
+                                    </span>
+                                </td>
+                                <td>
+                                    {{if .LastSyncTime}}
+                                        <small class="text-muted">{{.GitSyncTimestampAgo}}</small><br>
+                                        <small class="text-muted">via {{.LastSyncedFrom}}</small>
+                                    {{else}}
+                                        <small class="text-muted">Never synced</small>
+                                    {{end}}
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <button type="button" class="btn btn-outline-primary" 
+                                                onclick="viewVPCAttachmentDetails('{{.ID}}')" title="View Details">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                        <button type="button" class="btn btn-outline-secondary" 
+                                                onclick="editVPCAttachment('{{.ID}}')" title="Edit Attachment">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <button type="button" class="btn btn-outline-info dropdown-toggle" 
+                                                    data-bs-toggle="dropdown" title="More Actions">
+                                                <i class="bi bi-three-dots"></i>
+                                            </button>
+                                            <ul class="dropdown-menu">
+                                                <li><a class="dropdown-item" href="#" onclick="validateVPCAttachment('{{.ID}}')">
+                                                    <i class="bi bi-check2-square"></i> Validate
+                                                </a></li>
+                                                <li><a class="dropdown-item" href="#" onclick="syncVPCAttachment('{{.ID}}')">
+                                                    <i class="bi bi-arrow-repeat"></i> Force Sync
+                                                </a></li>
+                                                <li><a class="dropdown-item" href="#" onclick="testConnectivity('{{.ID}}')">
+                                                    <i class="bi bi-wifi"></i> Test Connectivity
+                                                </a></li>
+                                                <li><a class="dropdown-item" href="/crds/connections?server={{.ServerID}}">
+                                                    <i class="bi bi-ethernet"></i> View Connections
+                                                </a></li>
+                                                <li><hr class="dropdown-divider"></li>
+                                                <li><a class="dropdown-item text-danger" href="#" onclick="deleteVPCAttachment('{{.ID}}')">
+                                                    <i class="bi bi-trash"></i> Delete
+                                                </a></li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {{end}}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Pagination -->
+                <div class="card-footer">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">
+                            Showing {{.PaginationStart}} to {{.PaginationEnd}} of {{.TotalCount}} VPC attachments
+                        </small>
+                        <nav aria-label="VPC attachment pagination">
+                            <ul class="pagination pagination-sm mb-0">
+                                {{if .HasPrevious}}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{.PreviousPage}}">Previous</a>
+                                    </li>
+                                {{else}}
+                                    <li class="page-item disabled">
+                                        <span class="page-link">Previous</span>
+                                    </li>
+                                {{end}}
+                                
+                                {{range .PageNumbers}}
+                                    {{if .Active}}
+                                        <li class="page-item active">
+                                            <span class="page-link">{{.Number}}</span>
+                                        </li>
+                                    {{else}}
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page={{.Number}}">{{.Number}}</a>
+                                        </li>
+                                    {{end}}
+                                {{end}}
+                                
+                                {{if .HasNext}}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{.NextPage}}">Next</a>
+                                    </li>
+                                {{else}}
+                                    <li class="page-item disabled">
+                                        <span class="page-link">Next</span>
+                                    </li>
+                                {{end}}
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Create VPC Attachment Modal -->
+<div class="modal fade" id="createVPCAttachmentModal" tabindex="-1" aria-labelledby="createVPCAttachmentModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="createVPCAttachmentModalLabel">
+                    <i class="bi bi-cloud-arrow-up"></i> Create New VPC Attachment
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="create-vpc-attachment-form" onsubmit="createVPCAttachment(event)">
+                <div class="modal-body">
+                    <!-- Networking Context Help -->
+                    <div class="alert alert-primary border-0 mb-3">
+                        <h6><i class="bi bi-lightbulb"></i> VPC Attachment Configuration Guide</h6>
+                        <p class="small mb-0">
+                            Connect servers to VPCs for network segment access. Configure VLAN tagging, 
+                            connection types, and switch connectivity for proper network isolation.
+                        </p>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="vpc-attachment-fabric" class="form-label">
+                                Fabric <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select" id="vpc-attachment-fabric" name="fabric_id" required>
+                                <option value="">Select Fabric...</option>
+                                {{range .Fabrics}}
+                                <option value="{{.ID}}">{{.Name}}</option>
+                                {{end}}
+                            </select>
+                            <div class="form-text">Choose the fabric for this attachment</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="vpc-attachment-name" class="form-label">
+                                Attachment Name <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="vpc-attachment-name" name="name" required 
+                                   placeholder="e.g., server01-production, web-tier-vpc">
+                            <div class="form-text">Descriptive name for this VPC attachment</div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="vpc-attachment-server" class="form-label">
+                                Server <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select" id="vpc-attachment-server" name="server_id" required>
+                                <option value="">Select Server...</option>
+                                {{range .Servers}}
+                                <option value="{{.ID}}">{{.Name}}</option>
+                                {{end}}
+                            </select>
+                            <div class="form-text">Server to connect to VPC</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="vpc-attachment-vpc" class="form-label">
+                                VPC <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select" id="vpc-attachment-vpc" name="vpc_id" required>
+                                <option value="">Select VPC...</option>
+                                {{range .VPCs}}
+                                <option value="{{.ID}}">{{.Name}} (VNI: {{.VNI}})</option>
+                                {{end}}
+                            </select>
+                            <div class="form-text">Target VPC for server connectivity</div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="vpc-attachment-connection-type" class="form-label">
+                                Connection Type <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select" id="vpc-attachment-connection-type" name="connection_type" required>
+                                <option value="">Select Type...</option>
+                                <option value="untagged">Untagged (Native VLAN)</option>
+                                <option value="tagged">Tagged (VLAN Tagged)</option>
+                                <option value="trunk">Trunk (Multiple VLANs)</option>
+                            </select>
+                            <div class="form-text">VLAN tagging configuration</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="vpc-attachment-vlan" class="form-label">
+                                VLAN ID
+                            </label>
+                            <input type="number" class="form-control" id="vpc-attachment-vlan" name="vlan" 
+                                   min="1" max="4094" placeholder="e.g., 100">
+                            <div class="form-text">VLAN ID for tagged connections (1-4094)</div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="vpc-attachment-switch" class="form-label">
+                                Switch
+                            </label>
+                            <input type="text" class="form-control" id="vpc-attachment-switch" name="switch" 
+                                   placeholder="e.g., leaf-01">
+                            <div class="form-text">Switch providing connectivity (optional)</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="vpc-attachment-port" class="form-label">
+                                Switch Port
+                            </label>
+                            <input type="text" class="form-control" id="vpc-attachment-port" name="port" 
+                                   placeholder="e.g., Ethernet1/1">
+                            <div class="form-text">Switch port interface (optional)</div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="vpc-attachment-description" class="form-label">Description</label>
+                        <textarea class="form-control" id="vpc-attachment-description" name="description" rows="2" 
+                                  placeholder="Optional description of the VPC attachment purpose"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle"></i> Create VPC Attachment
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{{end}}
+
+{{define "scripts"}}
+<script>
+// VPC Attachment List Page JavaScript Functions
+// Networking professional focused with clear terminology
+
+// Set current page for navigation
+document.addEventListener('DOMContentLoaded', function() {
+    // Update active navigation
+    const currentPage = 'vpc-attachments';
+    const navLink = document.querySelector(`[href="/crds/vpc-attachments"]`);
+    if (navLink) {
+        navLink.classList.add('active');
+    }
+});
+
+// View VPC attachment details
+async function viewVPCAttachmentDetails(vpcAttachmentId) {
+    window.location.href = `/crds/vpc-attachments/${vpcAttachmentId}`;
+}
+
+// Create new VPC attachment
+async function createVPCAttachment(event) {
+    event.preventDefault();
+    
+    const form = document.getElementById('create-vpc-attachment-form');
+    const formData = new FormData(form);
+    
+    const vpcAttachmentData = {
+        name: formData.get('name'),
+        kind: 'VPCAttachment',
+        type: 'vpc-attachment',
+        namespace: 'default',
+        spec: {
+            server: formData.get('server_id'),
+            vpc: formData.get('vpc_id'),
+            connectionType: formData.get('connection_type')
+        }
+    };
+    
+    if (formData.get('vlan')) {
+        vpcAttachmentData.spec.vlan = parseInt(formData.get('vlan'));
+    }
+    
+    if (formData.get('switch')) {
+        vpcAttachmentData.spec.switch = formData.get('switch');
+    }
+    
+    if (formData.get('port')) {
+        vpcAttachmentData.spec.port = formData.get('port');
+    }
+    
+    if (formData.get('description')) {
+        vpcAttachmentData.spec.description = formData.get('description');
+    }
+    
+    try {
+        const fabricId = formData.get('fabric_id');
+        const response = await fetch(`/api/v1/fabrics/${fabricId}/crds`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(vpcAttachmentData)
+        });
+        
+        if (response.ok) {
+            alert('VPC attachment created successfully!');
+            const modal = bootstrap.Modal.getInstance(document.getElementById('createVPCAttachmentModal'));
+            modal.hide();
+            window.location.reload();
+        } else {
+            const error = await response.text();
+            alert(`Failed to create VPC attachment: ${error}`);
+        }
+    } catch (error) {
+        console.error('Error creating VPC attachment:', error);
+        alert('An error occurred while creating the VPC attachment');
+    }
+}
+
+// Edit VPC attachment
+function editVPCAttachment(vpcAttachmentId) {
+    window.location.href = `/crds/vpc-attachments/${vpcAttachmentId}/edit`;
+}
+
+// Validate VPC attachment
+async function validateVPCAttachment(vpcAttachmentId) {
+    try {
+        const vpcAttachmentResponse = await fetch(`/api/v1/crds/vpc-attachments/${vpcAttachmentId}`);
+        if (!vpcAttachmentResponse.ok) {
+            throw new Error('Failed to get VPC attachment details');
+        }
+        
+        const vpcAttachment = await vpcAttachmentResponse.json();
+        const response = await fetch(`/api/v1/fabrics/${vpcAttachment.fabric_id}/crds/${vpcAttachmentId}/validate`, {
+            method: 'POST'
+        });
+        
+        if (response.ok) {
+            const result = await response.json();
+            if (result.valid) {
+                alert('✅ VPC attachment validation passed! The configuration is valid.');
+            } else {
+                alert(`❌ VPC attachment validation failed: ${result.error}`);
+            }
+        } else {
+            alert('Failed to validate VPC attachment');
+        }
+    } catch (error) {
+        console.error('Error validating VPC attachment:', error);
+        alert('An error occurred while validating the VPC attachment');
+    }
+}
+
+// Sync VPC attachment
+async function syncVPCAttachment(vpcAttachmentId) {
+    try {
+        const response = await fetch(`/api/v1/crds/vpc-attachments/${vpcAttachmentId}/sync`, {
+            method: 'POST'
+        });
+        
+        if (response.ok) {
+            alert('✅ VPC attachment sync initiated successfully!');
+            setTimeout(() => window.location.reload(), 1000);
+        } else {
+            alert('❌ Failed to sync VPC attachment');
+        }
+    } catch (error) {
+        console.error('Error syncing VPC attachment:', error);
+        alert('An error occurred while syncing the VPC attachment');
+    }
+}
+
+// Test connectivity
+async function testConnectivity(vpcAttachmentId) {
+    try {
+        const response = await fetch(`/api/v1/crds/vpc-attachments/${vpcAttachmentId}/test`, {
+            method: 'POST'
+        });
+        
+        if (response.ok) {
+            const result = await response.json();
+            if (result.connected) {
+                alert(`✅ Connectivity test passed! Server can reach VPC network.`);
+            } else {
+                alert(`❌ Connectivity test failed: ${result.error}`);
+            }
+        } else {
+            alert('❌ Failed to test connectivity');
+        }
+    } catch (error) {
+        console.error('Error testing connectivity:', error);
+        alert('An error occurred while testing connectivity');
+    }
+}
+
+// Delete VPC attachment
+async function deleteVPCAttachment(vpcAttachmentId) {
+    if (!confirm('⚠️ Are you sure you want to delete this VPC attachment? This action cannot be undone and will disconnect the server from the VPC.')) {
+        return;
+    }
+    
+    try {
+        const vpcAttachmentResponse = await fetch(`/api/v1/crds/vpc-attachments/${vpcAttachmentId}`);
+        if (!vpcAttachmentResponse.ok) {
+            throw new Error('Failed to get VPC attachment details');
+        }
+        
+        const vpcAttachment = await vpcAttachmentResponse.json();
+        const response = await fetch(`/api/v1/fabrics/${vpcAttachment.fabric_id}/crds/${vpcAttachmentId}`, {
+            method: 'DELETE'
+        });
+        
+        if (response.ok) {
+            alert('✅ VPC attachment deleted successfully!');
+            window.location.reload();
+        } else {
+            alert('❌ Failed to delete VPC attachment');
+        }
+    } catch (error) {
+        console.error('Error deleting VPC attachment:', error);
+        alert('An error occurred while deleting the VPC attachment');
+    }
+}
+
+// Clear all filters
+function clearAllFilters() {
+    document.getElementById('fabric-filter').value = '';
+    document.getElementById('vpc-filter').value = '';
+    document.getElementById('type-filter').value = '';
+    document.getElementById('vpc-attachment-search').value = '';
+    filterVPCAttachments();
+}
+
+// Filter VPC attachments
+function filterVPCAttachments() {
+    const fabricFilter = document.getElementById('fabric-filter').value;
+    const vpcFilter = document.getElementById('vpc-filter').value;
+    const typeFilter = document.getElementById('type-filter').value;
+    const searchTerm = document.getElementById('vpc-attachment-search').value.toLowerCase();
+    
+    const rows = document.querySelectorAll('#vpc-attachments-table-body tr');
+    
+    rows.forEach(row => {
+        const fabricId = row.getAttribute('data-fabric-id');
+        const vpcAttachmentName = row.getAttribute('data-vpc-attachment-name').toLowerCase();
+        const vpcCell = row.querySelector('td:nth-child(4)');
+        const typeCell = row.querySelector('td:nth-child(5)');
+        
+        let show = true;
+        
+        // Fabric filter
+        if (fabricFilter && fabricId !== fabricFilter) {
+            show = false;
+        }
+        
+        // VPC filter
+        if (vpcFilter && vpcCell) {
+            const vpc = vpcCell.textContent.toLowerCase().trim();
+            if (!vpc.includes(vpcFilter.toLowerCase())) {
+                show = false;
+            }
+        }
+        
+        // Type filter
+        if (typeFilter && typeCell) {
+            const type = typeCell.textContent.toLowerCase().trim();
+            if (!type.includes(typeFilter)) {
+                show = false;
+            }
+        }
+        
+        // Search filter
+        if (searchTerm && !vpcAttachmentName.includes(searchTerm)) {
+            const description = row.querySelector('td:nth-child(2) small');
+            const serverCell = row.querySelector('td:nth-child(3)');
+            const switchCell = row.querySelector('td:nth-child(7)');
+            
+            if (!description || !description.textContent.toLowerCase().includes(searchTerm)) {
+                const server = serverCell ? serverCell.textContent.toLowerCase() : '';
+                const switchName = switchCell ? switchCell.textContent.toLowerCase() : '';
+                if (!server.includes(searchTerm) && !switchName.includes(searchTerm)) {
+                    show = false;
+                }
+            }
+        }
+        
+        row.style.display = show ? '' : 'none';
+    });
+}
+
+// Add event listeners for filters
+document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('fabric-filter').addEventListener('change', filterVPCAttachments);
+    document.getElementById('vpc-filter').addEventListener('change', filterVPCAttachments);
+    document.getElementById('type-filter').addEventListener('change', filterVPCAttachments);
+    document.getElementById('vpc-attachment-search').addEventListener('input', filterVPCAttachments);
+});
+
+// Refresh VPC attachment list
+function refreshVPCAttachmentList() {
+    window.location.reload();
+}
+
+// Export VPC attachments
+function exportVPCAttachments(format) {
+    const selectedVPCAttachments = [];
+    const checkboxes = document.querySelectorAll('.vpc-attachment-checkbox:checked');
+    
+    checkboxes.forEach(cb => {
+        selectedVPCAttachments.push(cb.value);
+    });
+    
+    if (selectedVPCAttachments.length === 0) {
+        alert('Please select VPC attachments to export');
+        return;
+    }
+    
+    const exportUrl = `/api/v1/crds/vpc-attachments/export?format=${format}&ids=${selectedVPCAttachments.join(',')}`;
+    window.open(exportUrl, '_blank');
+}
+
+// Select all VPC attachments
+document.addEventListener('DOMContentLoaded', function() {
+    const selectAllCheckbox = document.getElementById('select-all-vpc-attachments');
+    const vpcAttachmentCheckboxes = document.querySelectorAll('.vpc-attachment-checkbox');
+    
+    selectAllCheckbox.addEventListener('change', function() {
+        vpcAttachmentCheckboxes.forEach(checkbox => {
+            checkbox.checked = this.checked;
+        });
+    });
+    
+    vpcAttachmentCheckboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+            const allChecked = Array.from(vpcAttachmentCheckboxes).every(cb => cb.checked);
+            const someChecked = Array.from(vpcAttachmentCheckboxes).some(cb => cb.checked);
+            
+            selectAllCheckbox.checked = allChecked;
+            selectAllCheckbox.indeterminate = someChecked && !allChecked;
+        });
+    });
+});
+</script>
+{{end}}

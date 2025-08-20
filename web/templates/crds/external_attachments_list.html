@@ -1,0 +1,800 @@
+{{define "title"}}External Attachments{{end}}
+
+{{define "content"}}
+<!-- External Attachment List Page - Networking Professional Focused -->
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <!-- Page Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="h3 mb-1">
+                        <i class="bi bi-link-45deg text-info me-2"></i>
+                        External Attachments
+                    </h1>
+                    <p class="text-muted mb-0">
+                        Manage connections between VPCs and external systems for external connectivity
+                    </p>
+                </div>
+                <div>
+                    <button type="button" class="btn btn-info" data-bs-toggle="modal" data-bs-target="#createExternalAttachmentModal">
+                        <i class="bi bi-plus-circle"></i> Create External Attachment
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quick Stats Cards -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card border-0 bg-info text-white">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-grow-1">
+                                    <h5 class="card-title mb-1">Total Attachments</h5>
+                                    <h3 class="mb-0" id="total-external-attachments">{{.Stats.ExternalAttachmentCount}}</h3>
+                                </div>
+                                <div class="ms-3">
+                                    <i class="bi bi-link-45deg fs-1"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-0 bg-success text-white">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-grow-1">
+                                    <h5 class="card-title mb-1">Active Attachments</h5>
+                                    <h3 class="mb-0" id="active-external-attachments">{{.Stats.ActiveExternalAttachmentCount}}</h3>
+                                </div>
+                                <div class="ms-3">
+                                    <i class="bi bi-check-circle fs-1"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-0 bg-warning text-white">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-grow-1">
+                                    <h5 class="card-title mb-1">BGP Connections</h5>
+                                    <h3 class="mb-0" id="bgp-connections">{{.Stats.BGPConnectionCount}}</h3>
+                                </div>
+                                <div class="ms-3">
+                                    <i class="bi bi-arrows-angle-expand fs-1"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-0 bg-primary text-white">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-grow-1">
+                                    <h5 class="card-title mb-1">Static Routes</h5>
+                                    <h3 class="mb-0" id="static-routes">{{.Stats.StaticRouteCount}}</h3>
+                                </div>
+                                <div class="ms-3">
+                                    <i class="bi bi-signpost fs-1"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Networking Context Help -->
+            <div class="alert alert-info border-0" role="alert">
+                <div class="d-flex">
+                    <div class="flex-shrink-0">
+                        <i class="bi bi-info-circle fs-5"></i>
+                    </div>
+                    <div class="flex-grow-1 ms-3">
+                        <h6 class="alert-heading">External Attachment Overview</h6>
+                        <p class="mb-2">
+                            External attachments create connectivity between VPCs and external systems, enabling traffic 
+                            flow to external networks, cloud providers, and peering points. Each attachment defines routing 
+                            policies and connection parameters.
+                        </p>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <strong>Attachment Types:</strong>
+                                <ul class="mb-2">
+                                    <li><strong>BGP</strong>: Dynamic routing with external BGP peers</li>
+                                    <li><strong>Static</strong>: Static route configuration</li>
+                                    <li><strong>Default</strong>: Default gateway routing</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <strong>Key Components:</strong>
+                                <ul class="mb-2">
+                                    <li><strong>VPC</strong>: Source virtual network segment</li>
+                                    <li><strong>External System</strong>: Target external network</li>
+                                    <li><strong>Neighbor</strong>: Switch providing external connectivity</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filters and Search -->
+            <div class="card mb-4">
+                <div class="card-header border-bottom-0 bg-light">
+                    <div class="row align-items-center">
+                        <div class="col-md-6">
+                            <h6 class="mb-0">
+                                <i class="bi bi-funnel"></i> Filters and Search
+                            </h6>
+                        </div>
+                        <div class="col-md-6 text-end">
+                            <button class="btn btn-sm btn-outline-secondary" onclick="clearAllFilters()">
+                                <i class="bi bi-x-circle"></i> Clear Filters
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <label for="fabric-filter" class="form-label">Fabric</label>
+                            <select class="form-select form-select-sm" id="fabric-filter">
+                                <option value="">All Fabrics</option>
+                                {{range .Fabrics}}
+                                <option value="{{.ID}}">{{.Name}}</option>
+                                {{end}}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="vpc-filter" class="form-label">VPC</label>
+                            <select class="form-select form-select-sm" id="vpc-filter">
+                                <option value="">All VPCs</option>
+                                {{range .VPCs}}
+                                <option value="{{.ID}}">{{.Name}}</option>
+                                {{end}}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="status-filter" class="form-label">Status</label>
+                            <select class="form-select form-select-sm" id="status-filter">
+                                <option value="">All Statuses</option>
+                                <option value="active">Active</option>
+                                <option value="pending">Pending</option>
+                                <option value="error">Error</option>
+                                <option value="maintenance">Maintenance</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="external-attachment-search" class="form-label">Search Attachments</label>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text">
+                                    <i class="bi bi-search"></i>
+                                </span>
+                                <input type="text" class="form-control" id="external-attachment-search" placeholder="Name, VPC, or neighbor...">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- External Attachment List Table -->
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0">
+                        <i class="bi bi-list-ul"></i> External Attachment List
+                    </h6>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-sm btn-outline-secondary" onclick="refreshExternalAttachmentList()">
+                            <i class="bi bi-arrow-clockwise"></i> Refresh
+                        </button>
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-download"></i> Export
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="#" onclick="exportExternalAttachments('csv')">Export as CSV</a></li>
+                                <li><a class="dropdown-item" href="#" onclick="exportExternalAttachments('json')">Export as JSON</a></li>
+                                <li><a class="dropdown-item" href="#" onclick="exportExternalAttachments('yaml')">Export as YAML</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0" id="external-attachments-table">
+                        <thead class="table-light">
+                            <tr>
+                                <th>
+                                    <input type="checkbox" class="form-check-input" id="select-all-external-attachments">
+                                </th>
+                                <th>Name</th>
+                                <th>VPC</th>
+                                <th>External System</th>
+                                <th>Neighbor</th>
+                                <th>Connection Type</th>
+                                <th>Fabric</th>
+                                <th>Status</th>
+                                <th>Routes</th>
+                                <th>Last Sync</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="external-attachments-table-body">
+                            {{range .ExternalAttachments}}
+                            <tr data-external-attachment-id="{{.ID}}" data-fabric-id="{{.FabricID}}" data-external-attachment-name="{{.Name}}">
+                                <td>
+                                    <input type="checkbox" class="form-check-input external-attachment-checkbox" value="{{.ID}}">
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-grow-1">
+                                            <strong>{{.Name}}</strong>
+                                            {{if .Description}}
+                                                <br><small class="text-muted">{{.Description}}</small>
+                                            {{end}}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    {{if .VPC}}
+                                        <a href="/crds/vpcs/{{.VPCID}}" class="text-decoration-none">
+                                            <span class="badge bg-primary">{{.VPC.Name}}</span>
+                                        </a>
+                                    {{else}}
+                                        <span class="text-muted">{{.VPCID}}</span>
+                                    {{end}}
+                                </td>
+                                <td>
+                                    {{if .ExternalSystem}}
+                                        <a href="/crds/external-systems/{{.ExternalSystemID}}" class="text-decoration-none">
+                                            <span class="badge bg-warning text-dark">{{.ExternalSystem.Name}}</span>
+                                        </a>
+                                    {{else}}
+                                        <span class="text-muted">{{.ExternalSystemID}}</span>
+                                    {{end}}
+                                </td>
+                                <td>
+                                    {{if index .Spec "neighbor"}}
+                                        <code class="bg-light px-2 py-1 rounded">{{index .Spec "neighbor"}}</code>
+                                    {{else}}
+                                        <span class="text-muted">Not specified</span>
+                                    {{end}}
+                                </td>
+                                <td>
+                                    <span class="badge {{.GetConnectionTypeBadgeClass}}">
+                                        {{if eq .ConnectionType "bgp"}}<i class="bi bi-arrows-angle-expand me-1"></i>{{end}}
+                                        {{if eq .ConnectionType "static"}}<i class="bi bi-signpost me-1"></i>{{end}}
+                                        {{if eq .ConnectionType "default"}}<i class="bi bi-arrow-right me-1"></i>{{end}}
+                                        {{.ConnectionType}}
+                                    </span>
+                                </td>
+                                <td>
+                                    {{if .Fabric}}
+                                        <a href="/fabrics/{{.FabricID}}" class="text-decoration-none">
+                                            {{.Fabric.Name}}
+                                        </a>
+                                    {{else}}
+                                        <span class="text-muted">{{.FabricID}}</span>
+                                    {{end}}
+                                </td>
+                                <td>
+                                    <span class="badge {{.GetStatusBadgeClass}}">
+                                        {{if eq .CRDStatus "active"}}<i class="bi bi-check-circle me-1"></i>{{end}}
+                                        {{if eq .CRDStatus "pending"}}<i class="bi bi-clock me-1"></i>{{end}}
+                                        {{if eq .CRDStatus "error"}}<i class="bi bi-exclamation-triangle me-1"></i>{{end}}
+                                        {{.CRDStatus}}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-secondary">{{.RouteCount}} Routes</span>
+                                </td>
+                                <td>
+                                    {{if .LastSyncTime}}
+                                        <small class="text-muted">{{.GitSyncTimestampAgo}}</small><br>
+                                        <small class="text-muted">via {{.LastSyncedFrom}}</small>
+                                    {{else}}
+                                        <small class="text-muted">Never synced</small>
+                                    {{end}}
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <button type="button" class="btn btn-outline-primary" 
+                                                onclick="viewExternalAttachmentDetails('{{.ID}}')" title="View Details">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                        <button type="button" class="btn btn-outline-secondary" 
+                                                onclick="editExternalAttachment('{{.ID}}')" title="Edit Attachment">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <button type="button" class="btn btn-outline-info dropdown-toggle" 
+                                                    data-bs-toggle="dropdown" title="More Actions">
+                                                <i class="bi bi-three-dots"></i>
+                                            </button>
+                                            <ul class="dropdown-menu">
+                                                <li><a class="dropdown-item" href="#" onclick="validateExternalAttachment('{{.ID}}')">
+                                                    <i class="bi bi-check2-square"></i> Validate
+                                                </a></li>
+                                                <li><a class="dropdown-item" href="#" onclick="syncExternalAttachment('{{.ID}}')">
+                                                    <i class="bi bi-arrow-repeat"></i> Force Sync
+                                                </a></li>
+                                                <li><a class="dropdown-item" href="#" onclick="testConnectivity('{{.ID}}')">
+                                                    <i class="bi bi-wifi"></i> Test Connectivity
+                                                </a></li>
+                                                <li><a class="dropdown-item" href="#" onclick="viewRoutes('{{.ID}}')">
+                                                    <i class="bi bi-signpost"></i> View Routes
+                                                </a></li>
+                                                <li><hr class="dropdown-divider"></li>
+                                                <li><a class="dropdown-item text-danger" href="#" onclick="deleteExternalAttachment('{{.ID}}')">
+                                                    <i class="bi bi-trash"></i> Delete
+                                                </a></li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {{end}}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Pagination -->
+                <div class="card-footer">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">
+                            Showing {{.PaginationStart}} to {{.PaginationEnd}} of {{.TotalCount}} external attachments
+                        </small>
+                        <nav aria-label="External attachment pagination">
+                            <ul class="pagination pagination-sm mb-0">
+                                {{if .HasPrevious}}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{.PreviousPage}}">Previous</a>
+                                    </li>
+                                {{else}}
+                                    <li class="page-item disabled">
+                                        <span class="page-link">Previous</span>
+                                    </li>
+                                {{end}}
+                                
+                                {{range .PageNumbers}}
+                                    {{if .Active}}
+                                        <li class="page-item active">
+                                            <span class="page-link">{{.Number}}</span>
+                                        </li>
+                                    {{else}}
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page={{.Number}}">{{.Number}}</a>
+                                        </li>
+                                    {{end}}
+                                {{end}}
+                                
+                                {{if .HasNext}}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{.NextPage}}">Next</a>
+                                    </li>
+                                {{else}}
+                                    <li class="page-item disabled">
+                                        <span class="page-link">Next</span>
+                                    </li>
+                                {{end}}
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Create External Attachment Modal -->
+<div class="modal fade" id="createExternalAttachmentModal" tabindex="-1" aria-labelledby="createExternalAttachmentModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="createExternalAttachmentModalLabel">
+                    <i class="bi bi-link-45deg"></i> Create New External Attachment
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="create-external-attachment-form" onsubmit="createExternalAttachment(event)">
+                <div class="modal-body">
+                    <!-- Networking Context Help -->
+                    <div class="alert alert-info border-0 mb-3">
+                        <h6><i class="bi bi-lightbulb"></i> External Attachment Configuration Guide</h6>
+                        <p class="small mb-0">
+                            Create connections between VPCs and external systems for external network access. 
+                            Configure routing type (BGP/static) and specify the neighbor switch providing external connectivity.
+                        </p>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="external-attachment-fabric" class="form-label">
+                                Fabric <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select" id="external-attachment-fabric" name="fabric_id" required>
+                                <option value="">Select Fabric...</option>
+                                {{range .Fabrics}}
+                                <option value="{{.ID}}">{{.Name}}</option>
+                                {{end}}
+                            </select>
+                            <div class="form-text">Choose the fabric for this attachment</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="external-attachment-name" class="form-label">
+                                Attachment Name <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="external-attachment-name" name="name" required 
+                                   placeholder="e.g., vpc-to-aws, production-internet">
+                            <div class="form-text">Descriptive name for this external attachment</div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="external-attachment-vpc" class="form-label">
+                                VPC <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select" id="external-attachment-vpc" name="vpc_id" required>
+                                <option value="">Select VPC...</option>
+                                {{range .VPCs}}
+                                <option value="{{.ID}}">{{.Name}}</option>
+                                {{end}}
+                            </select>
+                            <div class="form-text">Source VPC for external connectivity</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="external-attachment-external-system" class="form-label">
+                                External System <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select" id="external-attachment-external-system" name="external_system_id" required>
+                                <option value="">Select External System...</option>
+                                {{range .ExternalSystems}}
+                                <option value="{{.ID}}">{{.Name}}</option>
+                                {{end}}
+                            </select>
+                            <div class="form-text">Target external system</div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="external-attachment-neighbor" class="form-label">
+                                Neighbor Switch <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="external-attachment-neighbor" name="neighbor" required 
+                                   placeholder="e.g., border-01">
+                            <div class="form-text">Switch providing external connectivity</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="external-attachment-connection-type" class="form-label">
+                                Connection Type <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select" id="external-attachment-connection-type" name="connection_type" required>
+                                <option value="">Select Type...</option>
+                                <option value="bgp">BGP (Dynamic Routing)</option>
+                                <option value="static">Static Routes</option>
+                                <option value="default">Default Gateway</option>
+                            </select>
+                            <div class="form-text">Routing protocol for external connectivity</div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="external-attachment-description" class="form-label">Description</label>
+                        <textarea class="form-control" id="external-attachment-description" name="description" rows="2" 
+                                  placeholder="Optional description of the external attachment purpose"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-info">
+                        <i class="bi bi-check-circle"></i> Create External Attachment
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{{end}}
+
+{{define "scripts"}}
+<script>
+// External Attachment List Page JavaScript Functions
+// Networking professional focused with clear terminology
+
+// Set current page for navigation
+document.addEventListener('DOMContentLoaded', function() {
+    // Update active navigation
+    const currentPage = 'external-attachments';
+    const navLink = document.querySelector(`[href="/crds/external-attachments"]`);
+    if (navLink) {
+        navLink.classList.add('active');
+    }
+});
+
+// View external attachment details
+async function viewExternalAttachmentDetails(externalAttachmentId) {
+    window.location.href = `/crds/external-attachments/${externalAttachmentId}`;
+}
+
+// Create new external attachment
+async function createExternalAttachment(event) {
+    event.preventDefault();
+    
+    const form = document.getElementById('create-external-attachment-form');
+    const formData = new FormData(form);
+    
+    const externalAttachmentData = {
+        name: formData.get('name'),
+        kind: 'ExternalAttachment',
+        type: 'external-attachment',
+        namespace: 'default',
+        spec: {
+            vpc: formData.get('vpc_id'),
+            external: formData.get('external_system_id'),
+            neighbor: formData.get('neighbor'),
+            connectionType: formData.get('connection_type')
+        }
+    };
+    
+    if (formData.get('description')) {
+        externalAttachmentData.spec.description = formData.get('description');
+    }
+    
+    try {
+        const fabricId = formData.get('fabric_id');
+        const response = await fetch(`/api/v1/fabrics/${fabricId}/crds`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(externalAttachmentData)
+        });
+        
+        if (response.ok) {
+            alert('External attachment created successfully!');
+            const modal = bootstrap.Modal.getInstance(document.getElementById('createExternalAttachmentModal'));
+            modal.hide();
+            window.location.reload();
+        } else {
+            const error = await response.text();
+            alert(`Failed to create external attachment: ${error}`);
+        }
+    } catch (error) {
+        console.error('Error creating external attachment:', error);
+        alert('An error occurred while creating the external attachment');
+    }
+}
+
+// Edit external attachment
+function editExternalAttachment(externalAttachmentId) {
+    window.location.href = `/crds/external-attachments/${externalAttachmentId}/edit`;
+}
+
+// Validate external attachment
+async function validateExternalAttachment(externalAttachmentId) {
+    try {
+        const externalAttachmentResponse = await fetch(`/api/v1/crds/external-attachments/${externalAttachmentId}`);
+        if (!externalAttachmentResponse.ok) {
+            throw new Error('Failed to get external attachment details');
+        }
+        
+        const externalAttachment = await externalAttachmentResponse.json();
+        const response = await fetch(`/api/v1/fabrics/${externalAttachment.fabric_id}/crds/${externalAttachmentId}/validate`, {
+            method: 'POST'
+        });
+        
+        if (response.ok) {
+            const result = await response.json();
+            if (result.valid) {
+                alert('✅ External attachment validation passed! The configuration is valid.');
+            } else {
+                alert(`❌ External attachment validation failed: ${result.error}`);
+            }
+        } else {
+            alert('Failed to validate external attachment');
+        }
+    } catch (error) {
+        console.error('Error validating external attachment:', error);
+        alert('An error occurred while validating the external attachment');
+    }
+}
+
+// Sync external attachment
+async function syncExternalAttachment(externalAttachmentId) {
+    try {
+        const response = await fetch(`/api/v1/crds/external-attachments/${externalAttachmentId}/sync`, {
+            method: 'POST'
+        });
+        
+        if (response.ok) {
+            alert('✅ External attachment sync initiated successfully!');
+            setTimeout(() => window.location.reload(), 1000);
+        } else {
+            alert('❌ Failed to sync external attachment');
+        }
+    } catch (error) {
+        console.error('Error syncing external attachment:', error);
+        alert('An error occurred while syncing the external attachment');
+    }
+}
+
+// Test connectivity
+async function testConnectivity(externalAttachmentId) {
+    try {
+        const response = await fetch(`/api/v1/crds/external-attachments/${externalAttachmentId}/test`, {
+            method: 'POST'
+        });
+        
+        if (response.ok) {
+            const result = await response.json();
+            if (result.connected) {
+                alert(`✅ External connectivity test passed! RTT: ${result.rtt}ms`);
+            } else {
+                alert(`❌ External connectivity test failed: ${result.error}`);
+            }
+        } else {
+            alert('❌ Failed to test external connectivity');
+        }
+    } catch (error) {
+        console.error('Error testing external connectivity:', error);
+        alert('An error occurred while testing external connectivity');
+    }
+}
+
+// View routes
+function viewRoutes(externalAttachmentId) {
+    window.open(`/crds/external-attachments/${externalAttachmentId}/routes`, '_blank');
+}
+
+// Delete external attachment
+async function deleteExternalAttachment(externalAttachmentId) {
+    if (!confirm('⚠️ Are you sure you want to delete this external attachment? This action cannot be undone and will affect external connectivity.')) {
+        return;
+    }
+    
+    try {
+        const externalAttachmentResponse = await fetch(`/api/v1/crds/external-attachments/${externalAttachmentId}`);
+        if (!externalAttachmentResponse.ok) {
+            throw new Error('Failed to get external attachment details');
+        }
+        
+        const externalAttachment = await externalAttachmentResponse.json();
+        const response = await fetch(`/api/v1/fabrics/${externalAttachment.fabric_id}/crds/${externalAttachmentId}`, {
+            method: 'DELETE'
+        });
+        
+        if (response.ok) {
+            alert('✅ External attachment deleted successfully!');
+            window.location.reload();
+        } else {
+            alert('❌ Failed to delete external attachment');
+        }
+    } catch (error) {
+        console.error('Error deleting external attachment:', error);
+        alert('An error occurred while deleting the external attachment');
+    }
+}
+
+// Clear all filters
+function clearAllFilters() {
+    document.getElementById('fabric-filter').value = '';
+    document.getElementById('vpc-filter').value = '';
+    document.getElementById('status-filter').value = '';
+    document.getElementById('external-attachment-search').value = '';
+    filterExternalAttachments();
+}
+
+// Filter external attachments
+function filterExternalAttachments() {
+    const fabricFilter = document.getElementById('fabric-filter').value;
+    const vpcFilter = document.getElementById('vpc-filter').value;
+    const statusFilter = document.getElementById('status-filter').value;
+    const searchTerm = document.getElementById('external-attachment-search').value.toLowerCase();
+    
+    const rows = document.querySelectorAll('#external-attachments-table-body tr');
+    
+    rows.forEach(row => {
+        const fabricId = row.getAttribute('data-fabric-id');
+        const externalAttachmentName = row.getAttribute('data-external-attachment-name').toLowerCase();
+        const vpcCell = row.querySelector('td:nth-child(3)');
+        const statusCell = row.querySelector('td:nth-child(8)');
+        
+        let show = true;
+        
+        // Fabric filter
+        if (fabricFilter && fabricId !== fabricFilter) {
+            show = false;
+        }
+        
+        // VPC filter
+        if (vpcFilter && vpcCell) {
+            const vpc = vpcCell.textContent.toLowerCase().trim();
+            if (!vpc.includes(vpcFilter.toLowerCase())) {
+                show = false;
+            }
+        }
+        
+        // Status filter
+        if (statusFilter && statusCell) {
+            const status = statusCell.textContent.toLowerCase().trim();
+            if (!status.includes(statusFilter)) {
+                show = false;
+            }
+        }
+        
+        // Search filter
+        if (searchTerm && !externalAttachmentName.includes(searchTerm)) {
+            const description = row.querySelector('td:nth-child(2) small');
+            const neighborCell = row.querySelector('td:nth-child(5)');
+            
+            if (!description || !description.textContent.toLowerCase().includes(searchTerm)) {
+                const neighbor = neighborCell ? neighborCell.textContent.toLowerCase() : '';
+                if (!neighbor.includes(searchTerm)) {
+                    show = false;
+                }
+            }
+        }
+        
+        row.style.display = show ? '' : 'none';
+    });
+}
+
+// Add event listeners for filters
+document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('fabric-filter').addEventListener('change', filterExternalAttachments);
+    document.getElementById('vpc-filter').addEventListener('change', filterExternalAttachments);
+    document.getElementById('status-filter').addEventListener('change', filterExternalAttachments);
+    document.getElementById('external-attachment-search').addEventListener('input', filterExternalAttachments);
+});
+
+// Refresh external attachment list
+function refreshExternalAttachmentList() {
+    window.location.reload();
+}
+
+// Export external attachments
+function exportExternalAttachments(format) {
+    const selectedExternalAttachments = [];
+    const checkboxes = document.querySelectorAll('.external-attachment-checkbox:checked');
+    
+    checkboxes.forEach(cb => {
+        selectedExternalAttachments.push(cb.value);
+    });
+    
+    if (selectedExternalAttachments.length === 0) {
+        alert('Please select external attachments to export');
+        return;
+    }
+    
+    const exportUrl = `/api/v1/crds/external-attachments/export?format=${format}&ids=${selectedExternalAttachments.join(',')}`;
+    window.open(exportUrl, '_blank');
+}
+
+// Select all external attachments
+document.addEventListener('DOMContentLoaded', function() {
+    const selectAllCheckbox = document.getElementById('select-all-external-attachments');
+    const externalAttachmentCheckboxes = document.querySelectorAll('.external-attachment-checkbox');
+    
+    selectAllCheckbox.addEventListener('change', function() {
+        externalAttachmentCheckboxes.forEach(checkbox => {
+            checkbox.checked = this.checked;
+        });
+    });
+    
+    externalAttachmentCheckboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+            const allChecked = Array.from(externalAttachmentCheckboxes).every(cb => cb.checked);
+            const someChecked = Array.from(externalAttachmentCheckboxes).some(cb => cb.checked);
+            
+            selectAllCheckbox.checked = allChecked;
+            selectAllCheckbox.indeterminate = someChecked && !allChecked;
+        });
+    });
+});
+</script>
+{{end}}

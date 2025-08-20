@@ -44,6 +44,50 @@ type DashboardStats struct {
 	TotalFabrics   int
 	TotalCRDs      int
 	ConnectionCount int
+	
+	// VPC API Group stats
+	ServerCount               int
+	ExternalSystemCount       int
+	ExternalAttachmentCount   int
+	ExternalPeeringCount      int
+	
+	// Wiring API Group stats
+	IPv4NamespaceCount        int
+	VPCAttachmentCount        int
+	VPCPeeringCount           int
+	SwitchGroupCount          int
+	VLANNamespaceCount        int
+	
+	// Additional stats for specific pages
+	ActiveServerCount         int
+	ActiveExternalConnectionCount int
+	BGPPeerCount             int
+	StaticRouteCount         int
+	ActiveVPCAttachmentCount int
+	UntaggedAttachmentCount  int
+	MultiVPCServerCount      int
+	CrossFabricPeeringCount  int
+	RoutesExchangedCount     int
+	ManagedSwitchCount       int
+	AppliedPolicyCount       int
+	ConfigTemplateCount      int
+	ActiveSubnetCount        int
+	IPAllocationCount        int
+	VPCNamespaceAssignmentCount int
+	AllocatedVLANCount       int
+	AvailableVLANCount       int
+	AverageUtilization       int
+	LeafSwitchCount          int
+	SpineSwitchCount         int
+	MgmtIPCount              int
+	BMCConnectionCount       int
+	ServerVPCAttachmentCount int
+	ActiveVPCPeeringCount    int
+	EstablishedSessionCount  int
+	RoutesReceivedCount      int
+	RoutesAdvertisedCount    int
+	ActiveExternalAttachmentCount int
+	BGPConnectionCount       int
 }
 
 // Activity represents a recent activity item
@@ -272,6 +316,20 @@ func (h *WebHandler) RegisterRoutes(router *mux.Router) {
 	router.HandleFunc("/crds/vpcs", h.withMetrics(h.HandleVPCList)).Methods("GET")
 	router.HandleFunc("/crds/connections", h.withMetrics(h.HandleConnectionList)).Methods("GET")
 	router.HandleFunc("/crds/switches", h.withMetrics(h.HandleSwitchList)).Methods("GET")
+	
+	// VPC API Group CRD routes
+	router.HandleFunc("/crds/servers", h.withMetrics(h.HandleServerList)).Methods("GET")
+	router.HandleFunc("/crds/external-systems", h.withMetrics(h.HandleExternalSystemList)).Methods("GET")
+	router.HandleFunc("/crds/external-attachments", h.withMetrics(h.HandleExternalAttachmentList)).Methods("GET")
+	router.HandleFunc("/crds/external-peerings", h.withMetrics(h.HandleExternalPeeringList)).Methods("GET")
+	
+	// Wiring API Group CRD routes
+	router.HandleFunc("/crds/ipv4-namespaces", h.withMetrics(h.HandleIPv4NamespaceList)).Methods("GET")
+	router.HandleFunc("/crds/vpc-attachments", h.withMetrics(h.HandleVPCAttachmentList)).Methods("GET")
+	router.HandleFunc("/crds/vpc-peerings", h.withMetrics(h.HandleVPCPeeringList)).Methods("GET")
+	router.HandleFunc("/crds/switch-groups", h.withMetrics(h.HandleSwitchGroupList)).Methods("GET")
+	router.HandleFunc("/crds/vlan-namespaces", h.withMetrics(h.HandleVLANNamespaceList)).Methods("GET")
+	
 	router.HandleFunc("/drift", h.withMetrics(h.HandleDriftDetection)).Methods("GET")
 	
 	// Configuration management routes (NEW - using real services)
@@ -907,6 +965,231 @@ func (h *WebHandler) HandleSwitchList(w http.ResponseWriter, r *http.Request) {
 	}
 
 	h.renderTemplate(w, "switch_list", data)
+}
+
+// HandleServerList renders the server list page
+func (h *WebHandler) HandleServerList(w http.ResponseWriter, r *http.Request) {
+	data := TemplateData{
+		ActivePage: "crds",
+		Stats: DashboardStats{
+			ServerCount:  8,
+			InSyncCount:  6,
+			CRDCount:     22,
+			DriftCount:   1,
+		},
+		CRDResources: []CRDResource{
+			{
+				ID:   "server-1",
+				Name: "compute-node-01",
+				Type: "Server",
+			},
+		},
+		Fabrics: []Fabric{
+			{ID: "fabric-1", Name: "Main Fabric"},
+		},
+	}
+
+	h.renderTemplate(w, "crds/servers_list", data)
+}
+
+// HandleExternalSystemList renders the external system list page
+func (h *WebHandler) HandleExternalSystemList(w http.ResponseWriter, r *http.Request) {
+	data := TemplateData{
+		ActivePage: "crds",
+		Stats: DashboardStats{
+			ExternalSystemCount: 3,
+			InSyncCount:        2,
+			CRDCount:          18,
+			DriftCount:        0,
+		},
+		CRDResources: []CRDResource{
+			{
+				ID:   "external-1",
+				Name: "aws-direct-connect",
+				Type: "External",
+			},
+		},
+		Fabrics: []Fabric{
+			{ID: "fabric-1", Name: "Main Fabric"},
+		},
+	}
+
+	h.renderTemplate(w, "crds/external_systems_list", data)
+}
+
+// HandleExternalAttachmentList renders the external attachment list page
+func (h *WebHandler) HandleExternalAttachmentList(w http.ResponseWriter, r *http.Request) {
+	data := TemplateData{
+		ActivePage: "crds",
+		Stats: DashboardStats{
+			ExternalAttachmentCount: 5,
+			InSyncCount:            4,
+			CRDCount:               20,
+			DriftCount:             1,
+		},
+		CRDResources: []CRDResource{
+			{
+				ID:   "ext-attach-1",
+				Name: "vpc-to-aws",
+				Type: "ExternalAttachment",
+			},
+		},
+		Fabrics: []Fabric{
+			{ID: "fabric-1", Name: "Main Fabric"},
+		},
+	}
+
+	h.renderTemplate(w, "crds/external_attachments_list", data)
+}
+
+// HandleExternalPeeringList renders the external peering list page
+func (h *WebHandler) HandleExternalPeeringList(w http.ResponseWriter, r *http.Request) {
+	data := TemplateData{
+		ActivePage: "crds",
+		Stats: DashboardStats{
+			ExternalPeeringCount: 2,
+			InSyncCount:         2,
+			CRDCount:            16,
+			DriftCount:          0,
+		},
+		CRDResources: []CRDResource{
+			{
+				ID:   "ext-peer-1",
+				Name: "tier1-transit",
+				Type: "ExternalPeering",
+			},
+		},
+		Fabrics: []Fabric{
+			{ID: "fabric-1", Name: "Main Fabric"},
+		},
+	}
+
+	h.renderTemplate(w, "crds/external_peerings_list", data)
+}
+
+// HandleIPv4NamespaceList renders the IPv4 namespace list page
+func (h *WebHandler) HandleIPv4NamespaceList(w http.ResponseWriter, r *http.Request) {
+	data := TemplateData{
+		ActivePage: "crds",
+		Stats: DashboardStats{
+			IPv4NamespaceCount: 4,
+			InSyncCount:       3,
+			CRDCount:          19,
+			DriftCount:        1,
+		},
+		CRDResources: []CRDResource{
+			{
+				ID:   "ipv4-ns-1",
+				Name: "production",
+				Type: "IPv4Namespace",
+			},
+		},
+		Fabrics: []Fabric{
+			{ID: "fabric-1", Name: "Main Fabric"},
+		},
+	}
+
+	h.renderTemplate(w, "crds/ipv4_namespaces_list", data)
+}
+
+// HandleVPCAttachmentList renders the VPC attachment list page
+func (h *WebHandler) HandleVPCAttachmentList(w http.ResponseWriter, r *http.Request) {
+	data := TemplateData{
+		ActivePage: "crds",
+		Stats: DashboardStats{
+			VPCAttachmentCount: 12,
+			InSyncCount:       10,
+			CRDCount:          25,
+			DriftCount:        2,
+		},
+		CRDResources: []CRDResource{
+			{
+				ID:   "vpc-attach-1",
+				Name: "server01-production",
+				Type: "VPCAttachment",
+			},
+		},
+		Fabrics: []Fabric{
+			{ID: "fabric-1", Name: "Main Fabric"},
+		},
+	}
+
+	h.renderTemplate(w, "crds/vpc_attachments_list", data)
+}
+
+// HandleVPCPeeringList renders the VPC peering list page
+func (h *WebHandler) HandleVPCPeeringList(w http.ResponseWriter, r *http.Request) {
+	data := TemplateData{
+		ActivePage: "crds",
+		Stats: DashboardStats{
+			VPCPeeringCount: 6,
+			InSyncCount:    5,
+			CRDCount:       21,
+			DriftCount:     1,
+		},
+		CRDResources: []CRDResource{
+			{
+				ID:   "vpc-peer-1",
+				Name: "prod-to-staging",
+				Type: "VPCPeering",
+			},
+		},
+		Fabrics: []Fabric{
+			{ID: "fabric-1", Name: "Main Fabric"},
+		},
+	}
+
+	h.renderTemplate(w, "crds/vpc_peerings_list", data)
+}
+
+// HandleSwitchGroupList renders the switch group list page
+func (h *WebHandler) HandleSwitchGroupList(w http.ResponseWriter, r *http.Request) {
+	data := TemplateData{
+		ActivePage: "crds",
+		Stats: DashboardStats{
+			SwitchGroupCount: 3,
+			InSyncCount:     3,
+			CRDCount:        17,
+			DriftCount:      0,
+		},
+		CRDResources: []CRDResource{
+			{
+				ID:   "switch-group-1",
+				Name: "leaf-switches",
+				Type: "SwitchGroup",
+			},
+		},
+		Fabrics: []Fabric{
+			{ID: "fabric-1", Name: "Main Fabric"},
+		},
+	}
+
+	h.renderTemplate(w, "crds/switch_groups_list", data)
+}
+
+// HandleVLANNamespaceList renders the VLAN namespace list page
+func (h *WebHandler) HandleVLANNamespaceList(w http.ResponseWriter, r *http.Request) {
+	data := TemplateData{
+		ActivePage: "crds",
+		Stats: DashboardStats{
+			VLANNamespaceCount: 5,
+			InSyncCount:       4,
+			CRDCount:          20,
+			DriftCount:        1,
+		},
+		CRDResources: []CRDResource{
+			{
+				ID:   "vlan-ns-1",
+				Name: "production-vlans",
+				Type: "VLANNamespace",
+			},
+		},
+		Fabrics: []Fabric{
+			{ID: "fabric-1", Name: "Main Fabric"},
+		},
+	}
+
+	h.renderTemplate(w, "crds/vlan_namespaces_list", data)
 }
 
 // DriftSummary represents comprehensive drift detection status

@@ -1,0 +1,848 @@
+{{define "title"}}VPC Peerings{{end}}
+
+{{define "content"}}
+<!-- VPC Peering List Page - Networking Professional Focused -->
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <!-- Page Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="h3 mb-1">
+                        <i class="bi bi-shuffle text-warning me-2"></i>
+                        VPC Peerings
+                    </h1>
+                    <p class="text-muted mb-0">
+                        Manage inter-VPC connectivity and routing policies between virtual network segments
+                    </p>
+                </div>
+                <div>
+                    <button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#createVPCPeeringModal">
+                        <i class="bi bi-plus-circle"></i> Create VPC Peering
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quick Stats Cards -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card border-0 bg-warning text-white">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-grow-1">
+                                    <h5 class="card-title mb-1">Total Peerings</h5>
+                                    <h3 class="mb-0" id="total-vpc-peerings">{{.Stats.VPCPeeringCount}}</h3>
+                                </div>
+                                <div class="ms-3">
+                                    <i class="bi bi-shuffle fs-1"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-0 bg-success text-white">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-grow-1">
+                                    <h5 class="card-title mb-1">Active Peerings</h5>
+                                    <h3 class="mb-0" id="active-vpc-peerings">{{.Stats.ActiveVPCPeeringCount}}</h3>
+                                </div>
+                                <div class="ms-3">
+                                    <i class="bi bi-check-circle fs-1"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-0 bg-info text-white">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-grow-1">
+                                    <h5 class="card-title mb-1">Cross-Fabric</h5>
+                                    <h3 class="mb-0" id="cross-fabric-peerings">{{.Stats.CrossFabricPeeringCount}}</h3>
+                                </div>
+                                <div class="ms-3">
+                                    <i class="bi bi-building fs-1"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-0 bg-primary text-white">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-grow-1">
+                                    <h5 class="card-title mb-1">Routes Exchanged</h5>
+                                    <h3 class="mb-0" id="routes-exchanged">{{.Stats.RoutesExchangedCount}}</h3>
+                                </div>
+                                <div class="ms-3">
+                                    <i class="bi bi-arrow-left-right fs-1"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Networking Context Help -->
+            <div class="alert alert-warning border-0" role="alert">
+                <div class="d-flex">
+                    <div class="flex-shrink-0">
+                        <i class="bi bi-info-circle fs-5"></i>
+                    </div>
+                    <div class="flex-grow-1 ms-3">
+                        <h6 class="alert-heading">VPC Peering Overview</h6>
+                        <p class="mb-2">
+                            VPC peerings establish communication paths between different VPCs, enabling controlled inter-segment 
+                            connectivity. Each peering defines routing policies, traffic filtering, and connectivity parameters.
+                        </p>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <strong>Peering Types:</strong>
+                                <ul class="mb-2">
+                                    <li><strong>Local</strong>: Same fabric VPC-to-VPC connectivity</li>
+                                    <li><strong>Remote</strong>: Cross-fabric VPC connectivity</li>
+                                    <li><strong>Transit</strong>: Hub-and-spoke routing model</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <strong>Key Features:</strong>
+                                <ul class="mb-2">
+                                    <li><strong>Route Filtering</strong>: Selective route advertisement</li>
+                                    <li><strong>Policy Control</strong>: Traffic shaping and QoS</li>
+                                    <li><strong>Security Groups</strong>: Access control integration</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filters and Search -->
+            <div class="card mb-4">
+                <div class="card-header border-bottom-0 bg-light">
+                    <div class="row align-items-center">
+                        <div class="col-md-6">
+                            <h6 class="mb-0">
+                                <i class="bi bi-funnel"></i> Filters and Search
+                            </h6>
+                        </div>
+                        <div class="col-md-6 text-end">
+                            <button class="btn btn-sm btn-outline-secondary" onclick="clearAllFilters()">
+                                <i class="bi bi-x-circle"></i> Clear Filters
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <label for="fabric-filter" class="form-label">Fabric</label>
+                            <select class="form-select form-select-sm" id="fabric-filter">
+                                <option value="">All Fabrics</option>
+                                {{range .Fabrics}}
+                                <option value="{{.ID}}">{{.Name}}</option>
+                                {{end}}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="type-filter" class="form-label">Peering Type</label>
+                            <select class="form-select form-select-sm" id="type-filter">
+                                <option value="">All Types</option>
+                                <option value="local">Local</option>
+                                <option value="remote">Remote</option>
+                                <option value="transit">Transit</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="status-filter" class="form-label">Status</label>
+                            <select class="form-select form-select-sm" id="status-filter">
+                                <option value="">All Statuses</option>
+                                <option value="active">Active</option>
+                                <option value="pending">Pending</option>
+                                <option value="error">Error</option>
+                                <option value="maintenance">Maintenance</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="vpc-peering-search" class="form-label">Search Peerings</label>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text">
+                                    <i class="bi bi-search"></i>
+                                </span>
+                                <input type="text" class="form-control" id="vpc-peering-search" placeholder="Name or VPC...">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VPC Peering List Table -->
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0">
+                        <i class="bi bi-list-ul"></i> VPC Peering List
+                    </h6>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-sm btn-outline-secondary" onclick="refreshVPCPeeringList()">
+                            <i class="bi bi-arrow-clockwise"></i> Refresh
+                        </button>
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-download"></i> Export
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="#" onclick="exportVPCPeerings('csv')">Export as CSV</a></li>
+                                <li><a class="dropdown-item" href="#" onclick="exportVPCPeerings('json')">Export as JSON</a></li>
+                                <li><a class="dropdown-item" href="#" onclick="exportVPCPeerings('yaml')">Export as YAML</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0" id="vpc-peerings-table">
+                        <thead class="table-light">
+                            <tr>
+                                <th>
+                                    <input type="checkbox" class="form-check-input" id="select-all-vpc-peerings">
+                                </th>
+                                <th>Name</th>
+                                <th>Source VPC</th>
+                                <th>Target VPC</th>
+                                <th>Peering Type</th>
+                                <th>Routes</th>
+                                <th>Fabric</th>
+                                <th>Status</th>
+                                <th>Established</th>
+                                <th>Last Sync</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="vpc-peerings-table-body">
+                            {{range .VPCPeerings}}
+                            <tr data-vpc-peering-id="{{.ID}}" data-fabric-id="{{.FabricID}}" data-vpc-peering-name="{{.Name}}">
+                                <td>
+                                    <input type="checkbox" class="form-check-input vpc-peering-checkbox" value="{{.ID}}">
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-grow-1">
+                                            <strong>{{.Name}}</strong>
+                                            {{if .Description}}
+                                                <br><small class="text-muted">{{.Description}}</small>
+                                            {{end}}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    {{if .SourceVPC}}
+                                        <a href="/crds/vpcs/{{.SourceVPCID}}" class="text-decoration-none">
+                                            <span class="badge bg-primary">{{.SourceVPC.Name}}</span>
+                                        </a>
+                                        <br><small class="text-muted">VNI: {{.SourceVPC.VNI}}</small>
+                                    {{else}}
+                                        <span class="text-muted">{{.SourceVPCID}}</span>
+                                    {{end}}
+                                </td>
+                                <td>
+                                    {{if .TargetVPC}}
+                                        <a href="/crds/vpcs/{{.TargetVPCID}}" class="text-decoration-none">
+                                            <span class="badge bg-info text-dark">{{.TargetVPC.Name}}</span>
+                                        </a>
+                                        <br><small class="text-muted">VNI: {{.TargetVPC.VNI}}</small>
+                                    {{else}}
+                                        <span class="text-muted">{{.TargetVPCID}}</span>
+                                    {{end}}
+                                </td>
+                                <td>
+                                    <span class="badge {{.GetPeeringTypeBadgeClass}}">
+                                        {{if eq .PeeringType "local"}}<i class="bi bi-house me-1"></i>{{end}}
+                                        {{if eq .PeeringType "remote"}}<i class="bi bi-building me-1"></i>{{end}}
+                                        {{if eq .PeeringType "transit"}}<i class="bi bi-diagram-3 me-1"></i>{{end}}
+                                        {{.PeeringType}}
+                                    </span>
+                                </td>
+                                <td>
+                                    {{if index .Spec "routeFilter"}}
+                                        <span class="badge bg-success">{{.FilteredRouteCount}} Filtered</span>
+                                    {{else}}
+                                        <span class="badge bg-secondary">{{.TotalRouteCount}} All</span>
+                                    {{end}}
+                                </td>
+                                <td>
+                                    {{if .Fabric}}
+                                        <a href="/fabrics/{{.FabricID}}" class="text-decoration-none">
+                                            {{.Fabric.Name}}
+                                        </a>
+                                    {{else}}
+                                        <span class="text-muted">{{.FabricID}}</span>
+                                    {{end}}
+                                </td>
+                                <td>
+                                    <span class="badge {{.GetStatusBadgeClass}}">
+                                        {{if eq .CRDStatus "active"}}<i class="bi bi-check-circle me-1"></i>{{end}}
+                                        {{if eq .CRDStatus "pending"}}<i class="bi bi-clock me-1"></i>{{end}}
+                                        {{if eq .CRDStatus "error"}}<i class="bi bi-exclamation-triangle me-1"></i>{{end}}
+                                        {{.CRDStatus}}
+                                    </span>
+                                </td>
+                                <td>
+                                    {{if .EstablishedTime}}
+                                        <small class="text-muted">{{.EstablishedTimeAgo}}</small>
+                                    {{else}}
+                                        <small class="text-muted">Not established</small>
+                                    {{end}}
+                                </td>
+                                <td>
+                                    {{if .LastSyncTime}}
+                                        <small class="text-muted">{{.GitSyncTimestampAgo}}</small><br>
+                                        <small class="text-muted">via {{.LastSyncedFrom}}</small>
+                                    {{else}}
+                                        <small class="text-muted">Never synced</small>
+                                    {{end}}
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <button type="button" class="btn btn-outline-primary" 
+                                                onclick="viewVPCPeeringDetails('{{.ID}}')" title="View Details">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                        <button type="button" class="btn btn-outline-secondary" 
+                                                onclick="editVPCPeering('{{.ID}}')" title="Edit Peering">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <button type="button" class="btn btn-outline-info dropdown-toggle" 
+                                                    data-bs-toggle="dropdown" title="More Actions">
+                                                <i class="bi bi-three-dots"></i>
+                                            </button>
+                                            <ul class="dropdown-menu">
+                                                <li><a class="dropdown-item" href="#" onclick="validateVPCPeering('{{.ID}}')">
+                                                    <i class="bi bi-check2-square"></i> Validate
+                                                </a></li>
+                                                <li><a class="dropdown-item" href="#" onclick="syncVPCPeering('{{.ID}}')">
+                                                    <i class="bi bi-arrow-repeat"></i> Force Sync
+                                                </a></li>
+                                                <li><a class="dropdown-item" href="#" onclick="testConnectivity('{{.ID}}')">
+                                                    <i class="bi bi-wifi"></i> Test Connectivity
+                                                </a></li>
+                                                <li><a class="dropdown-item" href="#" onclick="viewRoutes('{{.ID}}')">
+                                                    <i class="bi bi-signpost"></i> View Routes
+                                                </a></li>
+                                                <li><a class="dropdown-item" href="#" onclick="managePolicies('{{.ID}}')">
+                                                    <i class="bi bi-shield"></i> Manage Policies
+                                                </a></li>
+                                                <li><hr class="dropdown-divider"></li>
+                                                <li><a class="dropdown-item text-danger" href="#" onclick="deleteVPCPeering('{{.ID}}')">
+                                                    <i class="bi bi-trash"></i> Delete
+                                                </a></li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {{end}}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Pagination -->
+                <div class="card-footer">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">
+                            Showing {{.PaginationStart}} to {{.PaginationEnd}} of {{.TotalCount}} VPC peerings
+                        </small>
+                        <nav aria-label="VPC peering pagination">
+                            <ul class="pagination pagination-sm mb-0">
+                                {{if .HasPrevious}}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{.PreviousPage}}">Previous</a>
+                                    </li>
+                                {{else}}
+                                    <li class="page-item disabled">
+                                        <span class="page-link">Previous</span>
+                                    </li>
+                                {{end}}
+                                
+                                {{range .PageNumbers}}
+                                    {{if .Active}}
+                                        <li class="page-item active">
+                                            <span class="page-link">{{.Number}}</span>
+                                        </li>
+                                    {{else}}
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page={{.Number}}">{{.Number}}</a>
+                                        </li>
+                                    {{end}}
+                                {{end}}
+                                
+                                {{if .HasNext}}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{.NextPage}}">Next</a>
+                                    </li>
+                                {{else}}
+                                    <li class="page-item disabled">
+                                        <span class="page-link">Next</span>
+                                    </li>
+                                {{end}}
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Create VPC Peering Modal -->
+<div class="modal fade" id="createVPCPeeringModal" tabindex="-1" aria-labelledby="createVPCPeeringModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="createVPCPeeringModalLabel">
+                    <i class="bi bi-shuffle"></i> Create New VPC Peering
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="create-vpc-peering-form" onsubmit="createVPCPeering(event)">
+                <div class="modal-body">
+                    <!-- Networking Context Help -->
+                    <div class="alert alert-warning border-0 mb-3">
+                        <h6><i class="bi bi-lightbulb"></i> VPC Peering Configuration Guide</h6>
+                        <p class="small mb-0">
+                            Establish connectivity between VPCs for controlled inter-segment communication. 
+                            Configure routing policies, traffic filtering, and peering parameters.
+                        </p>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="vpc-peering-fabric" class="form-label">
+                                Fabric <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select" id="vpc-peering-fabric" name="fabric_id" required>
+                                <option value="">Select Fabric...</option>
+                                {{range .Fabrics}}
+                                <option value="{{.ID}}">{{.Name}}</option>
+                                {{end}}
+                            </select>
+                            <div class="form-text">Choose the fabric for this peering</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="vpc-peering-name" class="form-label">
+                                Peering Name <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="vpc-peering-name" name="name" required 
+                                   placeholder="e.g., prod-to-staging, web-to-db">
+                            <div class="form-text">Descriptive name for this VPC peering</div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="vpc-peering-source-vpc" class="form-label">
+                                Source VPC <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select" id="vpc-peering-source-vpc" name="source_vpc_id" required>
+                                <option value="">Select Source VPC...</option>
+                                {{range .VPCs}}
+                                <option value="{{.ID}}">{{.Name}} (VNI: {{.VNI}})</option>
+                                {{end}}
+                            </select>
+                            <div class="form-text">Source VPC for the peering connection</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="vpc-peering-target-vpc" class="form-label">
+                                Target VPC <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select" id="vpc-peering-target-vpc" name="target_vpc_id" required>
+                                <option value="">Select Target VPC...</option>
+                                {{range .VPCs}}
+                                <option value="{{.ID}}">{{.Name}} (VNI: {{.VNI}})</option>
+                                {{end}}
+                            </select>
+                            <div class="form-text">Target VPC for the peering connection</div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="vpc-peering-type" class="form-label">
+                                Peering Type <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select" id="vpc-peering-type" name="peering_type" required>
+                                <option value="">Select Type...</option>
+                                <option value="local">Local (Same Fabric)</option>
+                                <option value="remote">Remote (Cross Fabric)</option>
+                                <option value="transit">Transit (Hub-Spoke)</option>
+                            </select>
+                            <div class="form-text">Type of VPC peering relationship</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="vpc-peering-route-filter" class="form-label">
+                                Route Filter
+                            </label>
+                            <select class="form-select" id="vpc-peering-route-filter" name="route_filter">
+                                <option value="">No Filtering (Allow All)</option>
+                                <option value="default-only">Default Route Only</option>
+                                <option value="subnet-specific">Subnet Specific</option>
+                                <option value="custom">Custom Filter</option>
+                            </select>
+                            <div class="form-text">Route advertisement filtering policy</div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="vpc-peering-bidirectional" name="bidirectional" checked>
+                                <label class="form-check-label" for="vpc-peering-bidirectional">
+                                    Bidirectional Communication
+                                </label>
+                                <div class="form-text">Allow traffic in both directions</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="vpc-peering-dns-resolution" name="dns_resolution">
+                                <label class="form-check-label" for="vpc-peering-dns-resolution">
+                                    DNS Resolution
+                                </label>
+                                <div class="form-text">Enable cross-VPC DNS resolution</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="vpc-peering-description" class="form-label">Description</label>
+                        <textarea class="form-control" id="vpc-peering-description" name="description" rows="2" 
+                                  placeholder="Optional description of the VPC peering purpose and policies"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-warning">
+                        <i class="bi bi-check-circle"></i> Create VPC Peering
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{{end}}
+
+{{define "scripts"}}
+<script>
+// VPC Peering List Page JavaScript Functions
+// Networking professional focused with clear terminology
+
+// Set current page for navigation
+document.addEventListener('DOMContentLoaded', function() {
+    // Update active navigation
+    const currentPage = 'vpc-peerings';
+    const navLink = document.querySelector(`[href="/crds/vpc-peerings"]`);
+    if (navLink) {
+        navLink.classList.add('active');
+    }
+});
+
+// View VPC peering details
+async function viewVPCPeeringDetails(vpcPeeringId) {
+    window.location.href = `/crds/vpc-peerings/${vpcPeeringId}`;
+}
+
+// Create new VPC peering
+async function createVPCPeering(event) {
+    event.preventDefault();
+    
+    const form = document.getElementById('create-vpc-peering-form');
+    const formData = new FormData(form);
+    
+    const vpcPeeringData = {
+        name: formData.get('name'),
+        kind: 'VPCPeering',
+        type: 'vpc-peering',
+        namespace: 'default',
+        spec: {
+            sourceVPC: formData.get('source_vpc_id'),
+            targetVPC: formData.get('target_vpc_id'),
+            peeringType: formData.get('peering_type'),
+            bidirectional: formData.get('bidirectional') ? true : false
+        }
+    };
+    
+    if (formData.get('route_filter')) {
+        vpcPeeringData.spec.routeFilter = formData.get('route_filter');
+    }
+    
+    if (formData.get('dns_resolution')) {
+        vpcPeeringData.spec.dnsResolution = true;
+    }
+    
+    if (formData.get('description')) {
+        vpcPeeringData.spec.description = formData.get('description');
+    }
+    
+    try {
+        const fabricId = formData.get('fabric_id');
+        const response = await fetch(`/api/v1/fabrics/${fabricId}/crds`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(vpcPeeringData)
+        });
+        
+        if (response.ok) {
+            alert('VPC peering created successfully!');
+            const modal = bootstrap.Modal.getInstance(document.getElementById('createVPCPeeringModal'));
+            modal.hide();
+            window.location.reload();
+        } else {
+            const error = await response.text();
+            alert(`Failed to create VPC peering: ${error}`);
+        }
+    } catch (error) {
+        console.error('Error creating VPC peering:', error);
+        alert('An error occurred while creating the VPC peering');
+    }
+}
+
+// Edit VPC peering
+function editVPCPeering(vpcPeeringId) {
+    window.location.href = `/crds/vpc-peerings/${vpcPeeringId}/edit`;
+}
+
+// Validate VPC peering
+async function validateVPCPeering(vpcPeeringId) {
+    try {
+        const vpcPeeringResponse = await fetch(`/api/v1/crds/vpc-peerings/${vpcPeeringId}`);
+        if (!vpcPeeringResponse.ok) {
+            throw new Error('Failed to get VPC peering details');
+        }
+        
+        const vpcPeering = await vpcPeeringResponse.json();
+        const response = await fetch(`/api/v1/fabrics/${vpcPeering.fabric_id}/crds/${vpcPeeringId}/validate`, {
+            method: 'POST'
+        });
+        
+        if (response.ok) {
+            const result = await response.json();
+            if (result.valid) {
+                alert('✅ VPC peering validation passed! The configuration is valid.');
+            } else {
+                alert(`❌ VPC peering validation failed: ${result.error}`);
+            }
+        } else {
+            alert('Failed to validate VPC peering');
+        }
+    } catch (error) {
+        console.error('Error validating VPC peering:', error);
+        alert('An error occurred while validating the VPC peering');
+    }
+}
+
+// Sync VPC peering
+async function syncVPCPeering(vpcPeeringId) {
+    try {
+        const response = await fetch(`/api/v1/crds/vpc-peerings/${vpcPeeringId}/sync`, {
+            method: 'POST'
+        });
+        
+        if (response.ok) {
+            alert('✅ VPC peering sync initiated successfully!');
+            setTimeout(() => window.location.reload(), 1000);
+        } else {
+            alert('❌ Failed to sync VPC peering');
+        }
+    } catch (error) {
+        console.error('Error syncing VPC peering:', error);
+        alert('An error occurred while syncing the VPC peering');
+    }
+}
+
+// Test connectivity
+async function testConnectivity(vpcPeeringId) {
+    try {
+        const response = await fetch(`/api/v1/crds/vpc-peerings/${vpcPeeringId}/test`, {
+            method: 'POST'
+        });
+        
+        if (response.ok) {
+            const result = await response.json();
+            if (result.connected) {
+                alert(`✅ VPC connectivity test passed! Peering is functional.`);
+            } else {
+                alert(`❌ VPC connectivity test failed: ${result.error}`);
+            }
+        } else {
+            alert('❌ Failed to test VPC connectivity');
+        }
+    } catch (error) {
+        console.error('Error testing VPC connectivity:', error);
+        alert('An error occurred while testing VPC connectivity');
+    }
+}
+
+// View routes
+function viewRoutes(vpcPeeringId) {
+    window.open(`/crds/vpc-peerings/${vpcPeeringId}/routes`, '_blank');
+}
+
+// Manage policies
+function managePolicies(vpcPeeringId) {
+    window.open(`/crds/vpc-peerings/${vpcPeeringId}/policies`, '_blank');
+}
+
+// Delete VPC peering
+async function deleteVPCPeering(vpcPeeringId) {
+    if (!confirm('⚠️ Are you sure you want to delete this VPC peering? This action cannot be undone and will disconnect the VPCs.')) {
+        return;
+    }
+    
+    try {
+        const vpcPeeringResponse = await fetch(`/api/v1/crds/vpc-peerings/${vpcPeeringId}`);
+        if (!vpcPeeringResponse.ok) {
+            throw new Error('Failed to get VPC peering details');
+        }
+        
+        const vpcPeering = await vpcPeeringResponse.json();
+        const response = await fetch(`/api/v1/fabrics/${vpcPeering.fabric_id}/crds/${vpcPeeringId}`, {
+            method: 'DELETE'
+        });
+        
+        if (response.ok) {
+            alert('✅ VPC peering deleted successfully!');
+            window.location.reload();
+        } else {
+            alert('❌ Failed to delete VPC peering');
+        }
+    } catch (error) {
+        console.error('Error deleting VPC peering:', error);
+        alert('An error occurred while deleting the VPC peering');
+    }
+}
+
+// Clear all filters
+function clearAllFilters() {
+    document.getElementById('fabric-filter').value = '';
+    document.getElementById('type-filter').value = '';
+    document.getElementById('status-filter').value = '';
+    document.getElementById('vpc-peering-search').value = '';
+    filterVPCPeerings();
+}
+
+// Filter VPC peerings
+function filterVPCPeerings() {
+    const fabricFilter = document.getElementById('fabric-filter').value;
+    const typeFilter = document.getElementById('type-filter').value;
+    const statusFilter = document.getElementById('status-filter').value;
+    const searchTerm = document.getElementById('vpc-peering-search').value.toLowerCase();
+    
+    const rows = document.querySelectorAll('#vpc-peerings-table-body tr');
+    
+    rows.forEach(row => {
+        const fabricId = row.getAttribute('data-fabric-id');
+        const vpcPeeringName = row.getAttribute('data-vpc-peering-name').toLowerCase();
+        const typeCell = row.querySelector('td:nth-child(5)');
+        const statusCell = row.querySelector('td:nth-child(8)');
+        
+        let show = true;
+        
+        // Fabric filter
+        if (fabricFilter && fabricId !== fabricFilter) {
+            show = false;
+        }
+        
+        // Type filter
+        if (typeFilter && typeCell) {
+            const type = typeCell.textContent.toLowerCase().trim();
+            if (!type.includes(typeFilter)) {
+                show = false;
+            }
+        }
+        
+        // Status filter
+        if (statusFilter && statusCell) {
+            const status = statusCell.textContent.toLowerCase().trim();
+            if (!status.includes(statusFilter)) {
+                show = false;
+            }
+        }
+        
+        // Search filter
+        if (searchTerm && !vpcPeeringName.includes(searchTerm)) {
+            const description = row.querySelector('td:nth-child(2) small');
+            const sourceVpcCell = row.querySelector('td:nth-child(3)');
+            const targetVpcCell = row.querySelector('td:nth-child(4)');
+            
+            if (!description || !description.textContent.toLowerCase().includes(searchTerm)) {
+                const sourceVpc = sourceVpcCell ? sourceVpcCell.textContent.toLowerCase() : '';
+                const targetVpc = targetVpcCell ? targetVpcCell.textContent.toLowerCase() : '';
+                if (!sourceVpc.includes(searchTerm) && !targetVpc.includes(searchTerm)) {
+                    show = false;
+                }
+            }
+        }
+        
+        row.style.display = show ? '' : 'none';
+    });
+}
+
+// Add event listeners for filters
+document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('fabric-filter').addEventListener('change', filterVPCPeerings);
+    document.getElementById('type-filter').addEventListener('change', filterVPCPeerings);
+    document.getElementById('status-filter').addEventListener('change', filterVPCPeerings);
+    document.getElementById('vpc-peering-search').addEventListener('input', filterVPCPeerings);
+});
+
+// Refresh VPC peering list
+function refreshVPCPeeringList() {
+    window.location.reload();
+}
+
+// Export VPC peerings
+function exportVPCPeerings(format) {
+    const selectedVPCPeerings = [];
+    const checkboxes = document.querySelectorAll('.vpc-peering-checkbox:checked');
+    
+    checkboxes.forEach(cb => {
+        selectedVPCPeerings.push(cb.value);
+    });
+    
+    if (selectedVPCPeerings.length === 0) {
+        alert('Please select VPC peerings to export');
+        return;
+    }
+    
+    const exportUrl = `/api/v1/crds/vpc-peerings/export?format=${format}&ids=${selectedVPCPeerings.join(',')}`;
+    window.open(exportUrl, '_blank');
+}
+
+// Select all VPC peerings
+document.addEventListener('DOMContentLoaded', function() {
+    const selectAllCheckbox = document.getElementById('select-all-vpc-peerings');
+    const vpcPeeringCheckboxes = document.querySelectorAll('.vpc-peering-checkbox');
+    
+    selectAllCheckbox.addEventListener('change', function() {
+        vpcPeeringCheckboxes.forEach(checkbox => {
+            checkbox.checked = this.checked;
+        });
+    });
+    
+    vpcPeeringCheckboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+            const allChecked = Array.from(vpcPeeringCheckboxes).every(cb => cb.checked);
+            const someChecked = Array.from(vpcPeeringCheckboxes).some(cb => cb.checked);
+            
+            selectAllCheckbox.checked = allChecked;
+            selectAllCheckbox.indeterminate = someChecked && !allChecked;
+        });
+    });
+});
+</script>
+{{end}}
