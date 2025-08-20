@@ -69,7 +69,7 @@ FORGE_Domain_Discovery_Movement:
   Coordination_Pattern:
     - MDA leads domain discovery and modeling
     - TE validates domain assumptions in parallel
-    - NIS provides NetBox-specific constraints
+    - Cloud platform specialist provides platform-specific constraints
     - Conductor monitors progress and quality
   
   Success_Criteria:
@@ -378,23 +378,23 @@ Performance_Optimization:
 
 ---
 
-## 🎭 5. HNP-Specific Orchestration Patterns
+## 🎭 5. CNOC-Specific Orchestration Patterns
 
-### 5.1 NetBox Plugin Development Symphony
+### 5.1 Cloud Platform Development Symphony
 ```yaml
-NetBox_Plugin_Symphony:
+CNOC_Platform_Symphony:
   Specialized_Movements:
     Model_Extension:
-      - Django model design
+      - Go domain model design
       - Database migration planning
-      - Custom field integration
-      - Permission model extension
+      - Schema integration
+      - Authentication model extension
     
     API_Extension:
-      - NetBox REST API extension
+      - REST API development
       - Custom endpoint development
-      - Serializer customization
-      - ViewSet implementation
+      - Request/response handling
+      - Router implementation
     
     UI_Integration:
       - Template development
@@ -481,7 +481,7 @@ Improvement_Framework:
 ### 7.1 Symphony Initialization
 ```bash
 # Initialize MDD Symphony
-npx ruv-swarm hook symphony-init --project "hnp-modernization" --mode "mdd-pipeline"
+npx ruv-swarm hook symphony-init --project "cnoc-development" --mode "mdd-pipeline"
 npx ruv-swarm hook phase-prepare --phase "domain-modeling" --agents "mda,te,nis"
 npx ruv-swarm memory store symphony/config "mdd_orchestration_config"
 ```

@@ -540,6 +540,12 @@ func (fc *FabricController) writeUnauthorizedResponse(w http.ResponseWriter, mes
 
 // NewFabricRouter creates and configures the fabric API router
 func NewFabricRouter() *mux.Router {
+	// Try to use enhanced controller first, fallback to basic controller if database is not available
+	if enhancedRouter, err := NewFabricRouterEnhanced(); err == nil {
+		return enhancedRouter
+	}
+	
+	// Fallback to basic in-memory controller for testing
 	controller := NewFabricController()
 	router := mux.NewRouter()
 	
