@@ -224,6 +224,82 @@ func RunMigrations(db *sql.DB) error {
 			'cnoc-system'
 		) ON CONFLICT (name) DO NOTHING;
 
+		-- Create VPCs table for VPC service integration testing
+		CREATE TABLE IF NOT EXISTS vpcs (
+			id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+			fabric_id UUID NOT NULL,
+			name VARCHAR(100) NOT NULL,
+			namespace VARCHAR(100) NOT NULL,
+			
+			-- VPC-specific networking fields
+			vni INTEGER NOT NULL CHECK (vni >= 1000 AND vni <= 9999),
+			ipv4_namespace VARCHAR(200) NOT NULL,
+			subnets JSONB DEFAULT '[]'::jsonb,
+			
+			-- Status and synchronization tracking
+			status VARCHAR(20) NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'active', 'inactive', 'error')),
+			crd_status VARCHAR(20) NOT NULL DEFAULT 'not_synced' CHECK (crd_status IN ('not_synced', 'synced', 'out_of_sync', 'error')),
+			last_sync_time TIMESTAMP,
+			sync_error TEXT,
+			
+			-- Kubernetes metadata
+			kubernetes_uid VARCHAR(100),
+			crd_generation BIGINT DEFAULT 0,
+			labels JSONB DEFAULT '{}'::jsonb,
+			annotations JSONB DEFAULT '{}'::jsonb,
+			
+			-- Audit fields
+			created TIMESTAMP NOT NULL DEFAULT NOW(),
+			last_modified TIMESTAMP NOT NULL DEFAULT NOW(),
+			created_by VARCHAR(100) NOT NULL DEFAULT 'system',
+			modified_by VARCHAR(100) NOT NULL DEFAULT 'system',
+			
+			-- Constraints
+			UNIQUE(fabric_id, name, namespace),
+			UNIQUE(fabric_id, vni)
+		);
+
+		-- Create indexes for VPCs table
+		CREATE INDEX IF NOT EXISTS idx_vpcs_fabric_id ON vpcs(fabric_id);
+		CREATE INDEX IF NOT EXISTS idx_vpcs_name ON vpcs(name);
+		CREATE INDEX IF NOT EXISTS idx_vpcs_namespace ON vpcs(namespace);
+		CREATE INDEX IF NOT EXISTS idx_vpcs_vni ON vpcs(vni);
+		CREATE INDEX IF NOT EXISTS idx_vpcs_status ON vpcs(status);
+		CREATE INDEX IF NOT EXISTS idx_vpcs_crd_status ON vpcs(crd_status);
+		CREATE INDEX IF NOT EXISTS idx_vpcs_kubernetes_uid ON vpcs(kubernetes_uid);
+		CREATE INDEX IF NOT EXISTS idx_vpcs_created ON vpcs(created);
+		CREATE INDEX IF NOT EXISTS idx_vpcs_last_modified ON vpcs(last_modified);
+
+		-- Create trigger for VPCs last_modified auto-update
+		CREATE TRIGGER update_vpcs_last_modified 
+			BEFORE UPDATE ON vpcs 
+			FOR EACH ROW 
+			EXECUTE PROCEDURE update_last_modified_column();
+
+		-- Insert sample VPC data for testing (only if not exists)
+		INSERT INTO vpcs (
+			fabric_id, name, namespace, vni, ipv4_namespace, subnets,
+			status, crd_status, kubernetes_uid, crd_generation,
+			created_by, modified_by
+		) 
+		SELECT 
+			f.id,
+			'sample-vpc-' || generate_random_uuid()::text,
+			'production',
+			1000 + (row_number() OVER ())::integer,
+			'production-ipv4',
+			'["10.0.1.0/24", "10.0.2.0/24"]'::jsonb,
+			'active',
+			'synced',
+			'k8s-uid-' || generate_random_uuid()::text,
+			1,
+			'cnoc-system',
+			'cnoc-system'
+		FROM fabrics f 
+		WHERE f.status = 'active'
+		LIMIT 3
+		ON CONFLICT (fabric_id, name, namespace) DO NOTHING;
+
 		-- Create view for fabric summary statistics
 		CREATE OR REPLACE VIEW fabric_summary AS
 		SELECT 
@@ -242,6 +318,24 @@ func RunMigrations(db *sql.DB) error {
 			MAX(last_sync_time) as latest_sync_time,
 			MIN(created) as oldest_fabric_created
 		FROM fabrics;
+
+		-- Create view for VPC summary statistics
+		CREATE OR REPLACE VIEW vpc_summary AS
+		SELECT 
+			COUNT(*) as total_vpcs,
+			COUNT(CASE WHEN status = 'active' THEN 1 END) as active_vpcs,
+			COUNT(CASE WHEN status = 'pending' THEN 1 END) as pending_vpcs,
+			COUNT(CASE WHEN status = 'inactive' THEN 1 END) as inactive_vpcs,
+			COUNT(CASE WHEN status = 'error' THEN 1 END) as error_vpcs,
+			COUNT(CASE WHEN crd_status = 'synced' THEN 1 END) as synced_vpcs,
+			COUNT(CASE WHEN crd_status = 'out_of_sync' THEN 1 END) as out_of_sync_vpcs,
+			COUNT(CASE WHEN kubernetes_uid IS NOT NULL THEN 1 END) as vpcs_with_k8s_uid,
+			MIN(vni) as min_vni,
+			MAX(vni) as max_vni,
+			COUNT(DISTINCT fabric_id) as fabrics_with_vpcs,
+			MAX(last_sync_time) as latest_vpc_sync_time,
+			MIN(created) as oldest_vpc_created
+		FROM vpcs;
 	`
 
 	_, err := db.Exec(migrationSQL)
@@ -260,14 +354,21 @@ func HealthCheck(db *sql.DB) error {
 		return fmt.Errorf("database ping failed: %w", err)
 	}
 
-	// Test read operation
-	var count int
-	err := db.QueryRow("SELECT COUNT(*) FROM fabrics").Scan(&count)
+	// Test read operation on fabrics table
+	var fabricCount int
+	err := db.QueryRow("SELECT COUNT(*) FROM fabrics").Scan(&fabricCount)
 	if err != nil {
-		return fmt.Errorf("database read test failed: %w", err)
+		return fmt.Errorf("database read test (fabrics) failed: %w", err)
 	}
 
-	log.Printf("Database health check passed - %d fabrics in database", count)
+	// Test read operation on vpcs table
+	var vpcCount int
+	err = db.QueryRow("SELECT COUNT(*) FROM vpcs").Scan(&vpcCount)
+	if err != nil {
+		return fmt.Errorf("database read test (vpcs) failed: %w", err)
+	}
+
+	log.Printf("Database health check passed - %d fabrics, %d vpcs in database", fabricCount, vpcCount)
 	return nil
 }
 
