@@ -96,7 +96,7 @@ func TestSidebarNavigationStructure(t *testing.T) {
 	expectedStructure := struct {
 		vpcApiItems    []string
 		wiringApiItems []string
-		adminItems     []string
+		systemItems    []string
 	}{
 		vpcApiItems: []string{
 			"VPCs",
@@ -114,7 +114,7 @@ func TestSidebarNavigationStructure(t *testing.T) {
 			"Switch Groups",
 			"VLAN Namespaces",
 		},
-		adminItems: []string{
+		systemItems: []string{
 			"All CRDs",
 			"CRD Metadata",
 			"Health Status",
@@ -160,12 +160,12 @@ func TestSidebarNavigationStructure(t *testing.T) {
 		}
 	})
 	
-	// Validate Admin section
-	t.Run("Administration section structure", func(t *testing.T) {
-		assert.Contains(t, bodyStr, `Administration`)
+	// Validate System section
+	t.Run("System section structure", func(t *testing.T) {
+		assert.Contains(t, bodyStr, `System`)
 		
-		for _, item := range expectedStructure.adminItems {
-			assert.Contains(t, bodyStr, item, "Missing Admin item: %s", item)
+		for _, item := range expectedStructure.systemItems {
+			assert.Contains(t, bodyStr, item, "Missing System item: %s", item)
 		}
 	})
 }
@@ -464,9 +464,9 @@ func TestSidebarConsistencyAcrossPages(t *testing.T) {
 		require.NoError(t, err)
 		defer resp.Body.Close()
 		
-		body := make([]byte, 0)
-		_, _ = resp.Body.Read(body)
-		bodyStr := string(body)
+		bodyBytes, err := io.ReadAll(resp.Body)
+		require.NoError(t, err)
+		bodyStr := string(bodyBytes)
 		
 		// Extract sidebar content (between <nav class="sidebar" and </nav>)
 		startIdx := strings.Index(bodyStr, `<nav class="sidebar"`)
