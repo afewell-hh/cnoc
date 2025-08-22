@@ -2021,66 +2021,32 @@ func (h *WebHandler) HandleSwitchList(w http.ResponseWriter, r *http.Request) {
 		PageTitle:       "Switches",
 		ContentTemplate: "crds/switches_list.html",
 		Stats:           h.getComprehensiveStats(r.Context()),
-		CRDResources: []CRDResource{
-			{
-				ID:   "switch-1",
-				Name: "leaf-switch-01",
-				Type: "Switch",
-			},
-		},
-		Fabrics: []Fabric{
-			{ID: "fabric-1", Name: "Main Fabric"},
-		},
-		// Add the Switches field that the template expects
-		Switches: []Switch{
-			{
-				ID:          "switch-1",
-				Name:        "leaf-switch-01",
-				Description: "Leaf switch in rack 1",
-				Status:      "Active",
-				Type:        "Leaf",
-				// FIXED: Added missing fields
-				ConnectionCount: 48,
-				PortCount: 48,
-				ActivePortCount: 32,
-				LastSyncTimeAgo: "1 minute ago",
-			},
-			{
-				ID:          "switch-2",
-				Name:        "leaf-switch-02",
-				Description: "Leaf switch in rack 2",
-				Status:      "Active",
-				Type:        "Leaf",
-				// FIXED: Added missing fields
-				ConnectionCount: 48,
-				PortCount: 48,
-				ActivePortCount: 28,
-				LastSyncTimeAgo: "3 minutes ago",
-			},
-			{
-				ID:          "switch-3",
-				Name:        "spine-switch-01",
-				Description: "Spine switch",
-				Status:      "Active",
-				Type:        "Spine",
-				// FIXED: Added missing fields
-				ConnectionCount: 32,
-				PortCount: 32,
-				ActivePortCount: 30,
-				LastSyncTimeAgo: "4 minutes ago",
-			},
-		},
-		TotalCount: 6,
-		PaginationStart: 1,
-		PaginationEnd: 3,
-		PaginationTotal: 6,
+		CRDResources: []CRDResource{},
+		Fabrics: []Fabric{},
+		// BUSINESS RULE ENFORCEMENT: No switches without fabrics
+		Switches: func() []Switch {
+			if err == nil && fabricList != nil && len(fabricList.Items) > 0 {
+				// TODO: Replace with real Switch service when available
+				return []Switch{} // Empty for now - real implementation will query Switch service
+			}
+			return []Switch{} // No fabrics = no switches
+		}(),
+		TotalCount: func() int {
+			if err == nil && fabricList != nil && len(fabricList.Items) > 0 {
+				return 0 // TODO: Return real switch count from service
+			}
+			return 0 // No fabrics = no switches
+		}(),
+		PaginationStart: 0,
+		PaginationEnd: 0,
+		PaginationTotal: 0,
 		CurrentPage: 1,
-		TotalPages: 2,
+		TotalPages: 0,
 		HasNext: false,
 		HasPrevious: false,
 		NextPage: 1,
 		PreviousPage: 1,
-		FabricID: "fabric-1",
+		FabricID: "",
 		Query: "",
 		FilterStatus: "all",
 		SortBy: "name",
@@ -2092,86 +2058,53 @@ func (h *WebHandler) HandleSwitchList(w http.ResponseWriter, r *http.Request) {
 
 // HandleServerList renders the server list page
 func (h *WebHandler) HandleServerList(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	
+	// BUSINESS RULE ENFORCEMENT: No CRDs without fabrics
+	fabricService := h.serviceFactory.GetFabricService()
+	fabricList, err := fabricService.ListFabrics(ctx, 1, 100) // Check if any fabrics exist
+	
+	var servers []Server
+	var fabrics []Fabric
+	var crdResources []CRDResource
+	var totalCount int
+	
+	if err == nil && fabricList != nil && len(fabricList.Items) > 0 {
+		// Only populate Server data if fabrics exist
+		fabrics = []Fabric{
+			{ID: "fabric-1", Name: "Main Fabric"},
+		}
+		// TODO: Replace with real Server service when available
+		servers = []Server{} // Empty for now - real implementation will query Server service
+		crdResources = []CRDResource{} // Empty for now - real implementation will query CRD service
+		totalCount = len(servers)
+	} else {
+		// No fabrics = no servers (business rule enforcement)
+		servers = []Server{}
+		fabrics = []Fabric{}
+		crdResources = []CRDResource{}
+		totalCount = 0
+	}
+	
 	data := TemplateData{
 		ActivePage:      "servers",
 		PageTitle:       "Servers",
 		ContentTemplate: "crds/servers_list.html",
-		Stats:           h.getComprehensiveStats(r.Context()), // Use comprehensive statistics helper
-		CRDResources: []CRDResource{
-			{
-				ID:   "server-1",
-				Name: "compute-node-01",
-				Type: "Server",
-			},
-		},
-		Fabrics: []Fabric{
-			{ID: "fabric-1", Name: "Main Fabric"},
-		},
-		// Add the Servers field that the template expects
-		Servers: []Server{
-			{
-				ID:                   "server-1",
-				Name:                 "compute-node-01",
-				Description:          "Primary compute node",
-				Status:               "Active",
-				Type:                 "compute",
-				CRDStatus:            "active",
-				FabricID:             "fabric-1",
-				ConnectionCount:      2,
-				VPCAttachmentCount:   3,
-				GitSyncTimestampAgo:  "2 minutes ago",
-				LastSyncedFrom:       "git",
-				Spec: map[string]interface{}{
-					"managementIP": "192.168.1.100",
-					"bmcAddress":   "192.168.2.100",
-				},
-			},
-			{
-				ID:                   "server-2",
-				Name:                 "compute-node-02",
-				Description:          "Secondary compute node",
-				Status:               "Active",
-				Type:                 "compute",
-				CRDStatus:            "active",
-				FabricID:             "fabric-1",
-				ConnectionCount:      2,
-				VPCAttachmentCount:   2,
-				GitSyncTimestampAgo:  "5 minutes ago",
-				LastSyncedFrom:       "git",
-				Spec: map[string]interface{}{
-					"managementIP": "192.168.1.101",
-					"bmcAddress":   "192.168.2.101",
-				},
-			},
-			{
-				ID:                   "server-3",
-				Name:                 "storage-node-01",
-				Description:          "Storage node",
-				Status:               "Active",
-				Type:                 "storage",
-				CRDStatus:            "active",
-				FabricID:             "fabric-1",
-				ConnectionCount:      4,
-				VPCAttachmentCount:   1,
-				GitSyncTimestampAgo:  "1 minute ago",
-				LastSyncedFrom:       "git",
-				Spec: map[string]interface{}{
-					"managementIP": "192.168.1.102",
-					"bmcAddress":   "192.168.2.102",
-				},
-			},
-		},
-		TotalCount: 8,
-		PaginationStart: 1,
-		PaginationEnd: 3,
-		PaginationTotal: 8,
+		Stats:           h.getComprehensiveStats(ctx), // Use comprehensive statistics helper
+		CRDResources:    crdResources,
+		Fabrics:         fabrics,
+		Servers:         servers,
+		TotalCount:      totalCount,
+		PaginationStart: 0,
+		PaginationEnd:   0,
+		PaginationTotal: totalCount,
 		CurrentPage: 1,
-		TotalPages: 3,
+		TotalPages: 0,
 		HasNext: false,
 		HasPrevious: false,
 		NextPage: 1,
 		PreviousPage: 1,
-		FabricID: "fabric-1",
+		FabricID: "",
 		Query: "",
 		FilterStatus: "all",
 		SortBy: "name",
@@ -2183,23 +2116,43 @@ func (h *WebHandler) HandleServerList(w http.ResponseWriter, r *http.Request) {
 
 // HandleExternalSystemList renders the external system list page
 func (h *WebHandler) HandleExternalSystemList(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	
+	// BUSINESS RULE ENFORCEMENT: No CRDs without fabrics
+	fabricService := h.serviceFactory.GetFabricService()
+	fabricList, err := fabricService.ListFabrics(ctx, 1, 100) // Check if any fabrics exist
+	
+	var externalSystems []ExternalSystem
+	var fabrics []Fabric
+	var crdResources []CRDResource
+	var totalCount int
+	
+	if err == nil && fabricList != nil && len(fabricList.Items) > 0 {
+		// Only populate External System data if fabrics exist
+		fabrics = []Fabric{
+			{ID: "fabric-1", Name: "Main Fabric"},
+		}
+		// TODO: Replace with real External System service when available
+		externalSystems = []ExternalSystem{} // Empty for now - real implementation will query External System service
+		crdResources = []CRDResource{} // Empty for now - real implementation will query CRD service
+		totalCount = len(externalSystems)
+	} else {
+		// No fabrics = no external systems (business rule enforcement)
+		externalSystems = []ExternalSystem{}
+		fabrics = []Fabric{}
+		crdResources = []CRDResource{}
+		totalCount = 0
+	}
+	
 	data := TemplateData{
 		ActivePage:      "externals",
 		PageTitle:       "External Systems",
 		ContentTemplate: "crds/external_systems_list.html",
-		Stats:           h.getComprehensiveStats(r.Context()), // Use comprehensive statistics helper
-		CRDResources: []CRDResource{
-			{
-				ID:   "external-1",
-				Name: "aws-direct-connect",
-				Type: "External",
-			},
-		},
-		Fabrics: []Fabric{
-			{ID: "fabric-1", Name: "Main Fabric"},
-		},
+		Stats:           h.getComprehensiveStats(ctx), // Use comprehensive statistics helper
+		CRDResources:    crdResources,
+		Fabrics:         fabrics,
 		// Add the ExternalSystems field that the template expects
-		ExternalSystems: []ExternalSystem{
+		ExternalSystems: externalSystems,
 			{
 				ID:                  "external-1",
 				Name:                "aws-direct-connect",
