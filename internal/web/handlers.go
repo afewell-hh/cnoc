@@ -1797,17 +1797,29 @@ func (h *WebHandler) HandleRepositoryDetail(w http.ResponseWriter, r *http.Reque
 
 // HandleCRDList renders the CRD list page
 func (h *WebHandler) HandleCRDList(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	
+	// BUSINESS RULE ENFORCEMENT: No CRDs without fabrics
+	fabricService := h.serviceFactory.GetFabricService()
+	fabricList, err := fabricService.ListFabrics(ctx, 1, 100) // Check if any fabrics exist
+	
+	var crdResources []CRDResource
+	
+	if err == nil && fabricList != nil && len(fabricList.Items) > 0 {
+		// Only populate CRD resources if fabrics exist
+		// TODO: Replace with real CRD aggregation service when available
+		crdResources = []CRDResource{} // Empty for now - real implementation will aggregate all CRDs
+	} else {
+		// No fabrics = no CRDs (business rule enforcement)
+		crdResources = []CRDResource{}
+	}
+	
 	data := TemplateData{
-		ActivePage: "all-crds",
-		Stats:     h.getComprehensiveStats(r.Context()), // Use comprehensive statistics helper
-		CRDResources: []CRDResource{
-			{
-				ID:        "vpc-1",
-				Name:      "main-vpc",
-				Namespace: "default",
-				Type:      "VPC",
-			},
-		},
+		ActivePage:      "all-crds", 
+		PageTitle:       "All CRDs",
+		ContentTemplate: "crd_list",
+		Stats:           h.getComprehensiveStats(ctx), // Use comprehensive statistics helper
+		CRDResources:    crdResources,
 	}
 
 	h.renderTemplate(w, "crd_list", data)
