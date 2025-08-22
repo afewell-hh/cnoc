@@ -276,6 +276,20 @@
                 </div>
             </li>
             
+            <!-- GitOps Section -->
+            <li class="nav-section">
+                <div class="nav-section-header">
+                    <i class="bi bi-git"></i> GitOps
+                </div>
+                <div class="nav-item">
+                    <a href="/repositories" class="nav-link {{if eq .ActivePage "repositories"}}active{{end}}">
+                        <i class="mdi mdi-git"></i>
+                        Git Repositories
+                        <span class="nav-badge">{{.Stats.RepositoryCount}}</span>
+                    </a>
+                </div>
+            </li>
+            
             <!-- VPC API Section -->
             <li class="nav-section">
                 <div class="nav-section-header">
@@ -494,6 +508,8 @@
                 {{template "vlan_namespaces_content" .}}
             {{else if eq .ContentTemplate "crd_list"}}
                 {{template "crd_overview_content" .}}
+            {{else if eq .ContentTemplate "repository_list"}}
+                {{template "repository_content" .}}
             {{else}}
                 {{template "content" .}}
             {{end}}

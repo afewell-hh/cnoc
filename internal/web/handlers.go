@@ -173,6 +173,15 @@ func (h *WebHandler) getComprehensiveStats(ctx context.Context) DashboardStats {
 		switchGroupCount = 1 // Minimum 1 group if switches exist
 	}
 	
+	// Calculate repository count - Git repositories are independent of fabrics
+	var repositoryCount int
+	if gitOpsService := h.serviceFactory.GetGitOpsRepositoryService(); gitOpsService != nil {
+		repoList, err := gitOpsService.ListRepositories(ctx, 1, 100)
+		if err == nil && repoList != nil {
+			repositoryCount = len(repoList.Items)
+		}
+	}
+	
 	// Return comprehensive statistics with ALL sidebar navigation fields populated
 	return DashboardStats{
 		FabricCount:     fabricCount,     // Real fabric count from service
@@ -195,6 +204,9 @@ func (h *WebHandler) getComprehensiveStats(ctx context.Context) DashboardStats {
 		VPCPeeringCount:           vpcPeeringCount,    // Calculated count
 		SwitchGroupCount:          switchGroupCount,   // Calculated count
 		VLANNamespaceCount:        fabricCount * 5,    // No VLAN namespaces without fabrics
+		
+		// GitOps statistics - repositories are independent of fabrics
+		RepositoryCount:           repositoryCount,     // Real repository count from GitOps service
 	}
 }
 
@@ -228,6 +240,9 @@ type DashboardStats struct {
 	VPCPeeringCount           int
 	SwitchGroupCount          int
 	VLANNamespaceCount        int
+	
+	// GitOps stats
+	RepositoryCount           int
 	
 	// Additional stats for specific pages
 	ActiveServerCount         int
