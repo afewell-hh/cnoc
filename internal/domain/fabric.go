@@ -248,15 +248,15 @@ func (f *Fabric) UpdateGitSyncStatus(status GitSyncStatus, commitHash string) {
 func (f *Fabric) GetGitSyncBadgeClass() string {
 	switch f.GitSyncStatus {
 	case GitSyncStatusInSync:
-		return "badge-success"
+		return "bg-success"
 	case GitSyncStatusOutOfSync:
-		return "badge-warning"
+		return "bg-warning"
 	case GitSyncStatusError:
-		return "badge-danger"
+		return "bg-danger"
 	case GitSyncStatusSyncing:
-		return "badge-info"
+		return "bg-info"
 	default:
-		return "badge-secondary"
+		return "bg-secondary"
 	}
 }
 
@@ -264,15 +264,15 @@ func (f *Fabric) GetGitSyncBadgeClass() string {
 func (f *Fabric) GetStatusBadgeClass() string {
 	switch f.Status {
 	case FabricStatusActive:
-		return "badge-success"
+		return "bg-success"
 	case FabricStatusPlanned:
-		return "badge-info"
+		return "bg-info"
 	case FabricStatusMaintenance:
-		return "badge-warning"
+		return "bg-warning"
 	case FabricStatusRetired:
-		return "badge-secondary"
+		return "bg-secondary"
 	default:
-		return "badge-secondary"
+		return "bg-secondary"
 	}
 }
 
@@ -280,13 +280,13 @@ func (f *Fabric) GetStatusBadgeClass() string {
 func (f *Fabric) GetConnectionBadgeClass() string {
 	switch f.ConnectionStatus {
 	case ConnectionStatusConnected:
-		return "badge-success"
+		return "bg-success"
 	case ConnectionStatusFailed:
-		return "badge-danger"
+		return "bg-danger"
 	case ConnectionStatusPending:
-		return "badge-warning"
+		return "bg-warning"
 	default:
-		return "badge-secondary"
+		return "bg-secondary"
 	}
 }
 
@@ -294,15 +294,15 @@ func (f *Fabric) GetConnectionBadgeClass() string {
 func (f *Fabric) GetSyncBadgeClass() string {
 	switch f.SyncStatus {
 	case SyncStatusInSync:
-		return "badge-success"
+		return "bg-success"
 	case SyncStatusOutOfSync:
-		return "badge-warning"
+		return "bg-warning"
 	case SyncStatusError:
-		return "badge-danger"
+		return "bg-danger"
 	case SyncStatusSyncing:
-		return "badge-info"
+		return "bg-info"
 	default:
-		return "badge-secondary"
+		return "bg-secondary"
 	}
 }
 

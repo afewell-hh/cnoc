@@ -472,7 +472,7 @@ class CNOCUIUpdateManager {
 
         // Update status badges
         this.updateElement(`.fabric-status[data-fabric="${fabricId}"]`, (element) => {
-            element.className = `fabric-status badge badge-${this.getStatusClass(status)}`;
+            element.className = `fabric-status badge bg-${this.getStatusClass(status)}`;
             element.textContent = status.charAt(0).toUpperCase() + status.slice(1);
         });
 
@@ -530,7 +530,7 @@ class CNOCUIUpdateManager {
 
         // Update drift status indicators
         this.updateElement(`.drift-status[data-fabric="${fabricId}"]`, (element) => {
-            element.className = `drift-status badge badge-${this.getDriftSeverityClass(severity)}`;
+            element.className = `drift-status badge bg-${this.getDriftSeverityClass(severity)}`;
             element.textContent = `${severity.toUpperCase()} DRIFT`;
             this.animateElement(element, 'pulse');
         });

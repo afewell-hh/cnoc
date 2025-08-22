@@ -348,11 +348,11 @@ type Switch struct {
 func (s Switch) GetRoleBadgeClass() string {
 	switch s.Role {
 	case "leaf":
-		return "badge-success"
+		return "bg-success"
 	case "spine":
-		return "badge-primary"
+		return "bg-primary"
 	default:
-		return "badge-secondary"
+		return "bg-secondary"
 	}
 }
 
@@ -459,13 +459,13 @@ type Server struct {
 func (s Server) GetTypeBadgeClass() string {
 	switch s.Type {
 	case "compute":
-		return "badge-primary"
+		return "bg-primary"
 	case "storage":
-		return "badge-success"
+		return "bg-success"
 	case "network":
-		return "badge-info"
+		return "bg-info"
 	default:
-		return "badge-secondary"
+		return "bg-secondary"
 	}
 }
 
@@ -473,13 +473,13 @@ func (s Server) GetTypeBadgeClass() string {
 func (s Server) GetStatusBadgeClass() string {
 	switch s.CRDStatus {
 	case "active":
-		return "badge-success"
+		return "bg-success"
 	case "inactive", "error":
-		return "badge-danger"
+		return "bg-danger"
 	case "pending":
-		return "badge-warning"
+		return "bg-warning"
 	default:
-		return "badge-secondary"
+		return "bg-secondary"
 	}
 }
 
@@ -747,15 +747,15 @@ func (vn VLANNamespace) GetStatusBadgeClass() string {
 func (e ExternalSystem) GetTypeBadgeClass() string {
 	switch e.Type {
 	case "bgp-peer":
-		return "badge-info"
+		return "bg-info"
 	case "dci":
-		return "badge-primary"
+		return "bg-primary"
 	case "internet-gateway":
-		return "badge-success"
+		return "bg-success"
 	case "cloud-provider":
-		return "badge-warning"
+		return "bg-warning"
 	default:
-		return "badge-secondary"
+		return "bg-secondary"
 	}
 }
 
@@ -763,13 +763,13 @@ func (e ExternalSystem) GetTypeBadgeClass() string {
 func (e ExternalSystem) GetStatusBadgeClass() string {
 	switch e.CRDStatus {
 	case "active":
-		return "badge-success"
+		return "bg-success"
 	case "inactive", "error":
-		return "badge-danger"
+		return "bg-danger"
 	case "pending":
-		return "badge-warning"
+		return "bg-warning"
 	default:
-		return "badge-secondary"
+		return "bg-secondary"
 	}
 }
 
@@ -777,13 +777,13 @@ func (e ExternalSystem) GetStatusBadgeClass() string {
 func (e ExternalAttachment) GetTypeBadgeClass() string {
 	switch e.Type {
 	case "vpc":
-		return "badge-primary"
+		return "bg-primary"
 	case "server":
-		return "badge-success"
+		return "bg-success"
 	case "switch":
-		return "badge-info"
+		return "bg-info"
 	default:
-		return "badge-secondary"
+		return "bg-secondary"
 	}
 }
 
@@ -791,13 +791,13 @@ func (e ExternalAttachment) GetTypeBadgeClass() string {
 func (e ExternalAttachment) GetStatusBadgeClass() string {
 	switch e.CRDStatus {
 	case "active":
-		return "badge-success"
+		return "bg-success"
 	case "inactive", "error":
-		return "badge-danger"
+		return "bg-danger"
 	case "pending":
-		return "badge-warning"
+		return "bg-warning"
 	default:
-		return "badge-secondary"
+		return "bg-secondary"
 	}
 }
 
@@ -805,13 +805,13 @@ func (e ExternalAttachment) GetStatusBadgeClass() string {
 func (e ExternalAttachment) GetConnectionTypeBadgeClass() string {
 	switch e.Type {
 	case "direct":
-		return "badge-success"
+		return "bg-success"
 	case "vpn":
-		return "badge-info"
+		return "bg-info"
 	case "external":
-		return "badge-warning"
+		return "bg-warning"
 	default:
-		return "badge-secondary"
+		return "bg-secondary"
 	}
 }
 
@@ -819,11 +819,11 @@ func (e ExternalAttachment) GetConnectionTypeBadgeClass() string {
 func (e ExternalPeering) GetTypeBadgeClass() string {
 	switch e.Type {
 	case "vpc":
-		return "badge-primary"
+		return "bg-primary"
 	case "external":
-		return "badge-warning"
+		return "bg-warning"
 	default:
-		return "badge-secondary"
+		return "bg-secondary"
 	}
 }
 
@@ -831,13 +831,13 @@ func (e ExternalPeering) GetTypeBadgeClass() string {
 func (e ExternalPeering) GetStatusBadgeClass() string {
 	switch e.CRDStatus {
 	case "active":
-		return "badge-success"
+		return "bg-success"
 	case "inactive", "error":
-		return "badge-danger"
+		return "bg-danger"
 	case "pending":
-		return "badge-warning"
+		return "bg-warning"
 	default:
-		return "badge-secondary"
+		return "bg-secondary"
 	}
 }
 
@@ -845,15 +845,15 @@ func (e ExternalPeering) GetStatusBadgeClass() string {
 func (e ExternalPeering) GetPeeringTypeBadgeClass() string {
 	switch e.Type {
 	case "vpc":
-		return "badge-primary"
+		return "bg-primary"
 	case "external":
-		return "badge-warning"
+		return "bg-warning"
 	case "bgp":
-		return "badge-info"
+		return "bg-info"
 	case "static":
-		return "badge-secondary"
+		return "bg-secondary"
 	default:
-		return "badge-secondary"
+		return "bg-secondary"
 	}
 }
 
@@ -861,15 +861,15 @@ func (e ExternalPeering) GetPeeringTypeBadgeClass() string {
 func (e ExternalPeering) GetBGPStateBadgeClass() string {
 	switch e.PeeringType {
 	case "established":
-		return "badge-success"
+		return "bg-success"
 	case "active":
-		return "badge-info"
+		return "bg-info"
 	case "idle":
-		return "badge-warning"
+		return "bg-warning"
 	case "connect":
-		return "badge-secondary"
+		return "bg-secondary"
 	default:
-		return "badge-secondary"
+		return "bg-secondary"
 	}
 }
 
@@ -877,15 +877,15 @@ func (e ExternalPeering) GetBGPStateBadgeClass() string {
 func (i IPv4Namespace) GetTypeBadgeClass() string {
 	switch i.Type {
 	case "default":
-		return "badge-primary"
+		return "bg-primary"
 	case "external":
-		return "badge-warning"
+		return "bg-warning"
 	case "dmz":
-		return "badge-danger"
+		return "bg-danger"
 	case "transit":
-		return "badge-info"
+		return "bg-info"
 	default:
-		return "badge-secondary"
+		return "bg-secondary"
 	}
 }
 
@@ -893,29 +893,29 @@ func (i IPv4Namespace) GetTypeBadgeClass() string {
 func (i IPv4Namespace) GetStatusBadgeClass() string {
 	switch i.CRDStatus {
 	case "active":
-		return "badge-success"
+		return "bg-success"
 	case "inactive", "error":
-		return "badge-danger"
+		return "bg-danger"
 	case "pending":
-		return "badge-warning"
+		return "bg-warning"
 	default:
-		return "badge-secondary"
+		return "bg-secondary"
 	}
 }
 
 // GetUtilizationClass returns CSS class for IPv4Namespace utilization badge
 func (i IPv4Namespace) GetUtilizationClass() string {
 	if i.UsedIPCount == 0 || i.AllocationCount == 0 {
-		return "badge-secondary"
+		return "bg-secondary"
 	}
 	utilizationPercent := float64(i.UsedIPCount) / float64(i.AllocationCount) * 100
 	switch {
 	case utilizationPercent < 50:
-		return "badge-success"
+		return "bg-success"
 	case utilizationPercent < 80:
-		return "badge-warning"
+		return "bg-warning"
 	default:
-		return "badge-danger"
+		return "bg-danger"
 	}
 }
 
@@ -923,13 +923,13 @@ func (i IPv4Namespace) GetUtilizationClass() string {
 func (v VPCAttachment) GetTypeBadgeClass() string {
 	switch v.Type {
 	case "server":
-		return "badge-primary"
+		return "bg-primary"
 	case "external":
-		return "badge-warning"
+		return "bg-warning"
 	case "switch":
-		return "badge-info"
+		return "bg-info"
 	default:
-		return "badge-secondary"
+		return "bg-secondary"
 	}
 }
 
@@ -937,13 +937,13 @@ func (v VPCAttachment) GetTypeBadgeClass() string {
 func (v VPCAttachment) GetStatusBadgeClass() string {
 	switch v.CRDStatus {
 	case "active":
-		return "badge-success"
+		return "bg-success"
 	case "inactive", "error":
-		return "badge-danger"
+		return "bg-danger"
 	case "pending":
-		return "badge-warning"
+		return "bg-warning"
 	default:
-		return "badge-secondary"
+		return "bg-secondary"
 	}
 }
 
@@ -951,13 +951,13 @@ func (v VPCAttachment) GetStatusBadgeClass() string {
 func (v VPCAttachment) GetConnectionTypeBadgeClass() string {
 	switch v.Type {
 	case "direct":
-		return "badge-success"
+		return "bg-success"
 	case "tunnel":
-		return "badge-info"
+		return "bg-info"
 	case "external":
-		return "badge-warning"
+		return "bg-warning"
 	default:
-		return "badge-secondary"
+		return "bg-secondary"
 	}
 }
 
@@ -965,11 +965,11 @@ func (v VPCAttachment) GetConnectionTypeBadgeClass() string {
 func (v VPCPeering) GetTypeBadgeClass() string {
 	switch v.Type {
 	case "local":
-		return "badge-primary"
+		return "bg-primary"
 	case "external":
-		return "badge-warning"
+		return "bg-warning"
 	default:
-		return "badge-secondary"
+		return "bg-secondary"
 	}
 }
 

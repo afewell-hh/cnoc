@@ -334,15 +334,15 @@ func (c *CRDResource) IsSyncedFromGit() bool {
 func (c *CRDResource) GetStatusBadgeClass() string {
 	switch c.CRDStatus {
 	case CRDStatusActive:
-		return "badge-success"
+		return "bg-success"
 	case CRDStatusPending:
-		return "badge-warning"
+		return "bg-warning"
 	case CRDStatusError:
-		return "badge-danger"
+		return "bg-danger"
 	case CRDStatusDeleting:
-		return "badge-secondary"
+		return "bg-secondary"
 	default:
-		return "badge-light"
+		return "bg-light"
 	}
 }
 
@@ -350,15 +350,15 @@ func (c *CRDResource) GetStatusBadgeClass() string {
 func (c *CRDResource) GetCategoryBadgeClass() string {
 	meta, err := c.GetTypeMetadata()
 	if err != nil {
-		return "badge-secondary"
+		return "bg-secondary"
 	}
 	switch meta.Category {
 	case "vpc-api":
-		return "badge-primary"
+		return "bg-primary"
 	case "wiring-api":
-		return "badge-info"
+		return "bg-info"
 	default:
-		return "badge-secondary"
+		return "bg-secondary"
 	}
 }
 
