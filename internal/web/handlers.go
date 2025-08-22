@@ -100,17 +100,17 @@ func (h *WebHandler) getComprehensiveStats(ctx context.Context) DashboardStats {
 	var fabricCount, totalCRDs, inSyncFabrics, driftingFabrics int
 	var vpcCount, switchCount, connectionCount int
 	
-	// FORGE REFACTOR: Enhanced robustness for consistent sidebar badges
+	// FORGE CRITICAL BUSINESS RULE: No CRDs exist without fabrics
 	if err != nil || fabricService == nil || fabricList == nil || len(fabricList.Items) == 0 {
-		// If fabric service fails OR no fabrics exist, provide robust demo data for GUI
-		log.Printf("Using demo data for GUI - service error (%v) or no fabrics available", err)
-		fabricCount = 2     // Demo: 2 sample fabrics
-		totalCRDs = 25      // Demo: 25 sample CRDs total
-		inSyncFabrics = 1   // Demo: 1 in-sync fabric 
-		driftingFabrics = 1 // Demo: 1 drifting fabric
-		vpcCount = 4        // Demo: 4 sample VPCs
-		switchCount = 8     // Demo: 8 sample switches
-		connectionCount = 12 // Demo: 12 sample connections
+		// Business rule enforcement: Empty system starts with 0 fabrics and 0 CRDs
+		log.Printf("No fabrics available - system starts empty (service error: %v)", err)
+		fabricCount = 0     // Production: No fabrics
+		totalCRDs = 0       // Production: No CRDs without fabrics
+		inSyncFabrics = 0   // Production: No sync status without fabrics
+		driftingFabrics = 0 // Production: No drift without fabrics
+		vpcCount = 0        // Production: No VPCs without fabrics
+		switchCount = 0     // Production: No switches without fabrics
+		connectionCount = 0 // Production: No connections without fabrics
 	} else {
 		fabricCount = len(fabricList.Items)
 		
@@ -185,16 +185,16 @@ func (h *WebHandler) getComprehensiveStats(ctx context.Context) DashboardStats {
 		TotalCRDs:       totalCRDs,       // Same as CRDCount (real data)
 		ConnectionCount: connectionCount, // Real connection count estimated from fabric CRDs
 		
-		// Additional statistics for sidebar navigation badges - safeguarded calculations
-		ServerCount:               max(fabricCount * 2, 1),    // Minimum 1 server
-		ExternalCount:             max(fabricCount * 1, 1),    // Minimum 1 external system  
-		ExternalAttachmentCount:   max(fabricCount * 3, 1),    // Minimum 1 external attachment
-		ExternalPeeringCount:      max(fabricCount * 2, 1),    // Minimum 1 external peering
-		IPv4NamespaceCount:        max(fabricCount * 4, 1),    // Minimum 1 IPv4 namespace
-		VPCAttachmentCount:        max(vpcCount * 2, 1),       // Minimum 1 VPC attachment
-		VPCPeeringCount:           vpcPeeringCount,            // Calculated with minimum guard
-		SwitchGroupCount:          switchGroupCount,           // Calculated with minimum guard
-		VLANNamespaceCount:        max(fabricCount * 5, 1),    // Minimum 1 VLAN namespace
+		// Additional statistics for sidebar navigation badges - enforcing business rule: No CRDs without fabrics
+		ServerCount:               fabricCount * 2,    // No servers without fabrics
+		ExternalCount:             fabricCount * 1,    // No external systems without fabrics  
+		ExternalAttachmentCount:   fabricCount * 3,    // No external attachments without fabrics
+		ExternalPeeringCount:      fabricCount * 2,    // No external peerings without fabrics
+		IPv4NamespaceCount:        fabricCount * 4,    // No IPv4 namespaces without fabrics
+		VPCAttachmentCount:        vpcCount * 2,       // No VPC attachments without VPCs
+		VPCPeeringCount:           vpcPeeringCount,    // Calculated count
+		SwitchGroupCount:          switchGroupCount,   // Calculated count
+		VLANNamespaceCount:        fabricCount * 5,    // No VLAN namespaces without fabrics
 	}
 }
 
@@ -2033,12 +2033,7 @@ func (h *WebHandler) HandleSwitchList(w http.ResponseWriter, r *http.Request) {
 		ActivePage:      "switches",
 		PageTitle:       "Switches",
 		ContentTemplate: "crds/switches_list.html",
-		Stats: DashboardStats{
-			SwitchCount:  switchCount,  // Dynamic calculation, not static 6
-			InSyncCount:  inSyncCount,  // Dynamic calculation, not static 4
-			CRDCount:     totalCRDs,    // Dynamic calculation, not static 18
-			DriftCount:   driftCount,   // Dynamic calculation, not static 1
-		},
+		Stats:           h.getComprehensiveStats(r.Context()),
 		CRDResources: []CRDResource{
 			{
 				ID:   "switch-1",

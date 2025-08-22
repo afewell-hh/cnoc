@@ -64,9 +64,8 @@ func NewServiceFactoryWithoutGitOps() *ServiceFactory {
 	k8sService := &MockKubernetesService{}
 	fabricService := services.NewFabricApplicationService(fabricRepo, gitOpsService, k8sService)
 	
-	// Seed with sample data for demo
-	seedSampleData(configService)
-	seedFabricData(fabricService)
+	// Production system starts empty - no mock data
+	// Business rule: No CRDs can exist without fabrics
 	
 	return &ServiceFactory{
 		configurationService:     configService,
