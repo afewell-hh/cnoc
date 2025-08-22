@@ -1,0 +1,2158 @@
+
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="auto">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connections - CNOC</title>
+    
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    
+    <style>
+         
+         
+        
+        .sidebar {
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 1000;
+            padding: 0;
+            box-shadow: inset -1px 0 0 rgba(0, 0, 0, .1);
+            width: 280px;
+            background-color: #f8f9fa;
+            border-right: 1px solid #dee2e6;
+            transition: transform 0.3s ease-in-out;
+        }
+        
+        .sidebar-collapsed {
+            transform: translateX(-100%);
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.show {
+                transform: translateX(0);
+            }
+        }
+        
+        .sidebar-header {
+            padding: 1rem;
+            background-color: #0d47a1;
+            color: white;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .sidebar-brand {
+            font-size: 1.5rem;
+            font-weight: 600;
+            text-decoration: none;
+            color: white;
+            display: flex;
+            align-items: center;
+        }
+        
+        .sidebar-brand:hover {
+            color: #e3f2fd;
+        }
+        
+        .sidebar-brand i {
+            margin-right: 0.5rem;
+            font-size: 1.8rem;
+        }
+        
+        .sidebar-nav {
+            padding: 0;
+            list-style: none;
+            margin: 0;
+        }
+        
+        .nav-section {
+            margin: 0;
+        }
+        
+        .nav-section-header {
+            padding: 0.75rem 1rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: #6c757d;
+            background-color: #e9ecef;
+            border-bottom: 1px solid #dee2e6;
+            margin: 0;
+            letter-spacing: 0.5px;
+        }
+        
+        .nav-item {
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .nav-link {
+            padding: 0.75rem 1rem;
+            color: #495057;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            transition: all 0.2s ease;
+        }
+        
+        .nav-link:hover {
+            background-color: #e9ecef;
+            color: #0d47a1;
+            text-decoration: none;
+        }
+        
+        .nav-link.active {
+            background-color: #0d47a1;
+            color: white;
+            font-weight: 500;
+        }
+        
+        .nav-link i {
+            margin-right: 0.75rem;
+            width: 18px;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+        
+        .nav-badge {
+            margin-left: auto;
+            background-color: #6c757d;
+            color: white;
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 10px;
+            min-width: 20px;
+            text-align: center;
+        }
+        
+        .nav-link.active .nav-badge {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        .main-content {
+            margin-left: 280px;
+            min-height: 100vh;
+            transition: margin-left 0.3s ease-in-out;
+        }
+        
+        .main-content.expanded {
+            margin-left: 0;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                margin-left: 0;
+            }
+        }
+        
+        .top-bar {
+            background-color: white;
+            border-bottom: 1px solid #dee2e6;
+            padding: 0.75rem 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: between;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .sidebar-toggle {
+            border: none;
+            background: none;
+            font-size: 1.2rem;
+            color: #495057;
+            margin-right: 1rem;
+        }
+        
+        .sidebar-toggle:hover {
+            color: #0d47a1;
+        }
+        
+        .breadcrumb {
+            margin: 0;
+            background: none;
+            padding: 0;
+        }
+        
+        .breadcrumb-item a {
+            color: #6c757d;
+            text-decoration: none;
+        }
+        
+        .breadcrumb-item a:hover {
+            color: #0d47a1;
+            text-decoration: underline;
+        }
+        
+        .breadcrumb-item.active {
+            color: #495057;
+            font-weight: 500;
+        }
+        
+        .content-area {
+            padding: 1.5rem;
+        }
+        
+         
+        @media (max-width: 768px) {
+            .sidebar-toggle {
+                display: block;
+            }
+        }
+        
+        @media (min-width: 769px) {
+            .sidebar-toggle {
+                display: none;
+            }
+        }
+        
+         
+        .nav-link.loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+        
+         
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-left: 0.5rem;
+        }
+        
+        .status-healthy { background-color: #28a745; }
+        .status-warning { background-color: #ffc107; }
+        .status-error { background-color: #dc3545; }
+        .status-unknown { background-color: #6c757d; }
+        
+         
+        .collapse-transition {
+            transition: height 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <a href="/" class="sidebar-brand">
+                <i class="bi bi-cloud-lightning"></i>
+                CNOC
+            </a>
+        </div>
+        
+        <ul class="sidebar-nav">
+            
+            <li class="nav-section">
+                <div class="nav-section-header">
+                    <i class="bi bi-speedometer2"></i> Dashboard
+                </div>
+                <div class="nav-item">
+                    <a href="/" class="nav-link ">
+                        <i class="bi bi-house"></i>
+                        Overview
+                    </a>
+                </div>
+            </li>
+            
+            
+            <li class="nav-section">
+                <div class="nav-section-header">
+                    <i class="bi bi-diagram-3"></i> Fabric Management
+                </div>
+                <div class="nav-item">
+                    <a href="/fabrics" class="nav-link ">
+                        <i class="bi bi-layers"></i>
+                        Fabrics
+                        <span class="nav-badge">0</span>
+                    </a>
+                </div>
+            </li>
+            
+            
+            <li class="nav-section">
+                <div class="nav-section-header">
+                    <i class="bi bi-cloud"></i> VPC API
+                </div>
+                <div class="nav-item">
+                    <a href="/crds/vpcs" class="nav-link ">
+                        <i class="bi bi-cloud-fill"></i>
+                        VPCs
+                        <span class="nav-badge">0</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="/crds/externals" class="nav-link ">
+                        <i class="bi bi-link-45deg"></i>
+                        External Systems
+                        <span class="nav-badge">0</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="/crds/external-attachments" class="nav-link ">
+                        <i class="bi bi-paperclip"></i>
+                        External Attachments
+                        <span class="nav-badge">0</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="/crds/external-peerings" class="nav-link ">
+                        <i class="bi bi-share"></i>
+                        External Peerings
+                        <span class="nav-badge">0</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="/crds/ipv4-namespaces" class="nav-link ">
+                        <i class="bi bi-network-widearea"></i>
+                        IPv4 Namespaces
+                        <span class="nav-badge">0</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="/crds/vpc-attachments" class="nav-link ">
+                        <i class="bi bi-plug"></i>
+                        VPC Attachments
+                        <span class="nav-badge">0</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="/crds/vpc-peerings" class="nav-link ">
+                        <i class="bi bi-shuffle"></i>
+                        VPC Peerings
+                        <span class="nav-badge">0</span>
+                    </a>
+                </div>
+            </li>
+            
+            
+            <li class="nav-section">
+                <div class="nav-section-header">
+                    <i class="bi bi-diagram-2"></i> Wiring API
+                </div>
+                <div class="nav-item">
+                    <a href="/crds/connections" class="nav-link active">
+                        <i class="bi bi-ethernet"></i>
+                        Connections
+                        <span class="nav-badge">0</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="/crds/switches" class="nav-link ">
+                        <i class="bi bi-router"></i>
+                        Switches
+                        <span class="nav-badge">0</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="/crds/servers" class="nav-link ">
+                        <i class="bi bi-server"></i>
+                        Servers
+                        <span class="nav-badge">0</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="/crds/switch-groups" class="nav-link ">
+                        <i class="bi bi-collection"></i>
+                        Switch Groups
+                        <span class="nav-badge">0</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="/crds/vlan-namespaces" class="nav-link ">
+                        <i class="bi bi-tags"></i>
+                        VLAN Namespaces
+                        <span class="nav-badge">0</span>
+                    </a>
+                </div>
+            </li>
+            
+            
+            <li class="nav-section">
+                <div class="nav-section-header">
+                    <i class="bi bi-tools"></i> Power User Tools
+                </div>
+                <div class="nav-item">
+                    <a href="/crds" class="nav-link ">
+                        <i class="bi bi-list-ul"></i>
+                        All CRDs
+                        <span class="nav-badge">0</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="/crds/metadata" class="nav-link ">
+                        <i class="bi bi-info-circle"></i>
+                        CRD Metadata
+                    </a>
+                </div>
+            </li>
+            
+            
+            <li class="nav-section">
+                <div class="nav-section-header">
+                    <i class="bi bi-gear"></i> System
+                </div>
+                <div class="nav-item">
+                    <a href="/health" class="nav-link ">
+                        <i class="bi bi-heart-pulse"></i>
+                        Health Status
+                        <span class="status-indicator status-healthy"></span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="/metrics" class="nav-link ">
+                        <i class="bi bi-graph-up"></i>
+                        Metrics
+                    </a>
+                </div>
+            </li>
+        </ul>
+    </nav>
+    
+    
+    <main class="main-content" id="mainContent">
+        
+        <div class="top-bar">
+            <button class="sidebar-toggle" id="sidebarToggle">
+                <i class="bi bi-list"></i>
+            </button>
+            
+            
+            <nav aria-label="breadcrumb" class="flex-grow-1">
+                <ol class="breadcrumb">
+                    
+                        <li class="breadcrumb-item">
+                            <a href="/">Dashboard</a>
+                        </li>
+                        
+                            <li class="breadcrumb-item active" aria-current="page">Connections</li>
+                        
+                    
+                </ol>
+            </nav>
+            
+            
+            <div class="d-flex align-items-center">
+                <div class="dropdown">
+                    <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                        <i class="bi bi-person-circle"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="/profile">Profile</a></li>
+                        <li><a class="dropdown-item" href="/settings">Settings</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="/logout">Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        
+        <div class="content-area">
+            
+                
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            
+            <div class="card mb-4 border-info">
+                <div class="card-header bg-info bg-opacity-10">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-question-circle-fill text-info fs-5 me-2"></i>
+                            <h6 class="mb-0 fw-bold">What are Network Connections?</h6>
+                        </div>
+                        <button class="btn btn-sm btn-outline-info" type="button" data-bs-toggle="collapse" 
+                                data-bs-target="#connectionHelpSection" aria-expanded="false" aria-controls="connectionHelpSection">
+                            <i class="bi bi-chevron-down" id="helpToggleIcon"></i> Learn More
+                        </button>
+                    </div>
+                </div>
+                <div class="collapse" id="connectionHelpSection">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <h6 class="fw-bold mb-3"><i class="bi bi-lightbulb text-warning me-2"></i>Connection Fundamentals</h6>
+                                <p class="mb-3">
+                                    Network Connections define <strong>physical and logical links</strong> in the network topology. 
+                                    Each connection specifies endpoints, port assignments, and link characteristics for 
+                                    <span class="badge bg-info">Layer 1</span> and <span class="badge bg-info">Layer 2</span> connectivity.
+                                </p>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="card border-0 bg-light">
+                                            <div class="card-body py-2">
+                                                <h6 class="card-title mb-2"><i class="bi bi-gear-fill text-primary me-2"></i>Connection Types</h6>
+                                                <ul class="list-unstyled mb-0">
+                                                    <li class="mb-1">
+                                                        <span class="badge bg-success me-2" data-bs-toggle="tooltip" title="Connect servers to leaf switches">Server</span>
+                                                        Host to Switch Links
+                                                    </li>
+                                                    <li class="mb-1">
+                                                        <span class="badge bg-primary me-2" data-bs-toggle="tooltip" title="Inter-switch links (spine-leaf topology)">Fabric</span>
+                                                        Inter-Switch Links
+                                                    </li>
+                                                    <li class="mb-1">
+                                                        <span class="badge bg-warning me-2" data-bs-toggle="tooltip" title="Connections to external networks">External</span>
+                                                        External Network Links
+                                                    </li>
+                                                    <li class="mb-1">
+                                                        <span class="badge bg-secondary me-2" data-bs-toggle="tooltip" title="Multi-chassis link aggregation">MCLAG</span>
+                                                        Redundant Link Groups
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="card border-0 bg-light">
+                                            <div class="card-body py-2">
+                                                <h6 class="card-title mb-2"><i class="bi bi-speedometer text-success me-2"></i>Link Speeds</h6>
+                                                <ul class="list-unstyled mb-0">
+                                                    <li class="mb-1">
+                                                        <i class="bi bi-ethernet text-info me-2"></i>
+                                                        <strong>1G/10G</strong> - Server access ports
+                                                    </li>
+                                                    <li class="mb-1">
+                                                        <i class="bi bi-router text-primary me-2"></i>
+                                                        <strong>25G/40G</strong> - Leaf uplinks
+                                                    </li>
+                                                    <li class="mb-1">
+                                                        <i class="bi bi-diagram-3 text-warning me-2"></i>
+                                                        <strong>100G</strong> - Spine interconnects
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card border-success bg-success bg-opacity-10">
+                                    <div class="card-body">
+                                        <h6 class="card-title text-success mb-3"><i class="bi bi-check2-circle me-2"></i>Best Practices</h6>
+                                        <div class="d-flex flex-column gap-2">
+                                            <div class="d-flex align-items-center">
+                                                <span class="badge bg-primary me-2">Naming</span>
+                                                <small>Use descriptive connection names</small>
+                                            </div>
+                                            <div class="d-flex align-items-center">
+                                                <span class="badge bg-success me-2">Speed</span>
+                                                <small>Match link speeds on both ends</small>
+                                            </div>
+                                            <div class="d-flex align-items-center">
+                                                <span class="badge bg-warning me-2">Redundancy</span>
+                                                <small>Use MCLAG for critical paths</small>
+                                            </div>
+                                            <div class="d-flex align-items-center">
+                                                <span class="badge bg-info me-2">Testing</span>
+                                                <small>Validate connections after creation</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="h3 mb-1">
+                        <i class="bi bi-ethernet text-info me-2"></i>
+                        Network Connections
+                    </h1>
+                    <p class="text-muted mb-0">
+                        Manage physical and logical network connections between switches, servers, and endpoints
+                    </p>
+                </div>
+                <div>
+                    <button type="button" class="btn btn-info" data-bs-toggle="modal" data-bs-target="#createConnectionModal">
+                        <i class="bi bi-plus-circle"></i> Create Connection
+                    </button>
+                </div>
+            </div>
+
+            
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card border-0 bg-info text-white">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-grow-1">
+                                    <h5 class="card-title mb-1">Total Connections</h5>
+                                    <h3 class="mb-0" id="total-connections">0</h3>
+                                </div>
+                                <div class="ms-3">
+                                    <i class="bi bi-ethernet fs-1"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-0 bg-success text-white">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-grow-1">
+                                    <h5 class="card-title mb-1">Active Links</h5>
+                                    <h3 class="mb-0" id="active-connections">0</h3>
+                                </div>
+                                <div class="ms-3">
+                                    <i class="bi bi-link-45deg fs-1"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-0 bg-warning text-white">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-grow-1">
+                                    <h5 class="card-title mb-1">Server Connections</h5>
+                                    <h3 class="mb-0" id="server-connections">0</h3>
+                                </div>
+                                <div class="ms-3">
+                                    <i class="bi bi-server fs-1"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-0 bg-primary text-white">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-grow-1">
+                                    <h5 class="card-title mb-1">Switch Links</h5>
+                                    <h3 class="mb-0" id="switch-connections">0</h3>
+                                </div>
+                                <div class="ms-3">
+                                    <i class="bi bi-router fs-1"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            
+            <div class="alert alert-info border-0" role="alert">
+                <div class="d-flex">
+                    <div class="flex-shrink-0">
+                        <i class="bi bi-info-circle fs-5"></i>
+                    </div>
+                    <div class="flex-grow-1 ms-3">
+                        <h6 class="alert-heading">Connection Types and Terminology</h6>
+                        <p class="mb-2">
+                            Connections define physical and logical links in the network topology. Each connection specifies endpoints, 
+                            port assignments, and link characteristics.
+                        </p>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <strong>Connection Types:</strong>
+                                <ul class="mb-2">
+                                    <li><strong>Server</strong>: Connect servers to leaf switches</li>
+                                    <li><strong>Fabric</strong>: Inter-switch links (spine-leaf)</li>
+                                    <li><strong>External</strong>: Connections to external networks</li>
+                                    <li><strong>MCLAG</strong>: Multi-chassis link aggregation</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <strong>Port Types:</strong>
+                                <ul class="mb-2">
+                                    <li><strong>Ethernet</strong>: Standard 1G/10G/25G/40G/100G ports</li>
+                                    <li><strong>Breakout</strong>: Split higher speed to multiple lower speed</li>
+                                    <li><strong>LAG</strong>: Link aggregation groups for redundancy</li>
+                                    <li><strong>Management</strong>: Out-of-band management interfaces</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            
+            <div class="card mb-4">
+                <div class="card-header border-bottom-0 bg-light">
+                    <div class="row align-items-center">
+                        <div class="col-md-6">
+                            <h6 class="mb-0">
+                                <i class="bi bi-funnel"></i> Filters and Search
+                            </h6>
+                        </div>
+                        <div class="col-md-6 text-end">
+                            <button class="btn btn-sm btn-outline-secondary" onclick="clearAllFilters()">
+                                <i class="bi bi-x-circle"></i> Clear Filters
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-2">
+                            <label for="fabric-filter" class="form-label">Fabric</label>
+                            <select class="form-select form-select-sm" id="fabric-filter">
+                                <option value="">All Fabrics</option>
+                                
+                                <option value="fabric-1">Main Fabric</option>
+                                
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label for="connection-type-filter" class="form-label">Connection Type</label>
+                            <select class="form-select form-select-sm" id="connection-type-filter">
+                                <option value="">All Types</option>
+                                <option value="server">Server</option>
+                                <option value="fabric">Fabric</option>
+                                <option value="external">External</option>
+                                <option value="mclag">MCLAG</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label for="status-filter" class="form-label">Status</label>
+                            <select class="form-select form-select-sm" id="status-filter">
+                                <option value="">All Statuses</option>
+                                <option value="active">Active</option>
+                                <option value="pending">Pending</option>
+                                <option value="error">Error</option>
+                                <option value="disabled">Disabled</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label for="speed-filter" class="form-label">Link Speed</label>
+                            <select class="form-select form-select-sm" id="speed-filter">
+                                <option value="">All Speeds</option>
+                                <option value="1G">1 Gigabit</option>
+                                <option value="10G">10 Gigabit</option>
+                                <option value="25G">25 Gigabit</option>
+                                <option value="40G">40 Gigabit</option>
+                                <option value="100G">100 Gigabit</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="connection-search" class="form-label">Search Connections</label>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text">
+                                    <i class="bi bi-search"></i>
+                                </span>
+                                <input type="text" class="form-control" id="connection-search" 
+                                       placeholder="Switch, server, port, or interface...">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0">
+                        <i class="bi bi-list-ul"></i> Connection List
+                    </h6>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-sm btn-outline-secondary" onclick="refreshConnectionList()">
+                            <i class="bi bi-arrow-clockwise"></i> Refresh
+                        </button>
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-eye"></i> View
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="#" onclick="toggleView('table')">
+                                    <i class="bi bi-table"></i> Table View
+                                </a></li>
+                                <li><a class="dropdown-item" href="#" onclick="toggleView('topology')">
+                                    <i class="bi bi-diagram-3"></i> Topology View
+                                </a></li>
+                            </ul>
+                        </div>
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-download"></i> Export
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="#" onclick="exportConnections('csv')">Export as CSV</a></li>
+                                <li><a class="dropdown-item" href="#" onclick="exportConnections('json')">Export as JSON</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0" id="connections-table">
+                        <thead class="table-light">
+                            <tr>
+                                <th>
+                                    <input type="checkbox" class="form-check-input" id="select-all-connections">
+                                </th>
+                                <th>Connection Name</th>
+                                <th>Type</th>
+                                <th>Switch/Source</th>
+                                <th>Source Port</th>
+                                <th>Target</th>
+                                <th>Target Port</th>
+                                <th>Link Speed</th>
+                                <th>Status</th>
+                                <th>Last Sync</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="connections-table-body">
+                            
+                            <tr data-connection-id="conn-1" data-fabric-id="" data-connection-name="fabric-connection-01">
+                                <td>
+                                    <input type="checkbox" class="form-check-input connection-checkbox" value="conn-1">
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-grow-1">
+                                            <strong>fabric-connection-01</strong>
+                                            
+                                                <br><small class="text-muted">Primary fabric connection</small>
+                                            
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-info"></span>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <i class="bi bi-router text-primary me-2"></i>
+                                        <strong></strong>
+                                    </div>
+                                </td>
+                                <td>
+                                    <code class="bg-light px-2 py-1 rounded"></code>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        
+                                        
+                                            <i class="bi bi-link-45deg text-info me-2"></i>
+                                        
+                                        <strong></strong>
+                                    </div>
+                                </td>
+                                <td>
+                                    
+                                    
+                                        <span class="text-muted">Auto</span>
+                                    
+                                </td>
+                                <td>
+                                    
+                                    
+                                        <span class="text-muted">Auto</span>
+                                    
+                                </td>
+                                <td>
+                                    <span class="badge bg-success">
+                                        
+                                        
+                                        
+                                        
+                                    </span>
+                                </td>
+                                <td>
+                                    
+                                        <small class="text-muted">Never synced</small>
+                                    
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <button type="button" class="btn btn-outline-primary" 
+                                                onclick="viewConnectionDetails('conn-1')" title="View Details">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                        <button type="button" class="btn btn-outline-secondary" 
+                                                onclick="editConnection('conn-1')" title="Edit Connection">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <button type="button" class="btn btn-outline-info dropdown-toggle" 
+                                                    data-bs-toggle="dropdown" title="More Actions">
+                                                <i class="bi bi-three-dots"></i>
+                                            </button>
+                                            <ul class="dropdown-menu">
+                                                <li><a class="dropdown-item" href="#" onclick="validateConnection('conn-1')">
+                                                    <i class="bi bi-check2-square"></i> Validate
+                                                </a></li>
+                                                <li><a class="dropdown-item" href="#" onclick="testConnection('conn-1')">
+                                                    <i class="bi bi-speedometer2"></i> Test Link
+                                                </a></li>
+                                                <li><a class="dropdown-item" href="#" onclick="syncConnection('conn-1')">
+                                                    <i class="bi bi-arrow-repeat"></i> Force Sync
+                                                </a></li>
+                                                <li><hr class="dropdown-divider"></li>
+                                                <li><a class="dropdown-item text-danger" href="#" onclick="deleteConnection('conn-1')">
+                                                    <i class="bi bi-trash"></i> Delete
+                                                </a></li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            
+                            <tr data-connection-id="conn-2" data-fabric-id="" data-connection-name="server-connection-01">
+                                <td>
+                                    <input type="checkbox" class="form-check-input connection-checkbox" value="conn-2">
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-grow-1">
+                                            <strong>server-connection-01</strong>
+                                            
+                                                <br><small class="text-muted">Server uplink connection</small>
+                                            
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-info"></span>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <i class="bi bi-router text-primary me-2"></i>
+                                        <strong></strong>
+                                    </div>
+                                </td>
+                                <td>
+                                    <code class="bg-light px-2 py-1 rounded"></code>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        
+                                        
+                                            <i class="bi bi-link-45deg text-info me-2"></i>
+                                        
+                                        <strong></strong>
+                                    </div>
+                                </td>
+                                <td>
+                                    
+                                    
+                                        <span class="text-muted">Auto</span>
+                                    
+                                </td>
+                                <td>
+                                    
+                                    
+                                        <span class="text-muted">Auto</span>
+                                    
+                                </td>
+                                <td>
+                                    <span class="badge bg-success">
+                                        
+                                        
+                                        
+                                        
+                                    </span>
+                                </td>
+                                <td>
+                                    
+                                        <small class="text-muted">Never synced</small>
+                                    
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <button type="button" class="btn btn-outline-primary" 
+                                                onclick="viewConnectionDetails('conn-2')" title="View Details">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                        <button type="button" class="btn btn-outline-secondary" 
+                                                onclick="editConnection('conn-2')" title="Edit Connection">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <button type="button" class="btn btn-outline-info dropdown-toggle" 
+                                                    data-bs-toggle="dropdown" title="More Actions">
+                                                <i class="bi bi-three-dots"></i>
+                                            </button>
+                                            <ul class="dropdown-menu">
+                                                <li><a class="dropdown-item" href="#" onclick="validateConnection('conn-2')">
+                                                    <i class="bi bi-check2-square"></i> Validate
+                                                </a></li>
+                                                <li><a class="dropdown-item" href="#" onclick="testConnection('conn-2')">
+                                                    <i class="bi bi-speedometer2"></i> Test Link
+                                                </a></li>
+                                                <li><a class="dropdown-item" href="#" onclick="syncConnection('conn-2')">
+                                                    <i class="bi bi-arrow-repeat"></i> Force Sync
+                                                </a></li>
+                                                <li><hr class="dropdown-divider"></li>
+                                                <li><a class="dropdown-item text-danger" href="#" onclick="deleteConnection('conn-2')">
+                                                    <i class="bi bi-trash"></i> Delete
+                                                </a></li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            
+                            <tr data-connection-id="conn-3" data-fabric-id="" data-connection-name="switch-interconnect">
+                                <td>
+                                    <input type="checkbox" class="form-check-input connection-checkbox" value="conn-3">
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-grow-1">
+                                            <strong>switch-interconnect</strong>
+                                            
+                                                <br><small class="text-muted">Inter-switch connection</small>
+                                            
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-info"></span>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <i class="bi bi-router text-primary me-2"></i>
+                                        <strong></strong>
+                                    </div>
+                                </td>
+                                <td>
+                                    <code class="bg-light px-2 py-1 rounded"></code>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        
+                                        
+                                            <i class="bi bi-link-45deg text-info me-2"></i>
+                                        
+                                        <strong></strong>
+                                    </div>
+                                </td>
+                                <td>
+                                    
+                                    
+                                        <span class="text-muted">Auto</span>
+                                    
+                                </td>
+                                <td>
+                                    
+                                    
+                                        <span class="text-muted">Auto</span>
+                                    
+                                </td>
+                                <td>
+                                    <span class="badge bg-success">
+                                        
+                                        
+                                        
+                                        
+                                    </span>
+                                </td>
+                                <td>
+                                    
+                                        <small class="text-muted">Never synced</small>
+                                    
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <button type="button" class="btn btn-outline-primary" 
+                                                onclick="viewConnectionDetails('conn-3')" title="View Details">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                        <button type="button" class="btn btn-outline-secondary" 
+                                                onclick="editConnection('conn-3')" title="Edit Connection">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <button type="button" class="btn btn-outline-info dropdown-toggle" 
+                                                    data-bs-toggle="dropdown" title="More Actions">
+                                                <i class="bi bi-three-dots"></i>
+                                            </button>
+                                            <ul class="dropdown-menu">
+                                                <li><a class="dropdown-item" href="#" onclick="validateConnection('conn-3')">
+                                                    <i class="bi bi-check2-square"></i> Validate
+                                                </a></li>
+                                                <li><a class="dropdown-item" href="#" onclick="testConnection('conn-3')">
+                                                    <i class="bi bi-speedometer2"></i> Test Link
+                                                </a></li>
+                                                <li><a class="dropdown-item" href="#" onclick="syncConnection('conn-3')">
+                                                    <i class="bi bi-arrow-repeat"></i> Force Sync
+                                                </a></li>
+                                                <li><hr class="dropdown-divider"></li>
+                                                <li><a class="dropdown-item text-danger" href="#" onclick="deleteConnection('conn-3')">
+                                                    <i class="bi bi-trash"></i> Delete
+                                                </a></li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            
+                        </tbody>
+                    </table>
+                </div>
+                
+                
+                <div class="card-footer">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">
+                            Showing 1 to 3 of 12 connections
+                        </small>
+                        <nav aria-label="Connection pagination">
+                            <ul class="pagination pagination-sm mb-0">
+                                
+                                    <li class="page-item disabled">
+                                        <span class="page-link">Previous</span>
+                                    </li>
+                                
+                                
+                                
+                                
+                                
+                                    <li class="page-item disabled">
+                                        <span class="page-link">Next</span>
+                                    </li>
+                                
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade" id="createConnectionModal" tabindex="-1" aria-labelledby="createConnectionModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="createConnectionModalLabel">
+                    <i class="bi bi-plus-circle"></i> Create New Connection
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="create-connection-form" onsubmit="createConnection(event)">
+                <div class="modal-body">
+                    
+                    <div class="alert alert-info border-0 mb-3">
+                        <h6><i class="bi bi-lightbulb"></i> Connection Configuration Guide</h6>
+                        <p class="small mb-0">
+                            Configure physical or logical connections between network elements. 
+                            Server connections link hosts to leaf switches, while fabric connections create spine-leaf topology.
+                        </p>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="conn-fabric" class="form-label">
+                                Fabric <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select" id="conn-fabric" name="fabric_id" required>
+                                <option value="">Select Fabric...</option>
+                                
+                                <option value="fabric-1">Main Fabric</option>
+                                
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="conn-name" class="form-label">
+                                Connection Name <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="conn-name" name="name" required 
+                                   placeholder="e.g., leaf01-server01, spine01-leaf01">
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="conn-type" class="form-label">
+                                Connection Type <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select" id="conn-type" name="type" required onchange="updateConnectionFields()">
+                                <option value="">Select Type...</option>
+                                <option value="server">Server Connection</option>
+                                <option value="fabric">Fabric/Inter-switch</option>
+                                <option value="external">External Connection</option>
+                                <option value="mclag">MCLAG/Bonded</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="conn-switch" class="form-label">
+                                Switch/Source <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="conn-switch" name="switch" required 
+                                   placeholder="e.g., leaf-01, spine-02">
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="conn-port" class="form-label">
+                                Source Port/Interface <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="conn-port" name="port" required 
+                                   placeholder="e.g., Ethernet1/1, GigEthernet0/1">
+                            <div class="form-text">Standard format: Ethernet1/1, GigE0/1, etc.</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="conn-target" class="form-label">
+                                Target Device <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="conn-target" name="server" required 
+                                   placeholder="e.g., server-01, spine-01">
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="conn-target-port" class="form-label">Target Port/Interface</label>
+                            <input type="text" class="form-control" id="conn-target-port" name="server_port" 
+                                   placeholder="e.g., eth0, Ethernet1/1 (optional)">
+                            <div class="form-text">Leave empty for auto-detection</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="conn-speed" class="form-label">Link Speed</label>
+                            <select class="form-select" id="conn-speed" name="speed">
+                                <option value="">Auto-negotiate</option>
+                                <option value="1G">1 Gigabit</option>
+                                <option value="10G">10 Gigabit</option>
+                                <option value="25G">25 Gigabit</option>
+                                <option value="40G">40 Gigabit</option>
+                                <option value="100G">100 Gigabit</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="conn-description" class="form-label">Description</label>
+                        <textarea class="form-control" id="conn-description" name="description" rows="2" 
+                                  placeholder="Optional description of the connection purpose and configuration"></textarea>
+                    </div>
+                    
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <button class="btn btn-link p-0" type="button" data-bs-toggle="collapse" 
+                                    data-bs-target="#advancedOptions" aria-expanded="false">
+                                <i class="bi bi-chevron-down"></i> Advanced Options
+                            </button>
+                        </div>
+                        <div class="collapse" id="advancedOptions">
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="conn-vlan" class="form-label">VLAN ID</label>
+                                        <input type="number" class="form-control" id="conn-vlan" name="vlan" 
+                                               min="1" max="4094" placeholder="e.g., 100">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="conn-mtu" class="form-label">MTU Size</label>
+                                        <input type="number" class="form-control" id="conn-mtu" name="mtu" 
+                                               min="1500" max="9216" placeholder="e.g., 1500, 9000">
+                                    </div>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="conn-enabled" name="enabled" checked>
+                                    <label class="form-check-label" for="conn-enabled">
+                                        Enable connection immediately
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-info">
+                        <i class="bi bi-check-circle"></i> Create Connection
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+            
+        </div>
+    </main>
+    
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    
+    <script>
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            
+            
+            sidebarToggle.addEventListener('click', function() {
+                if (window.innerWidth <= 768) {
+                    sidebar.classList.toggle('show');
+                } else {
+                    sidebar.classList.toggle('sidebar-collapsed');
+                    mainContent.classList.toggle('expanded');
+                }
+            });
+            
+            
+            document.addEventListener('click', function(event) {
+                if (window.innerWidth <= 768) {
+                    const isClickInSidebar = sidebar.contains(event.target);
+                    const isClickOnToggle = sidebarToggle.contains(event.target);
+                    
+                    if (!isClickInSidebar && !isClickOnToggle && sidebar.classList.contains('show')) {
+                        sidebar.classList.remove('show');
+                    }
+                }
+            });
+            
+            
+            window.addEventListener('resize', function() {
+                if (window.innerWidth > 768) {
+                    sidebar.classList.remove('show');
+                    if (sidebar.classList.contains('sidebar-collapsed')) {
+                        mainContent.classList.add('expanded');
+                    } else {
+                        mainContent.classList.remove('expanded');
+                    }
+                } else {
+                    sidebar.classList.remove('sidebar-collapsed');
+                    mainContent.classList.remove('expanded');
+                }
+            });
+            
+            
+            function updateNavigationBadges() {
+                fetch('/api/v1/stats')
+                    .then(response => response.json())
+                    .then(data => {
+                        
+                        const badges = {
+                            'fabric-count': data.FabricCount || 0,
+                            'vpc-count': data.VPCCount || 0,
+                            'connection-count': data.ConnectionCount || 0,
+                            'switch-count': data.SwitchCount || 0,
+                            'total-crds': data.TotalCRDs || 0
+                        };
+                        
+                        Object.keys(badges).forEach(id => {
+                            const badge = document.querySelector(`[data-badge="${id}"]`);
+                            if (badge) {
+                                badge.textContent = badges[id];
+                                badge.style.display = badges[id] > 0 ? 'inline-block' : 'none';
+                            }
+                        });
+                    })
+                    .catch(error => {
+                        console.warn('Could not update navigation badges:', error);
+                    });
+            }
+            
+            
+            updateNavigationBadges();
+            setInterval(updateNavigationBadges, 30000); 
+            
+            
+            const navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach(link => {
+                link.addEventListener('click', function() {
+                    if (this.href && !this.href.includes('#')) {
+                        this.classList.add('loading');
+                        setTimeout(() => {
+                            this.classList.remove('loading');
+                        }, 2000);
+                    }
+                });
+            });
+        });
+        
+        
+        function setTheme(theme) {
+            document.documentElement.setAttribute('data-bs-theme', theme);
+            localStorage.setItem('theme', theme);
+        }
+        
+        
+        const savedTheme = localStorage.getItem('theme') || 'auto';
+        setTheme(savedTheme);
+    </script>
+    
+    
+    
+<script>
+
+
+
+
+let savedFilters = JSON.parse(localStorage.getItem('vpc-saved-filters') || '[]');
+let currentFilterState = {};
+
+
+document.addEventListener('DOMContentLoaded', function() {
+    
+    const currentPage = 'vpcs';
+    const navLink = document.querySelector(`[href="/crds/vpcs"]`);
+    if (navLink) {
+        navLink.classList.add('active');
+    }
+    
+    
+    initializeTooltips();
+    initializeSavedFilters();
+    initializeAdvancedFiltering();
+    initializeBulkOperations();
+    updateFilterStatus();
+});
+
+
+function initializeTooltips() {
+    const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+    const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl));
+}
+
+
+function initializeSavedFilters() {
+    updateSavedFiltersMenu();
+}
+
+
+function updateSavedFiltersMenu() {
+    const menu = document.getElementById('saved-filters-menu');
+    menu.innerHTML = '';
+    
+    if (savedFilters.length === 0) {
+        menu.innerHTML = '<li><a class="dropdown-item text-muted" href="#"><i>No saved filters yet</i></a></li>';
+        return;
+    }
+    
+    savedFilters.forEach((filter, index) => {
+        const item = document.createElement('li');
+        item.innerHTML = `
+            <div class="dropdown-item d-flex justify-content-between align-items-center">
+                <a href="#" class="text-decoration-none flex-grow-1" onclick="loadSavedFilter(${index})">
+                    <i class="bi bi-bookmark me-2"></i>${filter.name}
+                </a>
+                <button class="btn btn-sm btn-outline-danger" onclick="deleteSavedFilter(${index})" title="Delete filter">
+                    <i class="bi bi-trash"></i>
+                </button>
+            </div>
+        `;
+        menu.appendChild(item);
+    });
+}
+
+
+function saveCurrentFilter() {
+    const filterName = prompt('Enter a name for this filter set:', `VPC Filter ${savedFilters.length + 1}`);
+    if (!filterName) return;
+    
+    const currentFilter = {
+        name: filterName,
+        timestamp: new Date().toISOString(),
+        filters: {
+            fabric: document.getElementById('fabric-filter').value,
+            status: document.getElementById('status-filter').value,
+            vniRange: document.getElementById('vni-range').value,
+            ipv4Namespace: document.getElementById('ipv4-namespace-filter').value,
+            search: document.getElementById('vpc-search').value,
+            attachmentCount: document.getElementById('attachment-count-filter').value,
+            permitRules: document.getElementById('permit-rules-filter').value,
+            syncStatus: document.getElementById('sync-status-filter').value,
+            sortOrder: document.getElementById('sort-order').value
+        }
+    };
+    
+    savedFilters.push(currentFilter);
+    localStorage.setItem('vpc-saved-filters', JSON.stringify(savedFilters));
+    updateSavedFiltersMenu();
+    
+    
+    showNotification(`Filter "${filterName}" saved successfully!`, 'success');
+}
+
+
+function loadSavedFilter(index) {
+    const filter = savedFilters[index];
+    if (!filter) return;
+    
+    
+    document.getElementById('fabric-filter').value = filter.filters.fabric || '';
+    document.getElementById('status-filter').value = filter.filters.status || '';
+    document.getElementById('vni-range').value = filter.filters.vniRange || '';
+    document.getElementById('ipv4-namespace-filter').value = filter.filters.ipv4Namespace || '';
+    document.getElementById('vpc-search').value = filter.filters.search || '';
+    document.getElementById('attachment-count-filter').value = filter.filters.attachmentCount || '';
+    document.getElementById('permit-rules-filter').value = filter.filters.permitRules || '';
+    document.getElementById('sync-status-filter').value = filter.filters.syncStatus || '';
+    document.getElementById('sort-order').value = filter.filters.sortOrder || 'name';
+    
+    
+    filterVPCs();
+    showNotification(`Filter "${filter.name}" loaded successfully!`, 'info');
+}
+
+
+function deleteSavedFilter(index) {
+    const filter = savedFilters[index];
+    if (!confirm(`Are you sure you want to delete the filter "${filter.name}"?`)) return;
+    
+    savedFilters.splice(index, 1);
+    localStorage.setItem('vpc-saved-filters', JSON.stringify(savedFilters));
+    updateSavedFiltersMenu();
+    showNotification('Filter deleted successfully!', 'warning');
+}
+
+
+function initializeAdvancedFiltering() {
+    
+    const filterElements = [
+        'fabric-filter', 'status-filter', 'vni-range', 'ipv4-namespace-filter',
+        'attachment-count-filter', 'permit-rules-filter', 'sync-status-filter', 'sort-order'
+    ];
+    
+    filterElements.forEach(id => {
+        const element = document.getElementById(id);
+        if (element) {
+            element.addEventListener('change', () => {
+                filterVPCs();
+                updateFilterStatus();
+            });
+        }
+    });
+    
+    
+    const searchInput = document.getElementById('vpc-search');
+    let searchTimeout;
+    searchInput.addEventListener('input', () => {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => {
+            filterVPCs();
+            updateFilterStatus();
+        }, 300);
+    });
+    
+    
+    const advancedToggle = document.querySelector('[data-bs-target="#advancedFilters"]');
+    const advancedIcon = document.getElementById('advancedFiltersIcon');
+    advancedToggle.addEventListener('click', () => {
+        const isExpanded = advancedToggle.getAttribute('aria-expanded') === 'true';
+        advancedIcon.className = isExpanded ? 'bi bi-chevron-down' : 'bi bi-chevron-right';
+    });
+    
+    
+    const helpToggle = document.querySelector('[data-bs-target="#vpcHelpSection"]');
+    const helpIcon = document.getElementById('helpToggleIcon');
+    helpToggle.addEventListener('click', () => {
+        const isExpanded = helpToggle.getAttribute('aria-expanded') === 'true';
+        helpIcon.className = isExpanded ? 'bi bi-chevron-up' : 'bi bi-chevron-down';
+    });
+}
+
+
+function initializeBulkOperations() {
+    const selectAllCheckbox = document.getElementById('select-all-vpcs');
+    const vpcCheckboxes = document.querySelectorAll('.vpc-checkbox');
+    const bulkValidateBtn = document.getElementById('bulk-validate-btn');
+    const bulkSyncBtn = document.getElementById('bulk-sync-btn');
+    
+    
+    selectAllCheckbox.addEventListener('change', function() {
+        vpcCheckboxes.forEach(checkbox => {
+            if (checkbox.closest('tr').style.display !== 'none') {
+                checkbox.checked = this.checked;
+            }
+        });
+        updateBulkActionButtons();
+    });
+    
+    
+    vpcCheckboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+            const visibleCheckboxes = Array.from(vpcCheckboxes).filter(cb => 
+                cb.closest('tr').style.display !== 'none'
+            );
+            const checkedCheckboxes = visibleCheckboxes.filter(cb => cb.checked);
+            
+            selectAllCheckbox.checked = checkedCheckboxes.length === visibleCheckboxes.length;
+            selectAllCheckbox.indeterminate = checkedCheckboxes.length > 0 && 
+                                           checkedCheckboxes.length < visibleCheckboxes.length;
+            updateBulkActionButtons();
+        });
+    });
+}
+
+
+function updateBulkActionButtons() {
+    const checkedBoxes = document.querySelectorAll('.vpc-checkbox:checked');
+    const bulkValidateBtn = document.getElementById('bulk-validate-btn');
+    const bulkSyncBtn = document.getElementById('bulk-sync-btn');
+    
+    const hasSelection = checkedBoxes.length > 0;
+    bulkValidateBtn.disabled = !hasSelection;
+    bulkSyncBtn.disabled = !hasSelection;
+    
+    if (hasSelection) {
+        bulkValidateBtn.innerHTML = `<i class="bi bi-check2-square"></i> Validate ${checkedBoxes.length} Selected`;
+        bulkSyncBtn.innerHTML = `<i class="bi bi-arrow-repeat"></i> Sync ${checkedBoxes.length} Selected`;
+    } else {
+        bulkValidateBtn.innerHTML = `<i class="bi bi-check2-square"></i> Validate Selected`;
+        bulkSyncBtn.innerHTML = `<i class="bi bi-arrow-repeat"></i> Sync Selected`;
+    }
+}
+
+
+function updateFilterStatus() {
+    const activeFiltersRow = document.getElementById('active-filters-row');
+    const activeFilterTags = document.getElementById('active-filter-tags');
+    const filteredCountBadge = document.getElementById('filtered-count-badge');
+    
+    
+    const filters = {
+        'Fabric': document.getElementById('fabric-filter').value,
+        'Status': document.getElementById('status-filter').value,
+        'VNI Range': document.getElementById('vni-range').value,
+        'IPv4 Namespace': document.getElementById('ipv4-namespace-filter').value,
+        'Search': document.getElementById('vpc-search').value,
+        'Attachments': document.getElementById('attachment-count-filter').value,
+        'Permit Rules': document.getElementById('permit-rules-filter').value,
+        'Sync Status': document.getElementById('sync-status-filter').value
+    };
+    
+    
+    const activeFilters = Object.entries(filters).filter(([key, value]) => value);
+    
+    
+    if (activeFilters.length > 0) {
+        activeFiltersRow.style.display = 'block';
+        activeFilterTags.innerHTML = activeFilters.map(([key, value]) => 
+            `<span class="badge bg-primary me-1">
+                ${key}: ${value}
+                <button type="button" class="btn-close btn-close-white" style="font-size: 0.6em;" 
+                        onclick="clearSingleFilter('${key.toLowerCase().replace(' ', '-')}')" 
+                        aria-label="Remove filter"></button>
+            </span>`
+        ).join('');
+    } else {
+        activeFiltersRow.style.display = 'none';
+    }
+    
+    
+    const visibleRows = Array.from(document.querySelectorAll('#vpcs-table-body tr'))
+                           .filter(row => row.style.display !== 'none').length;
+    const totalRows = document.querySelectorAll('#vpcs-table-body tr').length;
+    
+    if (visibleRows === totalRows) {
+        filteredCountBadge.textContent = `${totalRows} total`;
+        filteredCountBadge.className = 'badge bg-secondary ms-2';
+    } else {
+        filteredCountBadge.textContent = `${visibleRows} of ${totalRows} shown`;
+        filteredCountBadge.className = 'badge bg-primary ms-2';
+    }
+}
+
+
+async function viewVPCDetails(vpcId) {
+    try {
+        const response = await fetch(`/api/v1/crds/vpcs/${vpcId}`);
+        if (response.ok) {
+            const vpc = await response.json();
+            
+            window.location.href = `/crds/vpcs/${vpcId}`;
+        } else {
+            alert('Failed to load VPC details');
+        }
+    } catch (error) {
+        console.error('Error loading VPC details:', error);
+        alert('An error occurred while loading VPC details');
+    }
+}
+
+
+async function createVPC(event) {
+    event.preventDefault();
+    
+    const form = document.getElementById('create-vpc-form');
+    const formData = new FormData(form);
+    
+    
+    const permitTypes = formData.getAll('permit_type[]');
+    const permitTargets = formData.getAll('permit_target[]');
+    const permitRules = [];
+    
+    for (let i = 0; i < permitTypes.length; i++) {
+        if (permitTargets[i] && permitTargets[i].trim()) {
+            const rule = {};
+            rule[permitTypes[i]] = permitTargets[i].trim();
+            permitRules.push(rule);
+        }
+    }
+    
+    const vpcData = {
+        name: formData.get('name'),
+        kind: 'VPC',
+        type: 'vpc',
+        namespace: 'default',
+        spec: {
+            vni: parseInt(formData.get('vni')),
+            ipv4Namespace: formData.get('ipv4_namespace'),
+            permit: permitRules
+        }
+    };
+    
+    if (formData.get('description')) {
+        vpcData.spec.description = formData.get('description');
+    }
+    
+    try {
+        const fabricId = formData.get('fabric_id');
+        const response = await fetch(`/api/v1/fabrics/${fabricId}/crds`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(vpcData)
+        });
+        
+        if (response.ok) {
+            const result = await response.json();
+            alert('VPC created successfully!');
+            
+            
+            const modal = bootstrap.Modal.getInstance(document.getElementById('createVPCModal'));
+            modal.hide();
+            window.location.reload();
+        } else {
+            const error = await response.text();
+            alert(`Failed to create VPC: ${error}`);
+        }
+    } catch (error) {
+        console.error('Error creating VPC:', error);
+        alert('An error occurred while creating the VPC');
+    }
+}
+
+
+function addPermitRule() {
+    const container = document.getElementById('permit-rules-container');
+    const newRule = document.createElement('div');
+    newRule.className = 'permit-rule-item mb-2';
+    newRule.innerHTML = `
+        <div class="input-group">
+            <select class="form-select" name="permit_type[]">
+                <option value="vpc">VPC</option>
+                <option value="external">External</option>
+            </select>
+            <input type="text" class="form-control" name="permit_target[]" 
+                   placeholder="Target name (e.g., external, another-vpc)">
+            <button type="button" class="btn btn-outline-danger" onclick="removePermitRule(this)">
+                <i class="bi bi-trash"></i>
+            </button>
+        </div>
+    `;
+    container.appendChild(newRule);
+}
+
+
+function removePermitRule(button) {
+    button.closest('.permit-rule-item').remove();
+}
+
+
+function editVPC(vpcId) {
+    
+    window.location.href = `/crds/vpcs/${vpcId}/edit`;
+}
+
+
+async function validateVPC(vpcId) {
+    try {
+        
+        const vpcResponse = await fetch(`/api/v1/crds/vpcs/${vpcId}`);
+        if (!vpcResponse.ok) {
+            throw new Error('Failed to get VPC details');
+        }
+        
+        const vpc = await vpcResponse.json();
+        const response = await fetch(`/api/v1/fabrics/${vpc.fabric_id}/crds/${vpcId}/validate`, {
+            method: 'POST'
+        });
+        
+        if (response.ok) {
+            const result = await response.json();
+            if (result.valid) {
+                alert('✅ VPC validation passed! The VPC configuration is valid.');
+            } else {
+                alert(`❌ VPC validation failed: ${result.error}`);
+            }
+        } else {
+            alert('Failed to validate VPC');
+        }
+    } catch (error) {
+        console.error('Error validating VPC:', error);
+        alert('An error occurred while validating the VPC');
+    }
+}
+
+
+async function syncVPC(vpcId) {
+    try {
+        const response = await fetch(`/api/v1/crds/vpcs/${vpcId}/sync`, {
+            method: 'POST'
+        });
+        
+        if (response.ok) {
+            alert('✅ VPC sync initiated successfully!');
+            setTimeout(() => window.location.reload(), 1000);
+        } else {
+            alert('❌ Failed to sync VPC');
+        }
+    } catch (error) {
+        console.error('Error syncing VPC:', error);
+        alert('An error occurred while syncing the VPC');
+    }
+}
+
+
+async function deleteVPC(vpcId) {
+    if (!confirm('⚠️ Are you sure you want to delete this VPC? This action cannot be undone and will affect all associated attachments and peerings.')) {
+        return;
+    }
+    
+    try {
+        
+        const vpcResponse = await fetch(`/api/v1/crds/vpcs/${vpcId}`);
+        if (!vpcResponse.ok) {
+            throw new Error('Failed to get VPC details');
+        }
+        
+        const vpc = await vpcResponse.json();
+        const response = await fetch(`/api/v1/fabrics/${vpc.fabric_id}/crds/${vpcId}`, {
+            method: 'DELETE'
+        });
+        
+        if (response.ok) {
+            alert('✅ VPC deleted successfully!');
+            window.location.reload();
+        } else {
+            alert('❌ Failed to delete VPC');
+        }
+    } catch (error) {
+        console.error('Error deleting VPC:', error);
+        alert('An error occurred while deleting the VPC');
+    }
+}
+
+
+function clearAllFilters() {
+    document.getElementById('fabric-filter').value = '';
+    document.getElementById('status-filter').value = '';
+    document.getElementById('vni-range').value = '';
+    document.getElementById('ipv4-namespace-filter').value = '';
+    document.getElementById('vpc-search').value = '';
+    document.getElementById('attachment-count-filter').value = '';
+    document.getElementById('permit-rules-filter').value = '';
+    document.getElementById('sync-status-filter').value = '';
+    document.getElementById('sort-order').value = 'name';
+    filterVPCs();
+    updateFilterStatus();
+}
+
+
+function clearSearch() {
+    document.getElementById('vpc-search').value = '';
+    filterVPCs();
+    updateFilterStatus();
+}
+
+
+function clearSingleFilter(filterType) {
+    const filterMap = {
+        'fabric': 'fabric-filter',
+        'status': 'status-filter',
+        'vni-range': 'vni-range',
+        'ipv4-namespace': 'ipv4-namespace-filter',
+        'search': 'vpc-search',
+        'attachments': 'attachment-count-filter',
+        'permit-rules': 'permit-rules-filter',
+        'sync-status': 'sync-status-filter'
+    };
+    
+    const elementId = filterMap[filterType];
+    if (elementId) {
+        document.getElementById(elementId).value = '';
+        filterVPCs();
+        updateFilterStatus();
+    }
+}
+
+
+function showNotification(message, type = 'info') {
+    const alertClass = {
+        'success': 'alert-success',
+        'info': 'alert-info', 
+        'warning': 'alert-warning',
+        'error': 'alert-danger'
+    }[type] || 'alert-info';
+    
+    const notification = document.createElement('div');
+    notification.className = `alert ${alertClass} alert-dismissible fade show position-fixed`;
+    notification.style.cssText = 'top: 20px; right: 20px; z-index: 1050; min-width: 300px;';
+    notification.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    
+    setTimeout(() => {
+        if (notification.parentNode) {
+            notification.remove();
+        }
+    }, 5000);
+}
+
+
+async function bulkValidateVPCs() {
+    const checkedBoxes = document.querySelectorAll('.vpc-checkbox:checked');
+    const vpcIds = Array.from(checkedBoxes).map(cb => cb.value);
+    
+    if (vpcIds.length === 0) {
+        showNotification('Please select VPCs to validate', 'warning');
+        return;
+    }
+    
+    const results = {
+        success: 0,
+        failed: 0,
+        errors: []
+    };
+    
+    
+    showNotification(`Validating ${vpcIds.length} VPCs...`, 'info');
+    
+    for (const vpcId of vpcIds) {
+        try {
+            const vpcResponse = await fetch(`/api/v1/crds/vpcs/${vpcId}`);
+            if (!vpcResponse.ok) throw new Error('Failed to get VPC details');
+            
+            const vpc = await vpcResponse.json();
+            const response = await fetch(`/api/v1/fabrics/${vpc.fabric_id}/crds/${vpcId}/validate`, {
+                method: 'POST'
+            });
+            
+            if (response.ok) {
+                const result = await response.json();
+                if (result.valid) {
+                    results.success++;
+                } else {
+                    results.failed++;
+                    results.errors.push(`${vpc.name}: ${result.error}`);
+                }
+            } else {
+                results.failed++;
+                results.errors.push(`${vpc.name}: Failed to validate`);
+            }
+        } catch (error) {
+            results.failed++;
+            results.errors.push(`VPC ${vpcId}: ${error.message}`);
+        }
+    }
+    
+    
+    if (results.failed === 0) {
+        showNotification(`✅ All ${results.success} VPCs validated successfully!`, 'success');
+    } else {
+        const message = `⚠️ Validation completed: ${results.success} passed, ${results.failed} failed.${results.errors.length > 0 ? '\n\nErrors:\n' + results.errors.slice(0, 3).join('\n') : ''}`;
+        showNotification(message, 'warning');
+    }
+}
+
+
+async function bulkSyncVPCs() {
+    const checkedBoxes = document.querySelectorAll('.vpc-checkbox:checked');
+    const vpcIds = Array.from(checkedBoxes).map(cb => cb.value);
+    
+    if (vpcIds.length === 0) {
+        showNotification('Please select VPCs to sync', 'warning');
+        return;
+    }
+    
+    const results = {
+        success: 0,
+        failed: 0
+    };
+    
+    
+    showNotification(`Syncing ${vpcIds.length} VPCs...`, 'info');
+    
+    for (const vpcId of vpcIds) {
+        try {
+            const response = await fetch(`/api/v1/crds/vpcs/${vpcId}/sync`, {
+                method: 'POST'
+            });
+            
+            if (response.ok) {
+                results.success++;
+            } else {
+                results.failed++;
+            }
+        } catch (error) {
+            results.failed++;
+        }
+    }
+    
+    
+    if (results.failed === 0) {
+        showNotification(`✅ All ${results.success} VPCs synced successfully!`, 'success');
+    } else {
+        showNotification(`⚠️ Sync completed: ${results.success} succeeded, ${results.failed} failed.`, 'warning');
+    }
+    
+    
+    setTimeout(() => window.location.reload(), 2000);
+}
+
+
+function printVPCReport() {
+    const checkedBoxes = document.querySelectorAll('.vpc-checkbox:checked');
+    if (checkedBoxes.length === 0) {
+        showNotification('Please select VPCs to include in the report', 'warning');
+        return;
+    }
+    
+    
+    showNotification('🚧 Print report feature coming soon!', 'info');
+}
+
+
+function filterVPCs() {
+    const fabricFilter = document.getElementById('fabric-filter').value;
+    const statusFilter = document.getElementById('status-filter').value;
+    const vniRange = document.getElementById('vni-range').value;
+    const searchTerm = document.getElementById('vpc-search').value.toLowerCase();
+    
+    const rows = document.querySelectorAll('#vpcs-table-body tr');
+    
+    rows.forEach(row => {
+        const fabricId = row.getAttribute('data-fabric-id');
+        const vpcName = row.getAttribute('data-vpc-name').toLowerCase();
+        const statusCell = row.querySelector('td:nth-child(6)');
+        const vniCell = row.querySelector('td:nth-child(3)');
+        
+        let show = true;
+        
+        
+        if (fabricFilter && fabricId !== fabricFilter) {
+            show = false;
+        }
+        
+        
+        if (statusFilter && statusCell) {
+            const status = statusCell.textContent.toLowerCase().trim();
+            if (!status.includes(statusFilter)) {
+                show = false;
+            }
+        }
+        
+        
+        if (vniRange && vniCell) {
+            const vni = parseInt(vniCell.textContent);
+            switch (vniRange) {
+                case '1000-1999':
+                    if (vni < 1000 || vni >= 2000) show = false;
+                    break;
+                case '2000-2999':
+                    if (vni < 2000 || vni >= 3000) show = false;
+                    break;
+                case '3000-3999':
+                    if (vni < 3000 || vni >= 4000) show = false;
+                    break;
+                case '4000+':
+                    if (vni < 4000) show = false;
+                    break;
+            }
+        }
+        
+        
+        if (searchTerm && !vpcName.includes(searchTerm)) {
+            const description = row.querySelector('td:nth-child(2) small');
+            if (!description || !description.textContent.toLowerCase().includes(searchTerm)) {
+                const vni = vniCell ? vniCell.textContent.toLowerCase() : '';
+                if (!vni.includes(searchTerm)) {
+                    show = false;
+                }
+            }
+        }
+        
+        row.style.display = show ? '' : 'none';
+    });
+}
+
+
+document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('fabric-filter').addEventListener('change', filterVPCs);
+    document.getElementById('status-filter').addEventListener('change', filterVPCs);
+    document.getElementById('vni-range').addEventListener('change', filterVPCs);
+    document.getElementById('vpc-search').addEventListener('input', filterVPCs);
+});
+
+
+function refreshVPCList() {
+    window.location.reload();
+}
+
+
+function exportVPCs(format) {
+    const selectedVPCs = [];
+    const checkboxes = document.querySelectorAll('.vpc-checkbox:checked');
+    
+    checkboxes.forEach(cb => {
+        selectedVPCs.push(cb.value);
+    });
+    
+    if (selectedVPCs.length === 0) {
+        alert('Please select VPCs to export');
+        return;
+    }
+    
+    const exportUrl = `/api/v1/crds/vpcs/export?format=${format}&ids=${selectedVPCs.join(',')}`;
+    window.open(exportUrl, '_blank');
+}
+
+
+document.addEventListener('DOMContentLoaded', function() {
+    const selectAllCheckbox = document.getElementById('select-all-vpcs');
+    const vpcCheckboxes = document.querySelectorAll('.vpc-checkbox');
+    
+    selectAllCheckbox.addEventListener('change', function() {
+        vpcCheckboxes.forEach(checkbox => {
+            checkbox.checked = this.checked;
+        });
+    });
+    
+    vpcCheckboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+            const allChecked = Array.from(vpcCheckboxes).every(cb => cb.checked);
+            const someChecked = Array.from(vpcCheckboxes).some(cb => cb.checked);
+            
+            selectAllCheckbox.checked = allChecked;
+            selectAllCheckbox.indeterminate = someChecked && !allChecked;
+        });
+    });
+});
+</script>
+
+</body>
+</html>

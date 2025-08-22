@@ -320,7 +320,7 @@ func (s *CRDTestSuite) testPowerUserWorkflow(t *testing.T) {
 	// 1. Access power user interface
 	resp, err := s.makeRequest("GET", "/crds", nil)
 	require.NoError(t, err)
-	assert.Equal(t, http.StatusOK, resp.StatusStatus)
+	assert.Equal(t, http.StatusOK, resp.StatusCode)
 	
 	body, err := io.ReadAll(resp.Body)
 	require.NoError(t, err)

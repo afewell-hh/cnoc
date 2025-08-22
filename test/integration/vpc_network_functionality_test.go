@@ -6,8 +6,6 @@ import (
 	"net"
 	"os"
 	"os/exec"
-	"strconv"
-	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -447,7 +445,7 @@ func TestNetworkIsolationReal(t *testing.T) {
 		vpcID := uuid.New().String()
 		vni := 5000 + int(time.Now().Unix()%4999)
 		
-		isolation, err := service.CreateNetworkIsolation(ctx, vpcID, vni)
+		_, err := service.CreateNetworkIsolation(ctx, vpcID, vni)
 		require.NoError(t, err, "Failed to create network isolation for validation test")
 		createdIsolations = append(createdIsolations, vpcID)
 		

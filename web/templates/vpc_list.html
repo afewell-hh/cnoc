@@ -512,7 +512,7 @@
                                 </td>
                                 <td>
                                     <div class="d-flex align-items-center">
-                                        {{$vni := index .Spec "vni"}}
+                                        {{$vni := .VNI}}
                                         <code class="bg-primary bg-opacity-10 text-primary px-2 py-1 rounded fw-bold">{{$vni}}</code>
                                         <!-- VNI Range Indicator -->
                                         <small class="ms-2">

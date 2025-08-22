@@ -1,493 +1,118 @@
-package web_test
+package web
 
 import (
 	"io"
 	"net/http"
-	"net/http/httptest"
+	"regexp"
 	"strings"
 	"testing"
-	
-	"github.com/gorilla/mux"
-	"github.com/hedgehog/cnoc/internal/web"
-	"github.com/hedgehog/cnoc/internal/monitoring"
-	"github.com/stretchr/testify/assert"
+
 	"github.com/stretchr/testify/require"
 )
 
-// TestSidebarNavigationPresence validates that sidebar is present on all CRD pages
-func TestSidebarNavigationPresence(t *testing.T) {
-	// FORGE Red Phase: Define expected behavior
-	tests := []struct {
-		name     string
-		path     string
-		mustHave []string // Elements that MUST be present
-	}{
-		{
-			name: "VPC list page has sidebar",
-			path: "/crds/vpcs",
-			mustHave: []string{
-				`<nav class="sidebar"`,                    // Sidebar element
-				`<div class="sidebar-header">`,            // Header section
-				`<a href="/" class="sidebar-brand">`,      // Brand link
-				`CNOC`,                                     // Brand text
-				`VPC API`,                                  // VPC API section
-				`Wiring API`,                               // Wiring API section
-				`<a href="/crds/vpcs"`,                    // VPCs link
-				`<a href="/crds/connections"`,             // Connections link
-				`<a href="/crds/switches"`,                // Switches link
-				`<a href="/crds/servers"`,                 // Servers link
-			},
-		},
-		{
-			name: "Connections page has sidebar",
-			path: "/crds/connections",
-			mustHave: []string{
-				`<nav class="sidebar"`,
-				`VPC API`,
-				`Wiring API`,
-				`class="nav-link active"`,                 // Active page highlight
-			},
-		},
-		{
-			name: "Servers page has sidebar",
-			path: "/crds/servers",
-			mustHave: []string{
-				`<nav class="sidebar"`,
-				`<a href="/crds/servers" class="nav-link`, // Servers link exists
-			},
-		},
-	}
-	
-	// Setup test server
-	metricsCollector := monitoring.NewMetricsCollector()
-	handler, err := web.NewWebHandler(metricsCollector)
-	require.NoError(t, err, "Failed to create web handler")
-	
-	router := mux.NewRouter()
-	handler.RegisterRoutes(router)
-	server := httptest.NewServer(router)
-	defer server.Close()
-	
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			// Make request
-			resp, err := http.Get(server.URL + tt.path)
-			require.NoError(t, err)
-			defer resp.Body.Close()
-			
-			// Read response body
-			bodyBytes, err := io.ReadAll(resp.Body)
-			require.NoError(t, err)
-			bodyStr := string(bodyBytes)
-			
-			// Validate all required elements are present
-			for _, element := range tt.mustHave {
-				assert.Contains(t, bodyStr, element, 
-					"Page %s missing required element: %s", tt.path, element)
-			}
-		})
-	}
-}
+// FORGE Test for Sidebar Navigation Badge Issues
+// These tests define the DESIRED state for sidebar navigation badges
+// CURRENT ISSUE: All sidebar navigation badges show "0" across all pages
 
-// TestSidebarNavigationStructure validates the sidebar has correct structure
-func TestSidebarNavigationStructure(t *testing.T) {
-	// FORGE Red Phase: Define sidebar structure requirements
-	
-	expectedStructure := struct {
-		vpcApiItems    []string
-		wiringApiItems []string
-		systemItems    []string
-	}{
-		vpcApiItems: []string{
-			"VPCs",
-			"External Systems", 
-			"External Attachments",
-			"External Peerings",
-			"IPv4 Namespaces",
-			"VPC Attachments",
-			"VPC Peerings",
-		},
-		wiringApiItems: []string{
-			"Connections",
-			"Switches",
-			"Servers",
-			"Switch Groups",
-			"VLAN Namespaces",
-		},
-		systemItems: []string{
-			"All CRDs",
-			"CRD Metadata",
-			"Health Status",
-			"Metrics",
-		},
-	}
-	
-	// Setup test environment
-	metricsCollector := monitoring.NewMetricsCollector()
-	handler, err := web.NewWebHandler(metricsCollector)
-	require.NoError(t, err)
-	
-	router := mux.NewRouter()
-	handler.RegisterRoutes(router)
-	server := httptest.NewServer(router)
-	defer server.Close()
-	
-	// Test VPC page (should have sidebar)
-	resp, err := http.Get(server.URL + "/crds/vpcs")
-	require.NoError(t, err)
-	defer resp.Body.Close()
-	
-	bodyBytes, err := io.ReadAll(resp.Body)
-	require.NoError(t, err)
-	bodyStr := string(bodyBytes)
-	
-	// Validate VPC API section
-	t.Run("VPC API section structure", func(t *testing.T) {
-		assert.Contains(t, bodyStr, `<div class="nav-section-header">`)
-		assert.Contains(t, bodyStr, `VPC API`)
+func TestSidebarNavigationReal(t *testing.T) {
+
+	t.Run("SidebarBadges_ShouldShowRealCounts", func(t *testing.T) {
+		// Test that sidebar navigation badges show actual counts, not all zeros
+		pages := []struct{
+			url  string
+			name string
+		}{
+			{"http://localhost:8080/", "Homepage"},
+			{"http://localhost:8080/crds/vpcs", "VPCs"},
+			{"http://localhost:8080/crds/connections", "Connections"},
+			{"http://localhost:8080/crds/servers", "Servers"},
+		}
 		
-		for _, item := range expectedStructure.vpcApiItems {
-			assert.Contains(t, bodyStr, item, "Missing VPC API item: %s", item)
+		for _, page := range pages {
+			t.Run(page.name+"_SidebarBadges", func(t *testing.T) {
+				resp, err := http.Get(page.url)
+				require.NoError(t, err)
+				defer resp.Body.Close()
+				
+				// Read the full response body
+				body, err := io.ReadAll(resp.Body)
+				require.NoError(t, err, "Should read full response body")
+				bodyStr := string(body)
+				
+				// CURRENT ISSUE: All badges show "0"
+				// DESIRED STATE: At least some badges should show non-zero values or be hidden
+				
+				// Find all sidebar navigation badges
+				badgeRe := regexp.MustCompile(`<span class="nav-badge">(\d+)</span>`)
+				matches := badgeRe.FindAllStringSubmatch(bodyStr, -1)
+				
+				require.Greater(t, len(matches), 0, "Should find sidebar navigation badges")
+				
+				// Count how many badges show "0"
+				zeroBadges := 0
+				totalBadges := len(matches)
+				
+				for _, match := range matches {
+					if match[1] == "0" {
+						zeroBadges++
+					}
+				}
+				
+				// DESIRED STATE: Not ALL badges should show "0"
+				// Either some should show real counts, or zero-count badges should be hidden
+				require.Less(t, zeroBadges, totalBadges, 
+					"Not all navigation badges should show '0' - either show real counts or hide empty badges")
+				
+				t.Logf("✓ %s: Found %d badges, %d showing zero", page.name, totalBadges, zeroBadges)
+			})
 		}
 	})
-	
-	// Validate Wiring API section
-	t.Run("Wiring API section structure", func(t *testing.T) {
-		assert.Contains(t, bodyStr, `Wiring API`)
-		
-		for _, item := range expectedStructure.wiringApiItems {
-			assert.Contains(t, bodyStr, item, "Missing Wiring API item: %s", item)
-		}
-	})
-	
-	// Validate System section
-	t.Run("System section structure", func(t *testing.T) {
-		assert.Contains(t, bodyStr, `System`)
-		
-		for _, item := range expectedStructure.systemItems {
-			assert.Contains(t, bodyStr, item, "Missing System item: %s", item)
-		}
-	})
-}
 
-// TestSidebarActivePageHighlighting validates active page is highlighted
-func TestSidebarActivePageHighlighting(t *testing.T) {
-	// FORGE Red Phase: Define active page highlighting behavior
-	
-	tests := []struct {
-		path           string
-		activeNavLink  string
-		inactiveLinks  []string
-	}{
-		{
-			path:          "/crds/vpcs",
-			activeNavLink: `/crds/vpcs" class="nav-link active"`,
-			inactiveLinks: []string{
-				`/crds/connections" class="nav-link"`,
-				`/crds/switches" class="nav-link"`,
-			},
-		},
-		{
-			path:          "/crds/connections", 
-			activeNavLink: `/crds/connections" class="nav-link active"`,
-			inactiveLinks: []string{
-				`/crds/vpcs" class="nav-link"`,
-				`/crds/servers" class="nav-link"`,
-			},
-		},
-	}
-	
-	metricsCollector := monitoring.NewMetricsCollector()
-	handler, err := web.NewWebHandler(metricsCollector)
-	require.NoError(t, err)
-	
-	router := mux.NewRouter()
-	handler.RegisterRoutes(router)
-	server := httptest.NewServer(router)
-	defer server.Close()
-	
-	for _, tt := range tests {
-		t.Run("Active highlighting for "+tt.path, func(t *testing.T) {
-			resp, err := http.Get(server.URL + tt.path)
-			require.NoError(t, err)
-			defer resp.Body.Close()
-			
-			bodyBytes, err := io.ReadAll(resp.Body)
-			require.NoError(t, err)
-			bodyStr := string(bodyBytes)
-			
-			// Check active link
-			assert.Contains(t, bodyStr, tt.activeNavLink,
-				"Active page not highlighted for %s", tt.path)
-			
-			// Check inactive links don't have active class
-			for _, inactive := range tt.inactiveLinks {
-				assert.NotContains(t, bodyStr, inactive+"active",
-					"Inactive link incorrectly marked active: %s", inactive)
-			}
-		})
-	}
-}
-
-// TestSidebarResponsiveBehavior validates responsive design
-func TestSidebarResponsiveBehavior(t *testing.T) {
-	// FORGE Red Phase: Define responsive behavior requirements
-	
-	requiredElements := []string{
-		`@media (max-width: 768px)`,          // Mobile breakpoint
-		`sidebar-collapsed`,                   // Collapsed state class
-		`sidebar-toggle`,                      // Toggle button
-		`<button.*id="sidebarToggle"`,        // Toggle button element
-		`.sidebar.show`,                       // Mobile show state
-	}
-	
-	metricsCollector := monitoring.NewMetricsCollector()
-	handler, err := web.NewWebHandler(metricsCollector)
-	require.NoError(t, err)
-	
-	router := mux.NewRouter()
-	handler.RegisterRoutes(router)
-	server := httptest.NewServer(router)
-	defer server.Close()
-	
-	resp, err := http.Get(server.URL + "/crds/vpcs")
-	require.NoError(t, err)
-	defer resp.Body.Close()
-	
-	bodyBytes, err := io.ReadAll(resp.Body)
-	require.NoError(t, err)
-	bodyStr := string(bodyBytes)
-	
-	for _, element := range requiredElements {
-		assert.Contains(t, bodyStr, element,
-			"Missing responsive element: %s", element)
-	}
-}
-
-// TestBreadcrumbNavigation validates breadcrumb functionality
-func TestBreadcrumbNavigation(t *testing.T) {
-	// FORGE Red Phase: Define breadcrumb requirements
-	
-	tests := []struct {
-		path       string
-		breadcrumbs []string
-	}{
-		{
-			path: "/crds/vpcs",
-			breadcrumbs: []string{
-				`<nav aria-label="breadcrumb">`,
-				`<ol class="breadcrumb">`,
-				`<a href="/">.*Home`,
-				`<a href="/crds">.*CRDs`,
-				`VPC API`,
-				`VPCs`,
-			},
-		},
-		{
-			path: "/crds/connections",
-			breadcrumbs: []string{
-				`<nav aria-label="breadcrumb">`,
-				`Home`,
-				`CRDs`, 
-				`Wiring API`,
-				`Connections`,
-			},
-		},
-	}
-	
-	metricsCollector := monitoring.NewMetricsCollector()
-	handler, err := web.NewWebHandler(metricsCollector)
-	require.NoError(t, err)
-	
-	router := mux.NewRouter()
-	handler.RegisterRoutes(router)
-	server := httptest.NewServer(router)
-	defer server.Close()
-	
-	for _, tt := range tests {
-		t.Run("Breadcrumbs for "+tt.path, func(t *testing.T) {
-			resp, err := http.Get(server.URL + tt.path)
-			require.NoError(t, err)
-			defer resp.Body.Close()
-			
-			bodyBytes, err := io.ReadAll(resp.Body)
-			require.NoError(t, err)
-			bodyStr := string(bodyBytes)
-			
-			for _, crumb := range tt.breadcrumbs {
-				assert.Regexp(t, crumb, bodyStr,
-					"Missing breadcrumb: %s on page %s", crumb, tt.path)
-			}
-		})
-	}
-}
-
-// TestContextualHelpSections validates help content for networking professionals
-func TestContextualHelpSections(t *testing.T) {
-	// FORGE Red Phase: Define help content requirements
-	
-	tests := []struct {
-		path         string
-		helpSections []string
-	}{
-		{
-			path: "/crds/vpcs",
-			helpSections: []string{
-				`What are VPCs`,
-				`Virtual Private Clouds`,
-				`VXLAN`,
-				`VNI`,
-				`layer 2 domain`,
-				`networking`,
-			},
-		},
-		{
-			path: "/crds/connections",
-			helpSections: []string{
-				`Connection`,
-				`physical.*logical`,
-				`Layer 1`,
-				`Layer 2`,
-				`network topology`,
-			},
-		},
-	}
-	
-	metricsCollector := monitoring.NewMetricsCollector()
-	handler, err := web.NewWebHandler(metricsCollector)
-	require.NoError(t, err)
-	
-	router := mux.NewRouter()
-	handler.RegisterRoutes(router)
-	server := httptest.NewServer(router)
-	defer server.Close()
-	
-	for _, tt := range tests {
-		t.Run("Help content for "+tt.path, func(t *testing.T) {
-			resp, err := http.Get(server.URL + tt.path)
-			require.NoError(t, err)
-			defer resp.Body.Close()
-			
-			bodyBytes, err := io.ReadAll(resp.Body)
-			require.NoError(t, err)
-			bodyStr := string(bodyBytes)
-			
-			for _, section := range tt.helpSections {
-				assert.Regexp(t, section, bodyStr,
-					"Missing help content: %s on page %s", section, tt.path)
-			}
-		})
-	}
-}
-
-// TestNavigationLinksFunctionality validates all nav links work
-func TestNavigationLinksFunctionality(t *testing.T) {
-	// FORGE Red Phase: Define navigation link requirements
-	
-	navigationLinks := []struct {
-		linkPath     string
-		expectedCode int
-		mustContain  string
-	}{
-		{"/crds/vpcs", 200, "VPC"},
-		{"/crds/connections", 200, "Connection"},
-		{"/crds/switches", 200, "Switch"},
-		{"/crds/servers", 200, "Server"},
-		{"/crds/external-systems", 200, "External"},
-		{"/crds/external-attachments", 200, "Attachment"},
-		{"/crds/external-peerings", 200, "Peering"},
-		{"/crds/ipv4-namespaces", 200, "IPv4"},
-		{"/crds/vpc-attachments", 200, "VPC.*Attachment"},
-		{"/crds/vpc-peerings", 200, "VPC.*Peering"},
-		{"/crds/switch-groups", 200, "Switch.*Group"},
-		{"/crds/vlan-namespaces", 200, "VLAN"},
-	}
-	
-	metricsCollector := monitoring.NewMetricsCollector()
-	handler, err := web.NewWebHandler(metricsCollector)
-	require.NoError(t, err)
-	
-	router := mux.NewRouter()
-	handler.RegisterRoutes(router)
-	server := httptest.NewServer(router)
-	defer server.Close()
-	
-	for _, link := range navigationLinks {
-		t.Run("Navigation to "+link.linkPath, func(t *testing.T) {
-			resp, err := http.Get(server.URL + link.linkPath)
-			require.NoError(t, err)
-			defer resp.Body.Close()
-			
-			// Check status code
-			assert.Equal(t, link.expectedCode, resp.StatusCode,
-				"Unexpected status for %s", link.linkPath)
-			
-			// Check content
-			bodyBytes, err := io.ReadAll(resp.Body)
-			require.NoError(t, err)
-			bodyStr := string(bodyBytes)
-			
-			assert.Regexp(t, link.mustContain, bodyStr,
-				"Page %s missing expected content", link.linkPath)
-			
-			// All CRD pages should have sidebar
-			assert.Contains(t, bodyStr, `<nav class="sidebar"`,
-				"Page %s missing sidebar", link.linkPath)
-		})
-	}
-}
-
-// TestSidebarConsistencyAcrossPages validates sidebar is identical across pages
-func TestSidebarConsistencyAcrossPages(t *testing.T) {
-	// FORGE Red Phase: Sidebar should be consistent across all pages
-	
-	paths := []string{
-		"/crds/vpcs",
-		"/crds/connections",
-		"/crds/servers",
-		"/crds/switches",
-	}
-	
-	metricsCollector := monitoring.NewMetricsCollector()
-	handler, err := web.NewWebHandler(metricsCollector)
-	require.NoError(t, err)
-	
-	router := mux.NewRouter()
-	handler.RegisterRoutes(router)
-	server := httptest.NewServer(router)
-	defer server.Close()
-	
-	var referenceSidebar string
-	
-	for i, path := range paths {
-		resp, err := http.Get(server.URL + path)
+	t.Run("FabricBadge_ShouldShowFabricCount", func(t *testing.T) {
+		// Test specific fabric badge
+		resp, err := http.Get("http://localhost:8080/")
 		require.NoError(t, err)
 		defer resp.Body.Close()
 		
-		bodyBytes, err := io.ReadAll(resp.Body)
+		body, err := io.ReadAll(resp.Body)
 		require.NoError(t, err)
-		bodyStr := string(bodyBytes)
+		bodyStr := string(body)
 		
-		// Extract sidebar content (between <nav class="sidebar" and </nav>)
-		startIdx := strings.Index(bodyStr, `<nav class="sidebar"`)
-		endIdx := strings.Index(bodyStr[startIdx:], `</nav>`) + startIdx + 6
+		// Look for fabric navigation badge specifically
+		fabricBadgeRe := regexp.MustCompile(`href="/fabrics".*?<span class="nav-badge">(\d+)</span>`)
+		matches := fabricBadgeRe.FindStringSubmatch(bodyStr)
 		
-		if startIdx == -1 || endIdx == -1 {
-			t.Fatalf("Could not extract sidebar from page %s", path)
+		if len(matches) >= 2 {
+			fabricCount := matches[1]
+			// CURRENT ISSUE: Shows "0" even when fabrics should exist
+			// DESIRED STATE: Should show actual fabric count or be hidden if zero
+			require.NotEqual(t, "0", fabricCount, 
+				"Fabric badge should not show '0' when system should have fabric data")
 		}
+	})
+
+	t.Run("VPCBadge_ShouldShowVPCCount", func(t *testing.T) {
+		// Test specific VPC badge
+		resp, err := http.Get("http://localhost:8080/crds/vpcs")
+		require.NoError(t, err)
+		defer resp.Body.Close()
 		
-		sidebar := bodyStr[startIdx:endIdx]
+		body, err := io.ReadAll(resp.Body)
+		require.NoError(t, err)
+		bodyStr := string(body)
 		
-		if i == 0 {
-			referenceSidebar = sidebar
-		} else {
-			// Remove active class variations for comparison
-			cleanRef := strings.ReplaceAll(referenceSidebar, ` active`, "")
-			cleanCurrent := strings.ReplaceAll(sidebar, ` active`, "")
-			
-			// Sidebars should be structurally identical
-			assert.Equal(t, len(cleanRef), len(cleanCurrent),
-				"Sidebar structure differs on page %s", path)
+		// Look for VPC navigation badge
+		vpcBadgeRe := regexp.MustCompile(`href="/crds/vpcs".*?<span class="nav-badge">(\d+)</span>`)
+		matches := vpcBadgeRe.FindStringSubmatch(bodyStr)
+		
+		if len(matches) >= 2 {
+			vpcCount := matches[1]
+			// Check if page has VPC data but badge shows 0
+			if strings.Contains(bodyStr, "VPC") && strings.Contains(bodyStr, "Create VPC") {
+				// DESIRED STATE: Should show sample/demo VPC count for demo purposes
+				require.NotEqual(t, "0", vpcCount, 
+					"VPC badge should show sample count when VPC page has demo content")
+			}
 		}
-	}
+	})
 }

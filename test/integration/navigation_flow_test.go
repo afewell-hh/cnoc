@@ -4,6 +4,7 @@
 package integration
 
 import (
+	"fmt"
 	"io"
 	"net/http"
 	"strings"
@@ -187,7 +188,7 @@ func (s *NavigationTestSuite) testSidebarConsistency(t *testing.T) {
 		"/crds/switches", "/crds/servers",
 	}
 	
-	var sidebarStructure string
+	// var sidebarStructure string
 	
 	for i, page := range pages {
 		t.Run(fmt.Sprintf("Sidebar_%s", page), func(t *testing.T) {
@@ -209,7 +210,7 @@ func (s *NavigationTestSuite) testSidebarConsistency(t *testing.T) {
 				
 				if i == 0 {
 					// Store first sidebar as reference
-					sidebarStructure = pageSidebar
+					// sidebarStructure = pageSidebar
 				} else {
 					// Check consistency with reference
 					// Verify key elements are present

@@ -466,7 +466,9 @@
         
         <!-- Page Content -->
         <div class="content-area">
-            {{if eq .ContentTemplate "vpc_list"}}
+            {{if eq .ContentTemplate "dashboard"}}
+                {{template "dashboard_content" .}}
+            {{else if eq .ContentTemplate "vpc_list"}}
                 {{template "vpc_content" .}}
             {{else if eq .ContentTemplate "connection_list"}}
                 {{template "connection_content" .}}
