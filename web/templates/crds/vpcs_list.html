@@ -820,14 +820,10 @@
 let savedFilters = JSON.parse(localStorage.getItem('vpc-saved-filters') || '[]');
 let currentFilterState = {};
 
-// Set current page for navigation and initialize enhanced features
+// Initialize enhanced features (navigation handled by server-side templates)
 document.addEventListener('DOMContentLoaded', function() {
-    // Update active navigation
-    const currentPage = 'vpcs';
-    const navLink = document.querySelector(`[href="/crds/vpcs"]`);
-    if (navLink) {
-        navLink.classList.add('active');
-    }
+    // Active navigation is handled by server-side template rendering via ActivePage
+    // Removed hardcoded client-side navigation highlighting
     
     // Initialize enhanced features
     initializeTooltips();
