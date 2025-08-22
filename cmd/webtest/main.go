@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"github.com/gorilla/mux"
+	"github.com/hedgehog/cnoc/internal/monitoring"
 	"github.com/hedgehog/cnoc/internal/web"
 )
 
@@ -12,8 +13,9 @@ func main() {
 	log.Println("🚀 Starting CNOC Web Test Server")
 	log.Println("📊 Phase 2: Fabric Management Interface Testing")
 
-	// Initialize web handler
-	webHandler, err := web.NewWebHandler()
+	// Initialize web handler with metrics collector
+	metricsCollector := monitoring.NewMetricsCollector()
+	webHandler, err := web.NewWebHandler(metricsCollector)
 	if err != nil {
 		log.Fatalf("❌ Failed to initialize web handler: %v", err)
 	}
@@ -31,7 +33,7 @@ func main() {
 	}).Methods("GET")
 
 	// Start server
-	port := ":8083"
+	port := ":8080"
 	log.Printf("🌐 Web interface available at http://localhost%s", port)
 	log.Printf("📋 Dashboard: http://localhost%s/", port)
 	log.Printf("🏭 Fabrics: http://localhost%s/fabrics", port)

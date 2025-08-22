@@ -1,6 +1,6 @@
 {{define "title"}}Dashboard - CNOC{{end}}
 
-{{define "content"}}
+{{define "dashboard_content"}}
 <div class="container-fluid">
     <div class="row">
         <div class="col-12">
@@ -110,7 +110,7 @@
                                     <tbody>
                                         {{range .RecentActivity}}
                                         <tr>
-                                            <td>{{.Timestamp}}</td>
+                                            <td>{{.TimestampFormatted}}</td>
                                             <td>{{.Type}}</td>
                                             <td>{{.Resource}}</td>
                                             <td>{{.Action}}</td>
