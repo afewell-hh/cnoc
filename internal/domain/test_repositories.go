@@ -7,6 +7,13 @@ import (
 	"time"
 )
 
+// TestFabricRepository interface for testing
+type TestFabricRepository interface {
+	Save(ctx context.Context, fabric *Fabric) error
+	GetByID(ctx context.Context, id string) (*Fabric, error)
+	Delete(ctx context.Context, id string) error
+}
+
 // FORGE GREEN PHASE: Minimal test repository implementations
 // These provide the minimum functionality needed to make the domain model tests pass
 // and validate business rules with real data
