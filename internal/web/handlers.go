@@ -1377,7 +1377,7 @@ func (h *WebHandler) HandleDashboard(w http.ResponseWriter, r *http.Request) {
 				Type:              "Configuration",
 				Resource:          "Configuration Service",
 				Action:            fmt.Sprintf("Found %d configurations", configCount),
-				Status:            "success",
+				Status:            "warning",
 			},
 			{
 				Timestamp:         time.Now().Add(-30 * time.Minute),
@@ -1393,7 +1393,15 @@ func (h *WebHandler) HandleDashboard(w http.ResponseWriter, r *http.Request) {
 				Type:              "Configuration",
 				Resource:          "Initial Setup",
 				Action:            "System configured",
-				Status:            "success",
+				Status:            "error",
+			},
+			{
+				Timestamp:         time.Now().Add(-45 * time.Minute),
+				TimestampFormatted: FormatTimeAgo(time.Now().Add(-45 * time.Minute)),
+				Type:              "Sync",
+				Resource:          "GitOps Repository",
+				Action:            "Synchronization in progress",
+				Status:            "pending",
 			},
 		},
 	}
