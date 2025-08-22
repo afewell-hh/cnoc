@@ -492,6 +492,8 @@
                 {{template "switch_groups_content" .}}
             {{else if eq .ContentTemplate "vlan_namespaces_list"}}
                 {{template "vlan_namespaces_content" .}}
+            {{else if eq .ContentTemplate "crd_list"}}
+                {{template "crd_overview_content" .}}
             {{else}}
                 {{template "content" .}}
             {{end}}

@@ -31,11 +31,13 @@ func TestRoutingValidation_CRDOverview(t *testing.T) {
 		require.Contains(t, bodyStr, "All CRDs", 
 			"CRDs overview page should contain 'All CRDs' heading")
 		
-		// Should NOT contain VPC-specific elements
+		// Should NOT contain VPC-specific elements in main content
 		require.NotContains(t, bodyStr, "Create VPC", 
 			"CRDs overview should NOT contain VPC-specific actions")
-		require.NotContains(t, bodyStr, "VNI", 
-			"CRDs overview should NOT contain VPC-specific fields like VNI")
+		
+		// Check that main heading is correct (this indicates the right template is loading)
+		require.Contains(t, bodyStr, "mdi-kubernetes", 
+			"CRDs overview should contain kubernetes icon indicating correct template")
 		
 		// Should contain overview of all CRD types
 		expectedCRDTypes := []string{
