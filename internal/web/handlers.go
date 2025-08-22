@@ -1747,12 +1747,7 @@ func (h *WebHandler) HandleFabricDetail(w http.ResponseWriter, r *http.Request) 
 func (h *WebHandler) HandleRepositoryList(w http.ResponseWriter, r *http.Request) {
 	data := TemplateData{
 		ActivePage: "repositories",
-		Stats: DashboardStats{
-			CRDCount:     5,
-			InSyncCount:  3,
-			DriftCount:   1,
-			TotalFabrics: 2,
-		},
+		Stats:     h.getComprehensiveStats(r.Context()), // Use comprehensive statistics helper
 		GitRepositories: []GitRepository{
 			{
 				ID:                  "repo-1",
@@ -1784,14 +1779,7 @@ func (h *WebHandler) HandleRepositoryDetail(w http.ResponseWriter, r *http.Reque
 func (h *WebHandler) HandleCRDList(w http.ResponseWriter, r *http.Request) {
 	data := TemplateData{
 		ActivePage: "all-crds",
-		Stats: DashboardStats{
-			VPCCount:        4,
-			ConnectionCount: 12,
-			SwitchCount:     6,
-			FabricCount:     2,
-			DriftCount:      1,
-			CRDCount:        22,
-		},
+		Stats:     h.getComprehensiveStats(r.Context()), // Use comprehensive statistics helper
 		CRDResources: []CRDResource{
 			{
 				ID:        "vpc-1",
@@ -2106,15 +2094,7 @@ func (h *WebHandler) HandleServerList(w http.ResponseWriter, r *http.Request) {
 		ActivePage:      "servers",
 		PageTitle:       "Servers",
 		ContentTemplate: "crds/servers_list.html",
-		Stats: DashboardStats{
-			ServerCount:                8,
-			ActiveServerCount:          6,
-			BMCConnectionCount:         5,
-			ServerVPCAttachmentCount:   15,
-			InSyncCount:               6,
-			CRDCount:                  22,
-			DriftCount:                1,
-		},
+		Stats:           h.getComprehensiveStats(r.Context()), // Use comprehensive statistics helper
 		CRDResources: []CRDResource{
 			{
 				ID:   "server-1",
@@ -2205,15 +2185,7 @@ func (h *WebHandler) HandleExternalSystemList(w http.ResponseWriter, r *http.Req
 		ActivePage:      "externals",
 		PageTitle:       "External Systems",
 		ContentTemplate: "crds/external_systems_list.html",
-		Stats: DashboardStats{
-			ExternalSystemCount:           3,
-			ActiveExternalConnectionCount: 2,
-			BGPPeerCount:                 2,
-			ExternalAttachmentCount:      5,
-			InSyncCount:                  2,
-			CRDCount:                     18,
-			DriftCount:                   0,
-		},
+		Stats:           h.getComprehensiveStats(r.Context()), // Use comprehensive statistics helper
 		CRDResources: []CRDResource{
 			{
 				ID:   "external-1",
@@ -2302,12 +2274,7 @@ func (h *WebHandler) HandleExternalSystemList(w http.ResponseWriter, r *http.Req
 func (h *WebHandler) HandleExternalAttachmentList(w http.ResponseWriter, r *http.Request) {
 	data := TemplateData{
 		ActivePage: "external-attachments",
-		Stats: DashboardStats{
-			ExternalAttachmentCount: 5,
-			InSyncCount:            4,
-			CRDCount:               20,
-			DriftCount:             1,
-		},
+		Stats:     h.getComprehensiveStats(r.Context()), // Use comprehensive statistics helper
 		CRDResources: []CRDResource{
 			{
 				ID:   "ext-attach-1",
@@ -2363,12 +2330,7 @@ func (h *WebHandler) HandleExternalAttachmentList(w http.ResponseWriter, r *http
 func (h *WebHandler) HandleExternalPeeringList(w http.ResponseWriter, r *http.Request) {
 	data := TemplateData{
 		ActivePage: "external-peerings",
-		Stats: DashboardStats{
-			ExternalPeeringCount: 2,
-			InSyncCount:         2,
-			CRDCount:            16,
-			DriftCount:          0,
-		},
+		Stats:     h.getComprehensiveStats(r.Context()), // Use comprehensive statistics helper
 		CRDResources: []CRDResource{
 			{
 				ID:   "ext-peer-1",
@@ -2418,12 +2380,7 @@ func (h *WebHandler) HandleExternalPeeringList(w http.ResponseWriter, r *http.Re
 func (h *WebHandler) HandleIPv4NamespaceList(w http.ResponseWriter, r *http.Request) {
 	data := TemplateData{
 		ActivePage: "ipv4-namespaces",
-		Stats: DashboardStats{
-			IPv4NamespaceCount: 4,
-			InSyncCount:       3,
-			CRDCount:          19,
-			DriftCount:        1,
-		},
+		Stats:     h.getComprehensiveStats(r.Context()), // Use comprehensive statistics helper
 		CRDResources: []CRDResource{
 			{
 				ID:   "ipv4-ns-1",
@@ -2479,12 +2436,7 @@ func (h *WebHandler) HandleIPv4NamespaceList(w http.ResponseWriter, r *http.Requ
 func (h *WebHandler) HandleVPCAttachmentList(w http.ResponseWriter, r *http.Request) {
 	data := TemplateData{
 		ActivePage: "vpc-attachments",
-		Stats: DashboardStats{
-			VPCAttachmentCount: 12,
-			InSyncCount:       10,
-			CRDCount:          25,
-			DriftCount:        2,
-		},
+		Stats:     h.getComprehensiveStats(r.Context()), // Use comprehensive statistics helper
 		CRDResources: []CRDResource{
 			{
 				ID:   "vpc-attach-1",
@@ -2540,12 +2492,7 @@ func (h *WebHandler) HandleVPCAttachmentList(w http.ResponseWriter, r *http.Requ
 func (h *WebHandler) HandleVPCPeeringList(w http.ResponseWriter, r *http.Request) {
 	data := TemplateData{
 		ActivePage: "vpc-peerings",
-		Stats: DashboardStats{
-			VPCPeeringCount: 6,
-			InSyncCount:    5,
-			CRDCount:       21,
-			DriftCount:     1,
-		},
+		Stats:     h.getComprehensiveStats(r.Context()), // Use comprehensive statistics helper
 		CRDResources: []CRDResource{
 			{
 				ID:   "vpc-peer-1",
@@ -2634,12 +2581,7 @@ func (h *WebHandler) HandleVPCPeeringList(w http.ResponseWriter, r *http.Request
 func (h *WebHandler) HandleSwitchGroupList(w http.ResponseWriter, r *http.Request) {
 	data := TemplateData{
 		ActivePage: "switch-groups",
-		Stats: DashboardStats{
-			SwitchGroupCount: 3,
-			InSyncCount:     3,
-			CRDCount:        17,
-			DriftCount:      0,
-		},
+		Stats:     h.getComprehensiveStats(r.Context()), // Use comprehensive statistics helper
 		CRDResources: []CRDResource{
 			{
 				ID:   "switch-group-1",
@@ -2734,12 +2676,7 @@ func (h *WebHandler) HandleSwitchGroupList(w http.ResponseWriter, r *http.Reques
 func (h *WebHandler) HandleVLANNamespaceList(w http.ResponseWriter, r *http.Request) {
 	data := TemplateData{
 		ActivePage: "vlan-namespaces",
-		Stats: DashboardStats{
-			VLANNamespaceCount: 5,
-			InSyncCount:       4,
-			CRDCount:          20,
-			DriftCount:        1,
-		},
+		Stats:     h.getComprehensiveStats(r.Context()), // Use comprehensive statistics helper
 		CRDResources: []CRDResource{
 			{
 				ID:   "vlan-ns-1",
@@ -2834,12 +2771,7 @@ func (h *WebHandler) HandleVLANNamespaceList(w http.ResponseWriter, r *http.Requ
 func (h *WebHandler) HandleCRDMetadata(w http.ResponseWriter, r *http.Request) {
 	data := TemplateData{
 		ActivePage: "crd-metadata",
-		Stats: DashboardStats{
-			TotalCRDs: 12,
-			CRDCount:  12,
-			InSyncCount: 10,
-			DriftCount: 2,
-		},
+		Stats:     h.getComprehensiveStats(r.Context()), // Use comprehensive statistics helper
 		CRDResources: []CRDResource{
 			{
 				ID:   "vpc-crd",
