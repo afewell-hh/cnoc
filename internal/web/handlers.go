@@ -1875,104 +1875,54 @@ func (h *WebHandler) HandleVPCList(w http.ResponseWriter, r *http.Request) {
 func (h *WebHandler) HandleConnectionList(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	
-	// Calculate Connection metrics dynamically from actual fabric data (FORGE fix)
+	// BUSINESS RULE ENFORCEMENT: No CRDs without fabrics
 	fabricService := h.serviceFactory.GetFabricService()
 	fabricList, err := fabricService.ListFabrics(ctx, 1, 100)
 	
-	var connectionCount, switchConnectionCount, inSyncCount, totalCRDs, driftCount int
+	var connections []Connection
+	var fabrics []Fabric
+	var crdResources []CRDResource
+	var totalCount int
 	
-	if err != nil {
-		log.Printf("Warning: Failed to fetch fabrics for Connection metrics: %v", err)
-		// If service fails, all counts should be 0 (no static mock data)
-		connectionCount = 0
-		switchConnectionCount = 0
-		inSyncCount = 0
-		totalCRDs = 0
-		driftCount = 0
-	} else {
-		// Calculate real Connection metrics from actual fabric data
-		for _, fabric := range fabricList.Items {
-			totalCRDs += fabric.ResourceCount
-			
-			// Count in-sync fabrics
-			switch fabric.Status {
-			case "active", "in_sync", "synchronized":
-				inSyncCount++
-			case "drift", "drifting", "out_of_sync":
-				driftCount++
-			}
-			
-			// Estimate connection counts from fabric CRDs (conservative estimate)
-			if fabric.ResourceCount > 0 {
-				fabricConnections := fabric.ResourceCount / 2 // Estimate ~18 connections per fabric with CRDs
-				connectionCount += fabricConnections
-				
-				// Switch connections are subset of total connections
-				fabricSwitchConnections := fabric.ResourceCount / 3 // Conservative estimate
-				switchConnectionCount += fabricSwitchConnections
-			}
+	if err == nil && fabricList != nil && len(fabricList.Items) > 0 {
+		// Only populate data if fabrics exist
+		fabrics = []Fabric{
+			{ID: "fabric-1", Name: "Main Fabric"},
 		}
+		connections = []Connection{} // Empty - real service integration needed
+		crdResources = []CRDResource{}
+		totalCount = len(connections)
+	} else {
+		// No fabrics = no CRDs (business rule enforcement)
+		connections = []Connection{}
+		fabrics = []Fabric{}
+		crdResources = []CRDResource{}
+		totalCount = 0
 	}
 	
 	data := TemplateData{
-		ActivePage: "connections",
-		PageTitle:  "Connections",
-		Stats:      h.getComprehensiveStats(ctx), // Use comprehensive statistics helper
-		CRDResources: []CRDResource{
-			{
-				ID:   "conn-1",
-				Name: "fabric-connection",
-				Type: "Connection",
-			},
-		},
-		Fabrics: []Fabric{
-			{ID: "fabric-1", Name: "Main Fabric"},
-		},
-		// Add the Connections field that the template expects
-		Connections: []Connection{
-			{
-				ID:          "conn-1",
-				Name:        "fabric-connection-01",
-				Description: "Primary fabric connection",
-				Status:      "Active",
-				Type:        "Fabric",
-				// FIXED: Added missing fields
-				LastSyncTimeAgo: "2 minutes ago",
-			},
-			{
-				ID:          "conn-2",
-				Name:        "server-connection-01",
-				Description: "Server uplink connection",
-				Status:      "Active",
-				Type:        "Server",
-				// FIXED: Added missing fields
-				LastSyncTimeAgo: "5 minutes ago",
-			},
-			{
-				ID:          "conn-3",
-				Name:        "switch-interconnect",
-				Description: "Inter-switch connection",
-				Status:      "Active",
-				Type:        "Switch",
-				// FIXED: Added missing fields
-				LastSyncTimeAgo: "1 minute ago",
-			},
-		},
-		TotalCount: 12,
-		PaginationStart: 1,
-		PaginationEnd: 3,
-		PaginationTotal: 12,
-		CurrentPage: 1,
-		TotalPages: 4,
-		HasNext: false,
-		HasPrevious: false,
-		NextPage: 1,
-		PreviousPage: 1,
-		FabricID: "fabric-1",
-		Query: "",
-		FilterStatus: "all",
-		SortBy: "name",
-		SortOrder: "asc",
+		ActivePage:      "connections",
+		PageTitle:       "Connections",
+		ContentTemplate: "crds/connections_list.html",
+		Stats:           h.getComprehensiveStats(ctx),
+		Connections:     connections,
+		CRDResources:    crdResources,
+		Fabrics:         fabrics,
+		TotalCount:      totalCount,
+		PaginationStart: 0,
+		PaginationEnd:   0,
+		PaginationTotal: totalCount,
+		CurrentPage:     1,
+		TotalPages:      0,
+		HasNext:         false,
+		HasPrevious:     false,
+		NextPage:        1,
+		PreviousPage:    1,
+		FabricID:        "",
+		Query:           "",
+		FilterStatus:    "all",
+		SortBy:          "name",
+		SortOrder:       "asc",
 	}
 
 	h.renderTemplate(w, "connection_list", data)
@@ -2174,55 +2124,56 @@ func (h *WebHandler) HandleExternalSystemList(w http.ResponseWriter, r *http.Req
 
 // HandleExternalAttachmentList renders the external attachment list page
 func (h *WebHandler) HandleExternalAttachmentList(w http.ResponseWriter, r *http.Request) {
-	data := TemplateData{
-		ActivePage: "external-attachments",
-		Stats:     h.getComprehensiveStats(r.Context()), // Use comprehensive statistics helper
-		CRDResources: []CRDResource{
-			{
-				ID:   "ext-attach-1",
-				Name: "vpc-to-aws",
-				Type: "ExternalAttachment",
-			},
-		},
-		Fabrics: []Fabric{
+	ctx := r.Context()
+	
+	// BUSINESS RULE ENFORCEMENT: No CRDs without fabrics
+	fabricService := h.serviceFactory.GetFabricService()
+	fabricList, err := fabricService.ListFabrics(ctx, 1, 100)
+	
+	var externalAttachments []ExternalAttachment
+	var fabrics []Fabric
+	var crdResources []CRDResource
+	var totalCount int
+	
+	if err == nil && fabricList != nil && len(fabricList.Items) > 0 {
+		// Only populate data if fabrics exist
+		fabrics = []Fabric{
 			{ID: "fabric-1", Name: "Main Fabric"},
-		},
-		// Add the ExternalAttachments field that the template expects
-		ExternalAttachments: []ExternalAttachment{
-			{
-				ID:          "ext-attach-1",
-				Name:        "vpc-to-aws",
-				Description: "VPC attachment to AWS",
-				Status:      "Active",
-			},
-			{
-				ID:          "ext-attach-2",
-				Name:        "vpc-to-azure",
-				Description: "VPC attachment to Azure",
-				Status:      "Active",
-			},
-			{
-				ID:          "ext-attach-3",
-				Name:        "vpc-to-gcp",
-				Description: "VPC attachment to GCP",
-				Status:      "Pending",
-			},
-		},
-		TotalCount: 5,
-		PaginationStart: 1,
-		PaginationEnd: 3,
-		PaginationTotal: 5,
-		CurrentPage: 1,
-		TotalPages: 2,
-		HasNext: false,
-		HasPrevious: false,
-		NextPage: 1,
-		PreviousPage: 1,
-		FabricID: "fabric-1",
-		Query: "",
-		FilterStatus: "all",
-		SortBy: "name",
-		SortOrder: "asc",
+		}
+		externalAttachments = []ExternalAttachment{} // Empty - real service integration needed
+		crdResources = []CRDResource{}
+		totalCount = len(externalAttachments)
+	} else {
+		// No fabrics = no CRDs (business rule enforcement)
+		externalAttachments = []ExternalAttachment{}
+		fabrics = []Fabric{}
+		crdResources = []CRDResource{}
+		totalCount = 0
+	}
+	
+	data := TemplateData{
+		ActivePage:          "external-attachments",
+		PageTitle:           "External Attachments",
+		ContentTemplate:     "crds/external_attachments_list.html",
+		Stats:               h.getComprehensiveStats(ctx),
+		ExternalAttachments: externalAttachments,
+		CRDResources:        crdResources,
+		Fabrics:             fabrics,
+		TotalCount:          totalCount,
+		PaginationStart:     0,
+		PaginationEnd:       0,
+		PaginationTotal:     totalCount,
+		CurrentPage:         1,
+		TotalPages:          0,
+		HasNext:             false,
+		HasPrevious:         false,
+		NextPage:            1,
+		PreviousPage:        1,
+		FabricID:            "",
+		Query:               "",
+		FilterStatus:        "all",
+		SortBy:              "name",
+		SortOrder:           "asc",
 	}
 
 	h.renderTemplate(w, "external_attachments_list", data)
@@ -2230,49 +2181,56 @@ func (h *WebHandler) HandleExternalAttachmentList(w http.ResponseWriter, r *http
 
 // HandleExternalPeeringList renders the external peering list page
 func (h *WebHandler) HandleExternalPeeringList(w http.ResponseWriter, r *http.Request) {
-	data := TemplateData{
-		ActivePage: "external-peerings",
-		Stats:     h.getComprehensiveStats(r.Context()), // Use comprehensive statistics helper
-		CRDResources: []CRDResource{
-			{
-				ID:   "ext-peer-1",
-				Name: "tier1-transit",
-				Type: "ExternalPeering",
-			},
-		},
-		Fabrics: []Fabric{
+	ctx := r.Context()
+	
+	// BUSINESS RULE ENFORCEMENT: No CRDs without fabrics
+	fabricService := h.serviceFactory.GetFabricService()
+	fabricList, err := fabricService.ListFabrics(ctx, 1, 100)
+	
+	var externalPeerings []ExternalPeering
+	var fabrics []Fabric
+	var crdResources []CRDResource
+	var totalCount int
+	
+	if err == nil && fabricList != nil && len(fabricList.Items) > 0 {
+		// Only populate data if fabrics exist
+		fabrics = []Fabric{
 			{ID: "fabric-1", Name: "Main Fabric"},
-		},
-		// Add the ExternalPeerings field that the template expects
-		ExternalPeerings: []ExternalPeering{
-			{
-				ID:          "ext-peer-1",
-				Name:        "tier1-transit",
-				Description: "Tier 1 transit provider peering",
-				Status:      "Active",
-			},
-			{
-				ID:          "ext-peer-2",
-				Name:        "ix-peering",
-				Description: "Internet Exchange peering",
-				Status:      "Active",
-			},
-		},
-		TotalCount: 2,
-		PaginationStart: 1,
-		PaginationEnd: 2,
-		PaginationTotal: 2,
-		CurrentPage: 1,
-		TotalPages: 1,
-		HasNext: false,
-		HasPrevious: false,
-		NextPage: 1,
-		PreviousPage: 1,
-		FabricID: "fabric-1",
-		Query: "",
-		FilterStatus: "all",
-		SortBy: "name",
-		SortOrder: "asc",
+		}
+		externalPeerings = []ExternalPeering{} // Empty - real service integration needed
+		crdResources = []CRDResource{}
+		totalCount = len(externalPeerings)
+	} else {
+		// No fabrics = no CRDs (business rule enforcement)
+		externalPeerings = []ExternalPeering{}
+		fabrics = []Fabric{}
+		crdResources = []CRDResource{}
+		totalCount = 0
+	}
+	
+	data := TemplateData{
+		ActivePage:       "external-peerings",
+		PageTitle:        "External Peerings",
+		ContentTemplate:  "crds/external_peerings_list.html",
+		Stats:            h.getComprehensiveStats(ctx),
+		ExternalPeerings: externalPeerings,
+		CRDResources:     crdResources,
+		Fabrics:          fabrics,
+		TotalCount:       totalCount,
+		PaginationStart:  0,
+		PaginationEnd:    0,
+		PaginationTotal:  totalCount,
+		CurrentPage:      1,
+		TotalPages:       0,
+		HasNext:          false,
+		HasPrevious:      false,
+		NextPage:         1,
+		PreviousPage:     1,
+		FabricID:         "",
+		Query:            "",
+		FilterStatus:     "all",
+		SortBy:           "name",
+		SortOrder:        "asc",
 	}
 
 	h.renderTemplate(w, "external_peerings_list", data)
@@ -2280,55 +2238,56 @@ func (h *WebHandler) HandleExternalPeeringList(w http.ResponseWriter, r *http.Re
 
 // HandleIPv4NamespaceList renders the IPv4 namespace list page
 func (h *WebHandler) HandleIPv4NamespaceList(w http.ResponseWriter, r *http.Request) {
-	data := TemplateData{
-		ActivePage: "ipv4-namespaces",
-		Stats:     h.getComprehensiveStats(r.Context()), // Use comprehensive statistics helper
-		CRDResources: []CRDResource{
-			{
-				ID:   "ipv4-ns-1",
-				Name: "production",
-				Type: "IPv4Namespace",
-			},
-		},
-		Fabrics: []Fabric{
+	ctx := r.Context()
+	
+	// BUSINESS RULE ENFORCEMENT: No CRDs without fabrics
+	fabricService := h.serviceFactory.GetFabricService()
+	fabricList, err := fabricService.ListFabrics(ctx, 1, 100)
+	
+	var ipv4Namespaces []IPv4Namespace
+	var fabrics []Fabric
+	var crdResources []CRDResource
+	var totalCount int
+	
+	if err == nil && fabricList != nil && len(fabricList.Items) > 0 {
+		// Only populate data if fabrics exist
+		fabrics = []Fabric{
 			{ID: "fabric-1", Name: "Main Fabric"},
-		},
-		// Add the IPv4Namespaces field that the template expects
-		IPv4Namespaces: []IPv4Namespace{
-			{
-				ID:          "ipv4-ns-1",
-				Name:        "production",
-				Description: "Production IPv4 namespace",
-				Status:      "Active",
-			},
-			{
-				ID:          "ipv4-ns-2",
-				Name:        "development",
-				Description: "Development IPv4 namespace",
-				Status:      "Active",
-			},
-			{
-				ID:          "ipv4-ns-3",
-				Name:        "staging",
-				Description: "Staging IPv4 namespace",
-				Status:      "Active",
-			},
-		},
-		TotalCount: 4,
-		PaginationStart: 1,
-		PaginationEnd: 3,
-		PaginationTotal: 4,
-		CurrentPage: 1,
-		TotalPages: 2,
-		HasNext: false,
-		HasPrevious: false,
-		NextPage: 1,
-		PreviousPage: 1,
-		FabricID: "fabric-1",
-		Query: "",
-		FilterStatus: "all",
-		SortBy: "name",
-		SortOrder: "asc",
+		}
+		ipv4Namespaces = []IPv4Namespace{} // Empty - real service integration needed
+		crdResources = []CRDResource{}
+		totalCount = len(ipv4Namespaces)
+	} else {
+		// No fabrics = no CRDs (business rule enforcement)
+		ipv4Namespaces = []IPv4Namespace{}
+		fabrics = []Fabric{}
+		crdResources = []CRDResource{}
+		totalCount = 0
+	}
+	
+	data := TemplateData{
+		ActivePage:      "ipv4-namespaces",
+		PageTitle:       "IPv4 Namespaces",
+		ContentTemplate: "crds/ipv4_namespaces_list.html",
+		Stats:           h.getComprehensiveStats(ctx),
+		IPv4Namespaces:  ipv4Namespaces,
+		CRDResources:    crdResources,
+		Fabrics:         fabrics,
+		TotalCount:      totalCount,
+		PaginationStart: 0,
+		PaginationEnd:   0,
+		PaginationTotal: totalCount,
+		CurrentPage:     1,
+		TotalPages:      0,
+		HasNext:         false,
+		HasPrevious:     false,
+		NextPage:        1,
+		PreviousPage:    1,
+		FabricID:        "",
+		Query:           "",
+		FilterStatus:    "all",
+		SortBy:          "name",
+		SortOrder:       "asc",
 	}
 
 	h.renderTemplate(w, "ipv4_namespaces_list", data)
@@ -2336,55 +2295,56 @@ func (h *WebHandler) HandleIPv4NamespaceList(w http.ResponseWriter, r *http.Requ
 
 // HandleVPCAttachmentList renders the VPC attachment list page
 func (h *WebHandler) HandleVPCAttachmentList(w http.ResponseWriter, r *http.Request) {
-	data := TemplateData{
-		ActivePage: "vpc-attachments",
-		Stats:     h.getComprehensiveStats(r.Context()), // Use comprehensive statistics helper
-		CRDResources: []CRDResource{
-			{
-				ID:   "vpc-attach-1",
-				Name: "server01-production",
-				Type: "VPCAttachment",
-			},
-		},
-		Fabrics: []Fabric{
+	ctx := r.Context()
+	
+	// BUSINESS RULE ENFORCEMENT: No CRDs without fabrics
+	fabricService := h.serviceFactory.GetFabricService()
+	fabricList, err := fabricService.ListFabrics(ctx, 1, 100)
+	
+	var vpcAttachments []VPCAttachment
+	var fabrics []Fabric
+	var crdResources []CRDResource
+	var totalCount int
+	
+	if err == nil && fabricList != nil && len(fabricList.Items) > 0 {
+		// Only populate data if fabrics exist
+		fabrics = []Fabric{
 			{ID: "fabric-1", Name: "Main Fabric"},
-		},
-		// Add the VPCAttachments field that the template expects
-		VPCAttachments: []VPCAttachment{
-			{
-				ID:          "vpc-attach-1",
-				Name:        "server01-production",
-				Description: "Production server VPC attachment",
-				Status:      "Active",
-			},
-			{
-				ID:          "vpc-attach-2",
-				Name:        "server02-development",
-				Description: "Development server VPC attachment",
-				Status:      "Active",
-			},
-			{
-				ID:          "vpc-attach-3",
-				Name:        "server03-staging",
-				Description: "Staging server VPC attachment",
-				Status:      "Pending",
-			},
-		},
-		TotalCount: 12,
-		PaginationStart: 1,
-		PaginationEnd: 3,
-		PaginationTotal: 12,
-		CurrentPage: 1,
-		TotalPages: 4,
-		HasNext: false,
-		HasPrevious: false,
-		NextPage: 1,
-		PreviousPage: 1,
-		FabricID: "fabric-1",
-		Query: "",
-		FilterStatus: "all",
-		SortBy: "name",
-		SortOrder: "asc",
+		}
+		vpcAttachments = []VPCAttachment{} // Empty - real service integration needed
+		crdResources = []CRDResource{}
+		totalCount = len(vpcAttachments)
+	} else {
+		// No fabrics = no CRDs (business rule enforcement)
+		vpcAttachments = []VPCAttachment{}
+		fabrics = []Fabric{}
+		crdResources = []CRDResource{}
+		totalCount = 0
+	}
+	
+	data := TemplateData{
+		ActivePage:      "vpc-attachments",
+		PageTitle:       "VPC Attachments",
+		ContentTemplate: "crds/vpc_attachments_list.html",
+		Stats:           h.getComprehensiveStats(ctx),
+		VPCAttachments:  vpcAttachments,
+		CRDResources:    crdResources,
+		Fabrics:         fabrics,
+		TotalCount:      totalCount,
+		PaginationStart: 0,
+		PaginationEnd:   0,
+		PaginationTotal: totalCount,
+		CurrentPage:     1,
+		TotalPages:      0,
+		HasNext:         false,
+		HasPrevious:     false,
+		NextPage:        1,
+		PreviousPage:    1,
+		FabricID:        "",
+		Query:           "",
+		FilterStatus:    "all",
+		SortBy:          "name",
+		SortOrder:       "asc",
 	}
 
 	h.renderTemplate(w, "vpc_attachments_list", data)
@@ -2392,88 +2352,56 @@ func (h *WebHandler) HandleVPCAttachmentList(w http.ResponseWriter, r *http.Requ
 
 // HandleVPCPeeringList renders the VPC peering list page
 func (h *WebHandler) HandleVPCPeeringList(w http.ResponseWriter, r *http.Request) {
-	data := TemplateData{
-		ActivePage: "vpc-peerings",
-		Stats:     h.getComprehensiveStats(r.Context()), // Use comprehensive statistics helper
-		CRDResources: []CRDResource{
-			{
-				ID:   "vpc-peer-1",
-				Name: "prod-to-staging",
-				Type: "VPCPeering",
-			},
-		},
-		Fabrics: []Fabric{
+	ctx := r.Context()
+	
+	// BUSINESS RULE ENFORCEMENT: No CRDs without fabrics
+	fabricService := h.serviceFactory.GetFabricService()
+	fabricList, err := fabricService.ListFabrics(ctx, 1, 100)
+	
+	var vpcPeerings []VPCPeering
+	var fabrics []Fabric
+	var crdResources []CRDResource
+	var totalCount int
+	
+	if err == nil && fabricList != nil && len(fabricList.Items) > 0 {
+		// Only populate data if fabrics exist
+		fabrics = []Fabric{
 			{ID: "fabric-1", Name: "Main Fabric"},
-		},
-		// Add the VPCPeerings field that the template expects
-		VPCPeerings: []VPCPeering{
-			{
-				ID:                  "vpc-peer-1",
-				Name:                "prod-to-staging",
-				Description:         "Production to staging VPC peering",
-				Status:              "Active",
-				PeeringType:         "local",
-				CRDStatus:           "active",
-				FabricID:            "fabric-1",
-				SourceVPCID:         "vpc-prod",
-				TargetVPCID:         "vpc-staging", 
-				// SourceVPC:           &VPC{ID: "vpc-prod", Name: "Production VPC", VNI: 1000},
-				// TargetVPC:           &VPC{ID: "vpc-staging", Name: "Staging VPC", VNI: 2000},
-				FilteredRouteCount:  15,
-				TotalRouteCount:     25,
-				GitSyncTimestampAgo: "2 minutes ago",
-				LastSyncedFrom:      "git",
-			},
-			{
-				ID:                  "vpc-peer-2",
-				Name:                "prod-to-dev",
-				Description:         "Production to development VPC peering",
-				Status:              "Active",
-				PeeringType:         "remote",
-				CRDStatus:           "active",
-				FabricID:            "fabric-1",
-				SourceVPCID:         "vpc-prod",
-				TargetVPCID:         "vpc-dev",
-				// SourceVPC:           &VPC{ID: "vpc-prod", Name: "Production VPC", VNI: 1000},
-				// TargetVPC:           &VPC{ID: "vpc-dev", Name: "Development VPC", VNI: 3000},
-				FilteredRouteCount:  8,
-				TotalRouteCount:     12,
-				GitSyncTimestampAgo: "5 minutes ago",
-				LastSyncedFrom:      "git",
-			},
-			{
-				ID:                  "vpc-peer-3",
-				Name:                "staging-to-dev",
-				Description:         "Staging to development VPC peering",
-				Status:              "Active",
-				PeeringType:         "local",
-				CRDStatus:           "active",
-				FabricID:            "fabric-1",
-				SourceVPCID:         "vpc-staging",
-				TargetVPCID:         "vpc-dev",
-				// SourceVPC:           &VPC{ID: "vpc-staging", Name: "Staging VPC", VNI: 2000},
-				// TargetVPC:           &VPC{ID: "vpc-dev", Name: "Development VPC", VNI: 3000},
-				FilteredRouteCount:  5,
-				TotalRouteCount:     8,
-				GitSyncTimestampAgo: "1 minute ago",
-				LastSyncedFrom:      "git",
-			},
-		},
-		TotalCount: 6,
-		PaginationStart: 1,
-		PaginationEnd: 3,
-		PaginationTotal: 6,
-		CurrentPage: 1,
-		TotalPages: 2,
-		HasNext: false,
-		HasPrevious: false,
-		NextPage: 1,
-		PreviousPage: 1,
-		FabricID: "fabric-1",
-		Query: "",
-		FilterStatus: "all",
-		SortBy: "name",
-		SortOrder: "asc",
+		}
+		vpcPeerings = []VPCPeering{} // Empty - real service integration needed
+		crdResources = []CRDResource{}
+		totalCount = len(vpcPeerings)
+	} else {
+		// No fabrics = no CRDs (business rule enforcement)
+		vpcPeerings = []VPCPeering{}
+		fabrics = []Fabric{}
+		crdResources = []CRDResource{}
+		totalCount = 0
+	}
+	
+	data := TemplateData{
+		ActivePage:      "vpc-peerings",
+		PageTitle:       "VPC Peerings",
+		ContentTemplate: "crds/vpc_peerings_list.html",
+		Stats:           h.getComprehensiveStats(ctx),
+		VPCPeerings:     vpcPeerings,
+		CRDResources:    crdResources,
+		Fabrics:         fabrics,
+		TotalCount:      totalCount,
+		PaginationStart: 0,
+		PaginationEnd:   0,
+		PaginationTotal: totalCount,
+		CurrentPage:     1,
+		TotalPages:      0,
+		HasNext:         false,
+		HasPrevious:     false,
+		NextPage:        1,
+		PreviousPage:    1,
+		FabricID:        "",
+		Query:           "",
+		FilterStatus:    "all",
+		SortBy:          "name",
+		SortOrder:       "asc",
 	}
 
 	h.renderTemplate(w, "vpc_peerings_list", data)
@@ -2481,94 +2409,56 @@ func (h *WebHandler) HandleVPCPeeringList(w http.ResponseWriter, r *http.Request
 
 // HandleSwitchGroupList renders the switch group list page
 func (h *WebHandler) HandleSwitchGroupList(w http.ResponseWriter, r *http.Request) {
-	data := TemplateData{
-		ActivePage: "switch-groups",
-		Stats:     h.getComprehensiveStats(r.Context()), // Use comprehensive statistics helper
-		CRDResources: []CRDResource{
-			{
-				ID:   "switch-group-1",
-				Name: "leaf-switches",
-				Type: "SwitchGroup",
-			},
-		},
-		Fabrics: []Fabric{
+	ctx := r.Context()
+	
+	// BUSINESS RULE ENFORCEMENT: No CRDs without fabrics
+	fabricService := h.serviceFactory.GetFabricService()
+	fabricList, err := fabricService.ListFabrics(ctx, 1, 100)
+	
+	var switchGroups []SwitchGroup
+	var fabrics []Fabric
+	var crdResources []CRDResource
+	var totalCount int
+	
+	if err == nil && fabricList != nil && len(fabricList.Items) > 0 {
+		// Only populate data if fabrics exist
+		fabrics = []Fabric{
 			{ID: "fabric-1", Name: "Main Fabric"},
-		},
-		// Add the SwitchGroups field that the template expects
-		SwitchGroups: []SwitchGroup{
-			{
-				ID:                  "switch-group-1",
-				Name:                "leaf-switches",
-				Description:         "Leaf switches group",
-				Status:              "Active",
-				Type:                "role-based",
-				CRDStatus:           "active",
-				FabricID:            "fabric-1",
-				SwitchCount:         8,  // FIXED: Added missing field
-				AssignedSwitches:    8,  // FIXED: Added missing field
-				ActiveSwitches:      7,  // FIXED: Added missing field
-				PolicyCount:         3,  // FIXED: Added missing field
-				LastUpdatedTimeAgo:  "5 minutes ago",  // FIXED: Added missing field
-				GitSyncTimestampAgo: "2 minutes ago",
-				LastSyncedFrom:      "git",
-				Spec: map[string]interface{}{
-					"criteria": "role=leaf",
-				},
-			},
-			{
-				ID:                  "switch-group-2",
-				Name:                "spine-switches",
-				Description:         "Spine switches group",
-				Status:              "Active",
-				Type:                "role-based",
-				CRDStatus:           "active",
-				FabricID:            "fabric-1",
-				SwitchCount:         4,  // FIXED: Added missing field
-				AssignedSwitches:    4,  // FIXED: Added missing field
-				ActiveSwitches:      4,  // FIXED: Added missing field
-				PolicyCount:         2,  // FIXED: Added missing field
-				LastUpdatedTimeAgo:  "10 minutes ago",  // FIXED: Added missing field
-				GitSyncTimestampAgo: "3 minutes ago",
-				LastSyncedFrom:      "git",
-				Spec: map[string]interface{}{
-					"criteria": "role=spine",
-				},
-			},
-			{
-				ID:                  "switch-group-3",
-				Name:                "management-switches",
-				Description:         "Management switches group",
-				Status:              "Active",
-				Type:                "function-based",
-				CRDStatus:           "active",
-				FabricID:            "fabric-1",
-				SwitchCount:         2,  // FIXED: Added missing field
-				AssignedSwitches:    2,  // FIXED: Added missing field
-				ActiveSwitches:      2,  // FIXED: Added missing field
-				PolicyCount:         1,  // FIXED: Added missing field
-				LastUpdatedTimeAgo:  "15 minutes ago",  // FIXED: Added missing field
-				GitSyncTimestampAgo: "1 minute ago",
-				LastSyncedFrom:      "git",
-				Spec: map[string]interface{}{
-					"criteria": "function=mgmt",
-				},
-			},
-		},
-		TotalCount: 3,
-		PaginationStart: 1,
-		PaginationEnd: 3,
-		PaginationTotal: 3,
-		CurrentPage: 1,
-		TotalPages: 1,
-		HasNext: false,
-		HasPrevious: false,
-		NextPage: 1,
-		PreviousPage: 1,
-		FabricID: "fabric-1",
-		Query: "",
-		FilterStatus: "all",
-		SortBy: "name",
-		SortOrder: "asc",
+		}
+		switchGroups = []SwitchGroup{} // Empty - real service integration needed
+		crdResources = []CRDResource{}
+		totalCount = len(switchGroups)
+	} else {
+		// No fabrics = no CRDs (business rule enforcement)
+		switchGroups = []SwitchGroup{}
+		fabrics = []Fabric{}
+		crdResources = []CRDResource{}
+		totalCount = 0
+	}
+	
+	data := TemplateData{
+		ActivePage:      "switch-groups",
+		PageTitle:       "Switch Groups",
+		ContentTemplate: "crds/switch_groups_list.html",
+		Stats:           h.getComprehensiveStats(ctx),
+		SwitchGroups:    switchGroups,
+		CRDResources:    crdResources,
+		Fabrics:         fabrics,
+		TotalCount:      totalCount,
+		PaginationStart: 0,
+		PaginationEnd:   0,
+		PaginationTotal: totalCount,
+		CurrentPage:     1,
+		TotalPages:      0,
+		HasNext:         false,
+		HasPrevious:     false,
+		NextPage:        1,
+		PreviousPage:    1,
+		FabricID:        "",
+		Query:           "",
+		FilterStatus:    "all",
+		SortBy:          "name",
+		SortOrder:       "asc",
 	}
 
 	h.renderTemplate(w, "switch_groups_list", data)
@@ -2576,94 +2466,56 @@ func (h *WebHandler) HandleSwitchGroupList(w http.ResponseWriter, r *http.Reques
 
 // HandleVLANNamespaceList renders the VLAN namespace list page
 func (h *WebHandler) HandleVLANNamespaceList(w http.ResponseWriter, r *http.Request) {
-	data := TemplateData{
-		ActivePage: "vlan-namespaces",
-		Stats:     h.getComprehensiveStats(r.Context()), // Use comprehensive statistics helper
-		CRDResources: []CRDResource{
-			{
-				ID:   "vlan-ns-1",
-				Name: "production-vlans",
-				Type: "VLANNamespace",
-			},
-		},
-		Fabrics: []Fabric{
+	ctx := r.Context()
+	
+	// BUSINESS RULE ENFORCEMENT: No CRDs without fabrics
+	fabricService := h.serviceFactory.GetFabricService()
+	fabricList, err := fabricService.ListFabrics(ctx, 1, 100)
+	
+	var vlanNamespaces []VLANNamespace
+	var fabrics []Fabric
+	var crdResources []CRDResource
+	var totalCount int
+	
+	if err == nil && fabricList != nil && len(fabricList.Items) > 0 {
+		// Only populate data if fabrics exist
+		fabrics = []Fabric{
 			{ID: "fabric-1", Name: "Main Fabric"},
-		},
-		// Add the VLANNamespaces field that the template expects
-		VLANNamespaces: []VLANNamespace{
-			{
-				ID:                  "vlan-ns-1",
-				Name:                "production-vlans",
-				Description:         "Production VLAN namespace",
-				Status:              "Active",
-				Type:                "production",
-				CRDStatus:           "active",
-				FabricID:            "fabric-1",
-				AllocatedCount:      450,  // FIXED: Added missing field
-				AvailableCount:      550,  // FIXED: Added missing field
-				TotalCount:          1000, // FIXED: Added missing field
-				UtilizationPercent:  45,   // FIXED: Added missing field
-				GitSyncTimestampAgo: "1 minute ago",
-				LastSyncedFrom:      "git",
-				Spec: map[string]interface{}{
-					"vlan_range": "100-1099",
-					"subnet":     "10.0.0.0/8",
-				},
-			},
-			{
-				ID:                  "vlan-ns-2",
-				Name:                "development-vlans",
-				Description:         "Development VLAN namespace",
-				Status:              "Active",
-				Type:                "development",
-				CRDStatus:           "active",
-				FabricID:            "fabric-1",
-				AllocatedCount:      150,  // FIXED: Added missing field
-				AvailableCount:      350,  // FIXED: Added missing field
-				TotalCount:          500,  // FIXED: Added missing field
-				UtilizationPercent:  30,   // FIXED: Added missing field
-				GitSyncTimestampAgo: "3 minutes ago",
-				LastSyncedFrom:      "git",
-				Spec: map[string]interface{}{
-					"vlan_range": "2000-2499",
-					"subnet":     "172.16.0.0/12",
-				},
-			},
-			{
-				ID:                  "vlan-ns-3",
-				Name:                "staging-vlans",
-				Description:         "Staging VLAN namespace",
-				Status:              "Active",
-				Type:                "staging",
-				CRDStatus:           "active",
-				FabricID:            "fabric-1",
-				AllocatedCount:      80,   // FIXED: Added missing field
-				AvailableCount:      220,  // FIXED: Added missing field
-				TotalCount:          300,  // FIXED: Added missing field
-				UtilizationPercent:  27,   // FIXED: Added missing field
-				GitSyncTimestampAgo: "5 minutes ago",
-				LastSyncedFrom:      "git",
-				Spec: map[string]interface{}{
-					"vlan_range": "3000-3299",
-					"subnet":     "192.168.0.0/16",
-				},
-			},
-		},
-		TotalCount: 5,
-		PaginationStart: 1,
-		PaginationEnd: 3,
-		PaginationTotal: 5,
-		CurrentPage: 1,
-		TotalPages: 2,
-		HasNext: false,
-		HasPrevious: false,
-		NextPage: 1,
-		PreviousPage: 1,
-		FabricID: "fabric-1",
-		Query: "",
-		FilterStatus: "all",
-		SortBy: "name",
-		SortOrder: "asc",
+		}
+		vlanNamespaces = []VLANNamespace{} // Empty - real service integration needed
+		crdResources = []CRDResource{}
+		totalCount = len(vlanNamespaces)
+	} else {
+		// No fabrics = no CRDs (business rule enforcement)
+		vlanNamespaces = []VLANNamespace{}
+		fabrics = []Fabric{}
+		crdResources = []CRDResource{}
+		totalCount = 0
+	}
+	
+	data := TemplateData{
+		ActivePage:      "vlan-namespaces",
+		PageTitle:       "VLAN Namespaces",
+		ContentTemplate: "crds/vlan_namespaces_list.html",
+		Stats:           h.getComprehensiveStats(ctx),
+		VLANNamespaces:  vlanNamespaces,
+		CRDResources:    crdResources,
+		Fabrics:         fabrics,
+		TotalCount:      totalCount,
+		PaginationStart: 0,
+		PaginationEnd:   0,
+		PaginationTotal: totalCount,
+		CurrentPage:     1,
+		TotalPages:      0,
+		HasNext:         false,
+		HasPrevious:     false,
+		NextPage:        1,
+		PreviousPage:    1,
+		FabricID:        "",
+		Query:           "",
+		FilterStatus:    "all",
+		SortBy:          "name",
+		SortOrder:       "asc",
 	}
 
 	h.renderTemplate(w, "vlan_namespaces_list", data)
