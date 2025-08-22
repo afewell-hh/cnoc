@@ -1817,68 +1817,55 @@ func (h *WebHandler) HandleCRDList(w http.ResponseWriter, r *http.Request) {
 func (h *WebHandler) HandleVPCList(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	
+	// BUSINESS RULE ENFORCEMENT: No CRDs without fabrics
+	fabricService := h.serviceFactory.GetFabricService()
+	fabricList, err := fabricService.ListFabrics(ctx, 1, 100) // Check if any fabrics exist
+	
+	var vpcs []VPC
+	var fabrics []Fabric
+	var crdResources []CRDResource
+	var totalCount int
+	
+	if err == nil && fabricList != nil && len(fabricList.Items) > 0 {
+		// Only populate VPC data if fabrics exist
+		fabrics = []Fabric{
+			{ID: "fabric-1", Name: "Main Fabric"},
+		}
+		// TODO: Replace with real VPC service when available
+		vpcs = []VPC{} // Empty for now - real implementation will query VPC service
+		crdResources = []CRDResource{} // Empty for now - real implementation will query CRD service
+		totalCount = len(vpcs)
+	} else {
+		// No fabrics = no VPCs (business rule enforcement)
+		vpcs = []VPC{}
+		fabrics = []Fabric{}
+		crdResources = []CRDResource{}
+		totalCount = 0
+	}
+	
 	data := TemplateData{
 		ActivePage:      "vpcs",
 		PageTitle:       "VPCs",
 		ContentTemplate: "crds/vpcs_list.html",
 		Stats:           h.getComprehensiveStats(ctx), // Use comprehensive statistics helper
-		CRDResources: []CRDResource{
-			{
-				ID:        "vpc-1",
-				Name:      "main-vpc",
-				Namespace: "default",
-				Type:      "VPC",
-			},
-		},
-		Fabrics: []Fabric{
-			{ID: "fabric-1", Name: "Main Fabric"},
-		},
-		// Add the VPCs field that the template expects
-		VPCs: []VPC{
-			{
-				ID:          "vpc-1",
-				Name:        "main-vpc",
-				Description: "Main VPC for production workloads",
-				Status:      "Active",
-				VXLAN:       "100",
-				VNI:         1000,  // FIXED: Added missing VNI field
-				// FIXED: Added missing fabric reference
-			// Fabric:      &Fabric{ID: "fabric-1", Name: "Main Fabric", Description: "Production fabric"},
-				// FIXED: Added missing attachment count
-				AttachmentCount: 5,
-				// FIXED: Added missing sync time
-				LastSyncTimeAgo: "2 minutes ago",
-			},
-			{
-				ID:          "vpc-2", 
-				Name:        "dev-vpc",
-				Description: "Development VPC",
-				Status:      "Active",
-				VXLAN:       "200",
-				VNI:         2000,  // FIXED: Added missing VNI field
-				// FIXED: Added missing fabric reference
-			// Fabric:      &Fabric{ID: "fabric-1", Name: "Main Fabric", Description: "Development fabric"},
-				// FIXED: Added missing attachment count
-				AttachmentCount: 3,
-				// FIXED: Added missing sync time
-				LastSyncTimeAgo: "5 minutes ago",
-			},
-		},
-		TotalCount: 2,
-		PaginationStart: 1,
-		PaginationEnd: 2,
-		PaginationTotal: 2,
-		CurrentPage: 1,
-		TotalPages: 1,
-		HasNext: false,
-		HasPrevious: false,
-		NextPage: 1,
-		PreviousPage: 1,
-		FabricID: "fabric-1",
-		Query: "",
-		FilterStatus: "all",
-		SortBy: "name",
-		SortOrder: "asc",
+		CRDResources:    crdResources,
+		Fabrics:         fabrics,
+		VPCs:            vpcs,
+		TotalCount:      totalCount,
+		PaginationStart: 0,
+		PaginationEnd:   0,
+		PaginationTotal: totalCount,
+		CurrentPage:     1,
+		TotalPages:      0,
+		HasNext:         false,
+		HasPrevious:     false,
+		NextPage:        1,
+		PreviousPage:    1,
+		FabricID:        "",
+		Query:           "",
+		FilterStatus:    "all",
+		SortBy:          "name",
+		SortOrder:       "asc",
 	}
 
 	h.renderTemplate(w, "vpcs_list", data)
