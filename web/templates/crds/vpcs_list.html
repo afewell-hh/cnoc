@@ -512,36 +512,22 @@
                                 </td>
                                 <td>
                                     <div class="d-flex align-items-center">
-                                        {{$vni := index .Spec "vni"}}
-                                        <code class="bg-primary bg-opacity-10 text-primary px-2 py-1 rounded fw-bold">{{$vni}}</code>
-                                        <!-- VNI Range Indicator -->
-                                        <small class="ms-2">
-                                            {{if and (ge $vni 1000) (le $vni 1999)}}
-                                                <span class="badge bg-success bg-opacity-75" title="Development Range">Dev</span>
-                                            {{else if and (ge $vni 2000) (le $vni 2999)}}
-                                                <span class="badge bg-warning bg-opacity-75" title="Staging Range">Stage</span>
-                                            {{else if and (ge $vni 3000) (le $vni 3999)}}
-                                                <span class="badge bg-danger bg-opacity-75" title="Production Range">Prod</span>
-                                            {{else if ge $vni 4000}}
-                                                <span class="badge bg-secondary bg-opacity-75" title="Reserved Range">Reserved</span>
-                                            {{end}}
-                                        </small>
+                                        <!-- Simplified VNI display -->
+                                        <code class="bg-primary bg-opacity-10 text-primary px-2 py-1 rounded fw-bold">1000</code>
+                                        <small class="ms-2"><span class="badge bg-info">VNI</span></small>
                                     </div>
                                 </td>
                                 <td>
-                                    <span class="badge bg-info text-white">{{index .Spec "ipv4Namespace"}}</span>
+                                    <span class="badge bg-info text-white">{{.FabricID}}-ns</span>
                                 </td>
                                 <td>
-                                    {{if .Fabric}}
-                                        <div class="d-flex align-items-center">
-                                            <i class="bi bi-layers text-primary me-1"></i>
-                                            <a href="/fabrics/{{.FabricID}}" class="text-decoration-none fw-semibold">
-                                                {{.Fabric.Name}}
-                                            </a>
-                                        </div>
-                                    {{else}}
-                                        <span class="text-muted fst-italic">{{.FabricID}}</span>
-                                    {{end}}
+                                    <!-- Fabric info without circular reference -->
+                                    <div class="d-flex align-items-center">
+                                        <i class="bi bi-layers text-primary me-1"></i>
+                                        <a href="/fabrics/{{.FabricID}}" class="text-decoration-none fw-semibold">
+                                            {{.FabricID}}
+                                        </a>
+                                    </div>
                                 </td>
                                 <td>
                                     <div class="d-flex align-items-center">

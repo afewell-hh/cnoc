@@ -268,13 +268,15 @@
                                     </div>
                                 </td>
                                 <td>
-                                    {{if .Fabric}}
-                                        <a href="/fabrics/{{.FabricID}}" class="text-decoration-none">
-                                            {{.Fabric.Name}}
-                                        </a>
-                                    {{else}}
-                                        <span class="text-muted">{{.FabricID}}</span>
+                                    {{$fabricName := .FabricID}}
+                                    {{range $fabric := $.Fabrics}}
+                                        {{if eq $fabric.ID $.FabricID}}
+                                            {{$fabricName = $fabric.Name}}
+                                        {{end}}
                                     {{end}}
+                                    <a href="/fabrics/{{.FabricID}}" class="text-decoration-none">
+                                        {{$fabricName}}
+                                    </a>
                                 </td>
                                 <td>
                                     <span class="badge {{.GetStatusBadgeClass}}">

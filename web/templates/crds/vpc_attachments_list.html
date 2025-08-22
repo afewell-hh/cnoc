@@ -237,22 +237,30 @@
                                     </div>
                                 </td>
                                 <td>
-                                    {{if .Server}}
-                                        <a href="/crds/servers/{{.ServerID}}" class="text-decoration-none">
-                                            <span class="badge bg-info">{{.Server.Name}}</span>
-                                        </a>
-                                    {{else}}
-                                        <span class="text-muted">{{.ServerID}}</span>
+                                    {{$serverName := .ServerID}}
+                                    {{range $server := $.Servers}}
+                                        {{if eq $server.ID $.ServerID}}
+                                            {{$serverName = $server.Name}}
+                                        {{end}}
                                     {{end}}
+                                    <a href="/crds/servers/{{.ServerID}}" class="text-decoration-none">
+                                        <span class="badge bg-info">{{$serverName}}</span>
+                                    </a>
                                 </td>
                                 <td>
-                                    {{if .VPC}}
-                                        <a href="/crds/vpcs/{{.VPCID}}" class="text-decoration-none">
-                                            <span class="badge bg-primary">{{.VPC.Name}}</span>
-                                        </a>
-                                        <br><small class="text-muted">VNI: {{.VPC.VNI}}</small>
-                                    {{else}}
-                                        <span class="text-muted">{{.VPCID}}</span>
+                                    {{$vpcName := .VPCID}}
+                                    {{$vpcVNI := ""}}
+                                    {{range $vpc := $.VPCs}}
+                                        {{if eq $vpc.ID $.VPCID}}
+                                            {{$vpcName = $vpc.Name}}
+                                            {{$vpcVNI = $vpc.VNI}}
+                                        {{end}}
+                                    {{end}}
+                                    <a href="/crds/vpcs/{{.VPCID}}" class="text-decoration-none">
+                                        <span class="badge bg-primary">{{$vpcName}}</span>
+                                    </a>
+                                    {{if $vpcVNI}}
+                                        <br><small class="text-muted">VNI: {{$vpcVNI}}</small>
                                     {{end}}
                                 </td>
                                 <td>
@@ -278,13 +286,15 @@
                                     {{end}}
                                 </td>
                                 <td>
-                                    {{if .Fabric}}
-                                        <a href="/fabrics/{{.FabricID}}" class="text-decoration-none">
-                                            {{.Fabric.Name}}
-                                        </a>
-                                    {{else}}
-                                        <span class="text-muted">{{.FabricID}}</span>
+                                    {{$fabricName := .FabricID}}
+                                    {{range $fabric := $.Fabrics}}
+                                        {{if eq $fabric.ID $.FabricID}}
+                                            {{$fabricName = $fabric.Name}}
+                                        {{end}}
                                     {{end}}
+                                    <a href="/fabrics/{{.FabricID}}" class="text-decoration-none">
+                                        {{$fabricName}}
+                                    </a>
                                 </td>
                                 <td>
                                     <span class="badge {{.GetStatusBadgeClass}}">

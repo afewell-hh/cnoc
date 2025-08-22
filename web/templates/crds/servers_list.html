@@ -261,13 +261,10 @@
                                     {{end}}
                                 </td>
                                 <td>
-                                    {{if .Fabric}}
-                                        <a href="/fabrics/{{.FabricID}}" class="text-decoration-none">
-                                            {{.Fabric.Name}}
-                                        </a>
-                                    {{else}}
-                                        <span class="text-muted">{{.FabricID}}</span>
-                                    {{end}}
+                                    <!-- Fixed: Show FabricID instead of .Fabric.Name -->
+                                    <a href="/fabrics/{{.FabricID}}" class="text-decoration-none">
+                                        {{.FabricID}}
+                                    </a>
                                 </td>
                                 <td>
                                     <span class="badge {{.GetStatusBadgeClass}}">

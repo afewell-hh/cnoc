@@ -239,22 +239,26 @@
                                     </div>
                                 </td>
                                 <td>
-                                    {{if .VPC}}
-                                        <a href="/crds/vpcs/{{.VPCID}}" class="text-decoration-none">
-                                            <span class="badge bg-primary">{{.VPC.Name}}</span>
-                                        </a>
-                                    {{else}}
-                                        <span class="text-muted">{{.VPCID}}</span>
+                                    {{$vpcName := .VPCID}}
+                                    {{range $vpc := $.VPCs}}
+                                        {{if eq $vpc.ID $.VPCID}}
+                                            {{$vpcName = $vpc.Name}}
+                                        {{end}}
                                     {{end}}
+                                    <a href="/crds/vpcs/{{.VPCID}}" class="text-decoration-none">
+                                        <span class="badge bg-primary">{{$vpcName}}</span>
+                                    </a>
                                 </td>
                                 <td>
-                                    {{if .ExternalSystem}}
-                                        <a href="/crds/external-systems/{{.ExternalSystemID}}" class="text-decoration-none">
-                                            <span class="badge bg-warning text-dark">{{.ExternalSystem.Name}}</span>
-                                        </a>
-                                    {{else}}
-                                        <span class="text-muted">{{.ExternalSystemID}}</span>
+                                    {{$externalSystemName := .ExternalSystemID}}
+                                    {{range $externalSystem := $.ExternalSystems}}
+                                        {{if eq $externalSystem.ID $.ExternalSystemID}}
+                                            {{$externalSystemName = $externalSystem.Name}}
+                                        {{end}}
                                     {{end}}
+                                    <a href="/crds/external-systems/{{.ExternalSystemID}}" class="text-decoration-none">
+                                        <span class="badge bg-warning text-dark">{{$externalSystemName}}</span>
+                                    </a>
                                 </td>
                                 <td>
                                     {{if index .Spec "neighbor"}}
@@ -272,13 +276,15 @@
                                     </span>
                                 </td>
                                 <td>
-                                    {{if .Fabric}}
-                                        <a href="/fabrics/{{.FabricID}}" class="text-decoration-none">
-                                            {{.Fabric.Name}}
-                                        </a>
-                                    {{else}}
-                                        <span class="text-muted">{{.FabricID}}</span>
+                                    {{$fabricName := .FabricID}}
+                                    {{range $fabric := $.Fabrics}}
+                                        {{if eq $fabric.ID $.FabricID}}
+                                            {{$fabricName = $fabric.Name}}
+                                        {{end}}
                                     {{end}}
+                                    <a href="/fabrics/{{.FabricID}}" class="text-decoration-none">
+                                        {{$fabricName}}
+                                    </a>
                                 </td>
                                 <td>
                                     <span class="badge {{.GetStatusBadgeClass}}">

@@ -238,23 +238,35 @@
                                     </div>
                                 </td>
                                 <td>
-                                    {{if .SourceVPC}}
-                                        <a href="/crds/vpcs/{{.SourceVPCID}}" class="text-decoration-none">
-                                            <span class="badge bg-primary">{{.SourceVPC.Name}}</span>
-                                        </a>
-                                        <br><small class="text-muted">VNI: {{.SourceVPC.VNI}}</small>
-                                    {{else}}
-                                        <span class="text-muted">{{.SourceVPCID}}</span>
+                                    {{$sourceVPCName := .SourceVPCID}}
+                                    {{$sourceVPCVNI := ""}}
+                                    {{range $vpc := $.VPCs}}
+                                        {{if eq $vpc.ID $.SourceVPCID}}
+                                            {{$sourceVPCName = $vpc.Name}}
+                                            {{$sourceVPCVNI = $vpc.VNI}}
+                                        {{end}}
+                                    {{end}}
+                                    <a href="/crds/vpcs/{{.SourceVPCID}}" class="text-decoration-none">
+                                        <span class="badge bg-primary">{{$sourceVPCName}}</span>
+                                    </a>
+                                    {{if $sourceVPCVNI}}
+                                        <br><small class="text-muted">VNI: {{$sourceVPCVNI}}</small>
                                     {{end}}
                                 </td>
                                 <td>
-                                    {{if .TargetVPC}}
-                                        <a href="/crds/vpcs/{{.TargetVPCID}}" class="text-decoration-none">
-                                            <span class="badge bg-info text-dark">{{.TargetVPC.Name}}</span>
-                                        </a>
-                                        <br><small class="text-muted">VNI: {{.TargetVPC.VNI}}</small>
-                                    {{else}}
-                                        <span class="text-muted">{{.TargetVPCID}}</span>
+                                    {{$targetVPCName := .TargetVPCID}}
+                                    {{$targetVPCVNI := ""}}
+                                    {{range $vpc := $.VPCs}}
+                                        {{if eq $vpc.ID $.TargetVPCID}}
+                                            {{$targetVPCName = $vpc.Name}}
+                                            {{$targetVPCVNI = $vpc.VNI}}
+                                        {{end}}
+                                    {{end}}
+                                    <a href="/crds/vpcs/{{.TargetVPCID}}" class="text-decoration-none">
+                                        <span class="badge bg-info text-dark">{{$targetVPCName}}</span>
+                                    </a>
+                                    {{if $targetVPCVNI}}
+                                        <br><small class="text-muted">VNI: {{$targetVPCVNI}}</small>
                                     {{end}}
                                 </td>
                                 <td>
@@ -273,13 +285,15 @@
                                     {{end}}
                                 </td>
                                 <td>
-                                    {{if .Fabric}}
-                                        <a href="/fabrics/{{.FabricID}}" class="text-decoration-none">
-                                            {{.Fabric.Name}}
-                                        </a>
-                                    {{else}}
-                                        <span class="text-muted">{{.FabricID}}</span>
+                                    {{$fabricName := .FabricID}}
+                                    {{range $fabric := $.Fabrics}}
+                                        {{if eq $fabric.ID $.FabricID}}
+                                            {{$fabricName = $fabric.Name}}
+                                        {{end}}
                                     {{end}}
+                                    <a href="/fabrics/{{.FabricID}}" class="text-decoration-none">
+                                        {{$fabricName}}
+                                    </a>
                                 </td>
                                 <td>
                                     <span class="badge {{.GetStatusBadgeClass}}">
