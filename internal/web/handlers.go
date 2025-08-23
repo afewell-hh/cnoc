@@ -1787,19 +1787,8 @@ func (h *WebHandler) HandleRepositoryList(w http.ResponseWriter, r *http.Request
 	
 	// TEMPORARY: Return sample repository data for testing
 	// TODO: Replace with actual GitOps service data when available
-	gitRepositories := []GitRepository{
-		{
-			ID:               "repo-1",
-			Name:             "GitOps Test Repository",
-			URL:              "https://github.com/afewell-hh/gitops-test-1.git",
-			Description:      "Primary GitOps repository for CNOC testing",
-			ConnectionStatus: "connected",
-			AuthType:         "token",
-			LastSyncTime:     "2025-08-23 10:15:00",
-			LastSyncAgo:      "30 minutes ago",
-			FabricCount:      0, // Will update when fabrics are added
-		},
-	}
+	// Repository records removed as requested by user
+	gitRepositories := []GitRepository{}
 	
 	data := TemplateData{
 		ActivePage:      "repositories",
