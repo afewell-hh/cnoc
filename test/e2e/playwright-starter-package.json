@@ -1,0 +1,37 @@
+{
+  "name": "cnoc-e2e-tests",
+  "version": "1.0.0",
+  "description": "Comprehensive End-to-End Testing for CNOC using Playwright - Eliminates 'Death by 1000 Papercuts'",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:debug": "playwright test --debug",
+    "test:ui": "playwright test --ui",
+    "test:report": "playwright show-report",
+    "test:badges": "playwright test tests/navigation/badges.spec.ts",
+    "test:dashboard": "playwright test tests/dashboard/",
+    "test:repositories": "playwright test tests/repositories/",
+    "test:crds": "playwright test tests/crds/",
+    "test:critical": "playwright test --grep '@critical'",
+    "install:browsers": "playwright install --with-deps"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.40.0",
+    "@types/node": "^20.0.0",
+    "typescript": "^5.0.0"
+  },
+  "keywords": [
+    "cnoc",
+    "e2e-testing", 
+    "playwright",
+    "browser-automation",
+    "forge-tdd",
+    "navigation-badges",
+    "gui-validation"
+  ],
+  "author": "CNOC Development Team",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
