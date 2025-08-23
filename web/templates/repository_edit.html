@@ -1,0 +1,197 @@
+{{define "title"}}Edit Repository - CNOC{{end}}
+
+{{define "repository_edit_content"}}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h3><i class="mdi mdi-pencil"></i> Edit Repository</h3>
+                    <div>
+                        <a href="/repositories/{{.Data.ID}}" class="btn btn-secondary">
+                            <i class="mdi mdi-arrow-left"></i> Back to Details
+                        </a>
+                        <a href="/repositories" class="btn btn-secondary ms-2">
+                            <i class="mdi mdi-view-list"></i> All Repositories
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info mb-3">
+                        <h5><i class="mdi mdi-information"></i> Edit Repository Configuration</h5>
+                        <p>Update the configuration settings for repository: <strong>{{.Data.Name}}</strong></p>
+                    </div>
+
+                    <form action="/repositories/{{.Data.ID}}/update" method="POST">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card border-primary">
+                                    <div class="card-header">
+                                        <h5><i class="mdi mdi-source-repository"></i> Basic Information</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="mb-3">
+                                            <label for="repositoryName" class="form-label">Repository Name *</label>
+                                            <input type="text" class="form-control" id="repositoryName" name="name" 
+                                                   value="{{.Data.Name}}" required>
+                                            <small class="text-muted">A friendly name for this repository</small>
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label for="repositoryUrl" class="form-label">Repository URL *</label>
+                                            <input type="url" class="form-control" id="repositoryUrl" name="url" 
+                                                   value="{{.Data.URL}}" required>
+                                            <small class="text-muted">Git repository URL (HTTPS or SSH)</small>
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label for="description" class="form-label">Description</label>
+                                            <textarea class="form-control" id="description" name="description" rows="3">{{.Data.Description}}</textarea>
+                                            <small class="text-muted">Optional description of this repository</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="card border-warning">
+                                    <div class="card-header">
+                                        <h5><i class="mdi mdi-shield-key"></i> Authentication Settings</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="mb-3">
+                                            <label for="authType" class="form-label">Authentication Type *</label>
+                                            <select class="form-select" id="authType" name="auth_type" required onchange="showHideCredentials(this.value)">
+                                                <option value="">-- Select Authentication --</option>
+                                                <option value="personal_access_auth" {{if eq .Data.AuthType "personal_access_auth"}}selected{{end}}>Personal Access Token</option>
+                                                <option value="ssh_auth" {{if eq .Data.AuthType "ssh_auth"}}selected{{end}}>SSH Key</option>
+                                                <option value="delegated_auth" {{if eq .Data.AuthType "delegated_auth"}}selected{{end}}>OAuth</option>
+                                                <option value="basic_auth" {{if eq .Data.AuthType "basic_auth"}}selected{{end}}>Basic Auth</option>
+                                            </select>
+                                        </div>
+                                        
+                                        <div class="mb-3" id="credentialsSection" {{if eq .Data.AuthType ""}}style="display: none;"{{end}}>
+                                            <label for="credentials" class="form-label">Credentials</label>
+                                            <textarea class="form-control" id="credentials" name="credentials" rows="3" 
+                                                      {{if ne .Data.AuthType ""}}required{{end}}>{{ if .Data.AuthType }}***ENCRYPTED***{{end}}</textarea>
+                                            <small class="text-muted">
+                                                Authentication credentials (will be encrypted). 
+                                                <strong>Leave unchanged to keep existing credentials.</strong>
+                                            </small>
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label for="defaultBranch" class="form-label">Default Branch</label>
+                                            <input type="text" class="form-control" id="defaultBranch" name="default_branch" 
+                                                   value="main" placeholder="main">
+                                            <small class="text-muted">Primary branch to use for GitOps operations</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mt-3">
+                            <div class="col-12">
+                                <div class="card border-success">
+                                    <div class="card-header">
+                                        <h5><i class="mdi mdi-check-circle"></i> Current Status</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div class="col-md-4">
+                                                <strong>Connection Status:</strong>
+                                                {{if eq .Data.ConnectionStatus "connected"}}
+                                                    <span class="badge bg-success">
+                                                        <i class="mdi mdi-check-circle"></i> Connected
+                                                    </span>
+                                                {{else if eq .Data.ConnectionStatus "failed"}}
+                                                    <span class="badge bg-danger">
+                                                        <i class="mdi mdi-alert-circle"></i> Failed
+                                                    </span>
+                                                {{else if eq .Data.ConnectionStatus "pending"}}
+                                                    <span class="badge bg-warning">
+                                                        <i class="mdi mdi-clock"></i> Pending
+                                                    </span>
+                                                {{else}}
+                                                    <span class="badge bg-secondary">Unknown</span>
+                                                {{end}}
+                                            </div>
+                                            <div class="col-md-4">
+                                                <strong>Last Validated:</strong> {{.Data.LastValidatedAgo}}
+                                            </div>
+                                            <div class="col-md-4">
+                                                <strong>Repository ID:</strong> <code>{{.Data.ID}}</code>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-end">
+                                    <a href="/repositories/{{.Data.ID}}" class="btn btn-secondary me-2">
+                                        <i class="mdi mdi-close"></i> Cancel
+                                    </a>
+                                    <button type="button" class="btn btn-info me-2" onclick="testRepositoryConnection('{{.Data.ID}}')">
+                                        <i class="mdi mdi-connection"></i> Test Connection
+                                    </button>
+                                    <button type="submit" class="btn btn-success">
+                                        <i class="mdi mdi-content-save"></i> Save Changes
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{{end}}
+
+{{define "repository_edit_scripts"}}
+<script>
+function showHideCredentials(value) {
+    const credentialsSection = document.getElementById('credentialsSection');
+    const credentialsInput = document.getElementById('credentials');
+    if (credentialsSection && credentialsInput) {
+        if (value && value !== '') {
+            credentialsSection.style.display = 'block';
+            credentialsInput.required = true;
+        } else {
+            credentialsSection.style.display = 'none';
+            credentialsInput.required = false;
+        }
+    }
+}
+
+function testRepositoryConnection(repoId) {
+    // Test repository connection
+    const testBtn = event.target;
+    const originalText = testBtn.innerHTML;
+    
+    testBtn.disabled = true;
+    testBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status"></span> Testing...';
+    
+    makeAjaxRequest(`/api/v1/repositories/${repoId}/test`, 'POST', null, function(err, response) {
+        testBtn.disabled = false;
+        testBtn.innerHTML = originalText;
+        
+        if (err) {
+            showNotification('Connection test failed: ' + err.message, 'danger');
+        } else {
+            showNotification('Connection test successful!', 'success');
+        }
+    });
+}
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', function() {
+    const authType = document.getElementById('authType').value;
+    showHideCredentials(authType);
+});
+</script>
+{{end}}

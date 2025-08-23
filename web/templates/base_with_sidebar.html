@@ -510,10 +510,19 @@
                 {{template "crd_overview_content" .}}
             {{else if eq .ContentTemplate "repository_list"}}
                 {{template "repository_content" .}}
+            {{else if eq .ContentTemplate "repository_detail"}}
+                {{template "repository_detail_content" .}}
+            {{else if eq .ContentTemplate "repository_edit"}}
+                {{template "repository_edit_content" .}}
             {{else if eq .ContentTemplate "fabric_list"}}
                 {{template "content" .}}
             {{else}}
-                {{template "content" .}}
+                <!-- DEBUG: ContentTemplate = {{.ContentTemplate}} -->
+                <div class="alert alert-danger">
+                    <h4>Template Resolution Debug</h4>
+                    <p>ContentTemplate value: <code>{{.ContentTemplate}}</code></p>
+                    <p>This should have matched 'repository_detail' but didn't.</p>
+                </div>
             {{end}}
         </div>
     </main>
@@ -641,7 +650,15 @@
     </script>
     
     <!-- Additional page-specific scripts -->
-    {{template "scripts" .}}
+    {{if eq .ContentTemplate "repository_detail"}}
+        {{template "repository_detail_scripts" .}}
+    {{else if eq .ContentTemplate "repository_edit"}}
+        {{template "repository_edit_scripts" .}}
+    {{else if eq .ContentTemplate "repository_content"}}
+        {{template "repository_list_scripts" .}}
+    {{else}}
+        {{template "empty_scripts" .}}
+    {{end}}
 </body>
 </html>
 {{end}}
