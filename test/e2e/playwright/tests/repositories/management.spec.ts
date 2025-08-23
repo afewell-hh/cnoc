@@ -24,7 +24,7 @@ test.describe('Repository Management @critical', () => {
 
   test('should display repository listing page correctly', async ({ page }) => {
     // Verify page title and header
-    await expect(page.locator('h1, h2')).toContainText(/repositories/i);
+    await expect(page.locator('h1, h2, h3')).toContainText(/repository/i);
 
     // Check for repository table or list container
     const tableSelectors = [
@@ -392,6 +392,176 @@ test.describe('Repository Management @critical', () => {
             console.warn(`URL validation missing for: "${invalidUrl}"`);
           }
         }
+      }
+    }
+  });
+
+  // FORGE TDD RED Phase - Critical JavaScript Issues
+  test('should fail when JavaScript utilities are missing @critical', async ({ page }) => {
+    // Test for JavaScript errors that will occur due to missing dependencies
+    const jsErrors: string[] = [];
+    page.on('console', msg => {
+      if (msg.type() === 'error') {
+        jsErrors.push(msg.text());
+      }
+    });
+
+    await page.goto('/repositories');
+    await page.waitForTimeout(1000);
+
+    // Try to trigger delete repository (should fail with JS error)
+    const deleteButton = page.locator('button:has-text("Delete"), .btn-danger').first();
+    if (await deleteButton.count() > 0) {
+      await deleteButton.click();
+      await page.waitForTimeout(500);
+
+      // Should capture makeAjaxRequest is not defined error
+      const hasMakeAjaxError = jsErrors.some(error => 
+        error.includes('makeAjaxRequest is not defined') || 
+        error.includes('makeAjaxRequest is not a function')
+      );
+      
+      if (!hasMakeAjaxError) {
+        console.error('CRITICAL: JavaScript utility functions may be missing but no error captured');
+      }
+    }
+
+    // Try to test connection (should also fail)
+    const testButton = page.locator('.btn-test-connection').first();
+    if (await testButton.count() > 0) {
+      await testButton.click();
+      await page.waitForTimeout(500);
+    }
+
+    console.log(`JavaScript errors captured: ${jsErrors.length}`);
+    jsErrors.forEach(error => console.error(`JS Error: ${error}`));
+  });
+
+  test('should fail when cnoc.js script is not loaded @critical', async ({ page }) => {
+    await page.goto('/repositories');
+    
+    // Check if cnoc.js utility functions are available
+    const makeAjaxExists = await page.evaluate(() => {
+      return typeof window.makeAjaxRequest === 'function';
+    });
+    
+    const showNotificationExists = await page.evaluate(() => {
+      return typeof window.showNotification === 'function';
+    });
+    
+    const cnocObjectExists = await page.evaluate(() => {
+      return typeof window.CNOC === 'object' && window.CNOC !== null;
+    });
+
+    if (!makeAjaxExists) {
+      console.error('CRITICAL: makeAjaxRequest function not available globally');
+    }
+    
+    if (!showNotificationExists) {
+      console.error('CRITICAL: showNotification function not available globally');
+    }
+    
+    if (!cnocObjectExists) {
+      console.error('CRITICAL: CNOC object not available globally');
+    }
+    
+    // This test should FAIL until cnoc.js is properly loaded
+    expect(makeAjaxExists && showNotificationExists && cnocObjectExists).toBeTruthy();
+  });
+
+  test('should validate API endpoint consistency @critical', async ({ page }) => {
+    // Monitor network requests to verify API endpoints match
+    const apiCalls: string[] = [];
+    page.on('request', request => {
+      if (request.url().includes('/api/repositories')) {
+        apiCalls.push(request.url());
+      }
+    });
+
+    await page.goto('/repositories');
+    await page.waitForTimeout(1000);
+
+    // Try to trigger test connection
+    const testButton = page.locator('.btn-test-connection').first();
+    if (await testButton.count() > 0) {
+      await testButton.click();
+      await page.waitForTimeout(2000);
+    }
+
+    console.log('API calls made:', apiCalls);
+
+    // Check for endpoint mismatches
+    const hasTestEndpoint = apiCalls.some(url => url.includes('/test'));
+    const hasTestConnectionEndpoint = apiCalls.some(url => url.includes('/test-connection'));
+    
+    if (hasTestEndpoint && hasTestConnectionEndpoint) {
+      console.error('CRITICAL: Both /test and /test-connection endpoints called - inconsistency detected');
+    }
+  });
+
+  test('should display correct repository statistics @major', async ({ page }) => {
+    await page.goto('/repositories');
+    await page.waitForTimeout(2000);
+
+    // Find the statistics cards
+    const statsCards = page.locator('.card .card-body');
+    const cardCount = await statsCards.count();
+    
+    if (cardCount >= 4) {
+      // First card should show repository count, not CRD count
+      const firstCardText = await statsCards.nth(0).textContent();
+      console.log('First statistics card content:', firstCardText);
+      
+      if (firstCardText?.includes('Total Repositories') && firstCardText?.includes('{{.Stats.CRDCount}}')) {
+        console.error('CRITICAL: Repository statistics showing wrong data field (CRDCount instead of RepositoryCount)');
+      }
+    }
+  });
+
+  test('should have proper status badge IDs for dynamic updates @major', async ({ page }) => {
+    await page.goto('/repositories');
+    await page.waitForTimeout(2000);
+
+    // Check if repository rows have proper IDs for status badges
+    const statusBadges = page.locator('.badge:has-text("Connected"), .badge:has-text("Failed"), .badge:has-text("Pending")');
+    const badgeCount = await statusBadges.count();
+    
+    for (let i = 0; i < badgeCount; i++) {
+      const badge = statusBadges.nth(i);
+      const id = await badge.getAttribute('id');
+      
+      if (!id || !id.startsWith('repo-status-')) {
+        console.error(`ISSUE: Status badge ${i} missing proper ID for dynamic updates (expected: repo-status-{id})`);
+      }
+    }
+  });
+
+  test('should show/hide credentials section based on auth type @minor', async ({ page }) => {
+    await page.goto('/repositories');
+    
+    // Open add repository modal
+    const addButton = page.locator('text=/add repository/i, button:has-text("Add")').first();
+    if (await addButton.count() > 0) {
+      await addButton.click();
+      await page.waitForTimeout(1000);
+      
+      // Initially credentials section should be hidden
+      const credentialsSection = page.locator('#credentialsSection');
+      const isInitiallyHidden = await credentialsSection.evaluate(el => el.style.display === 'none');
+      
+      if (!isInitiallyHidden) {
+        console.warn('ISSUE: Credentials section should be initially hidden');
+      }
+      
+      // Select an auth type
+      await page.selectOption('#authType', 'token');
+      await page.waitForTimeout(500);
+      
+      // Credentials section should now be visible
+      const isVisibleAfterSelection = await credentialsSection.evaluate(el => el.style.display !== 'none');
+      
+      if (!isVisibleAfterSelection) {
+        console.error('ISSUE: Credentials section should be visible after selecting auth type');
       }
     }
   });

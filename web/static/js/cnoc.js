@@ -67,7 +67,7 @@ function initializeAjaxHandlers() {
     // Test connection buttons
     document.querySelectorAll('.btn-test-connection').forEach(function(btn) {
         btn.addEventListener('click', function() {
-            const repoId = this.dataset.repoId;
+            const repoId = this.dataset.repositoryId;
             testConnection(repoId, this);
         });
     });
@@ -119,7 +119,7 @@ function testConnection(repoId, button) {
     const originalHTML = button.innerHTML;
     button.innerHTML = '<span class="spinner-border spinner-border-sm" role="status"></span> Testing...';
     
-    makeAjaxRequest(`/api/repositories/${repoId}/test-connection`, 'POST', null, function(err, response) {
+    makeAjaxRequest(`/api/v1/repositories/${repoId}/test`, 'POST', null, function(err, response) {
         if (err) {
             showNotification('Connection test failed: ' + err.message, 'danger');
             button.disabled = false;

@@ -66,19 +66,19 @@
                                     </td>
                                     <td>
                                         {{if eq .ConnectionStatus "connected"}}
-                                            <span class="badge bg-success">
+                                            <span class="badge bg-success" id="repo-status-{{.ID}}">
                                                 <i class="mdi mdi-check-circle"></i> Connected
                                             </span>
                                         {{else if eq .ConnectionStatus "failed"}}
-                                            <span class="badge bg-danger">
+                                            <span class="badge bg-danger" id="repo-status-{{.ID}}">
                                                 <i class="mdi mdi-alert-circle"></i> Failed
                                             </span>
                                         {{else if eq .ConnectionStatus "pending"}}
-                                            <span class="badge bg-warning">
+                                            <span class="badge bg-warning" id="repo-status-{{.ID}}">
                                                 <i class="mdi mdi-clock"></i> Pending
                                             </span>
                                         {{else}}
-                                            <span class="badge bg-secondary">Unknown</span>
+                                            <span class="badge bg-secondary" id="repo-status-{{.ID}}">Unknown</span>
                                         {{end}}
                                     </td>
                                     <td>
@@ -122,7 +122,7 @@
                         <div class="col-md-3">
                             <div class="card border-primary">
                                 <div class="card-body text-center">
-                                    <h5>{{.Stats.CRDCount}}</h5>
+                                    <h5>{{len .GitRepositories}}</h5>
                                     <small class="text-muted">Total Repositories</small>
                                 </div>
                             </div>
@@ -224,7 +224,7 @@
 <script>
 function deleteRepository(repositoryId) {
     if (confirm('This will affect all fabrics using this repository. Continue?')) {
-        makeAjaxRequest(`/api/repositories/${repositoryId}`, 'DELETE', null, function(err, response) {
+        makeAjaxRequest(`/api/v1/repositories/${repositoryId}`, 'DELETE', null, function(err, response) {
             if (err) {
                 showNotification('Failed to delete repository: ' + err.message, 'danger');
             } else {
@@ -252,7 +252,7 @@ document.querySelectorAll('.btn-test-connection').forEach(button => {
         this.disabled = true;
         this.innerHTML = '<i class="mdi mdi-loading mdi-spin"></i>';
         
-        makeAjaxRequest(`/api/repositories/${repositoryId}/test`, 'POST', null, function(err, response) {
+        makeAjaxRequest(`/api/v1/repositories/${repositoryId}/test`, 'POST', null, function(err, response) {
             button.disabled = false;
             button.innerHTML = '<i class="mdi mdi-connection"></i>';
             
