@@ -565,4 +565,229 @@ test.describe('Repository Management @critical', () => {
       }
     }
   });
+
+  // FORGE TDD RED Phase - Critical UX Issues
+  test('should display proper authentication types without "Unknown" @critical', async ({ page }) => {
+    await page.goto('/repositories');
+    await page.waitForTimeout(2000);
+
+    // Check for "Unknown" authentication types
+    const unknownAuthBadges = page.locator('.badge:has-text("Unknown")');
+    const unknownCount = await unknownAuthBadges.count();
+    
+    if (unknownCount > 0) {
+      console.error(`CRITICAL UX ISSUE: ${unknownCount} repositories showing "Unknown" authentication type`);
+      
+      // Log which repositories have unknown auth types
+      for (let i = 0; i < unknownCount; i++) {
+        const badge = unknownAuthBadges.nth(i);
+        const row = badge.locator('xpath=ancestor::tr');
+        const repoName = await row.locator('td:first-child strong').textContent();
+        console.error(`Repository "${repoName}" has Unknown auth type`);
+      }
+    }
+    
+    // Should have proper auth types: Token, SSH Key, OAuth, None (not Unknown)
+    const validAuthTypes = ['Token', 'SSH Key', 'OAuth', 'None'];
+    const allAuthBadges = page.locator('td:nth-child(3) .badge');
+    const badgeCount = await allAuthBadges.count();
+    
+    for (let i = 0; i < badgeCount; i++) {
+      const badgeText = await allAuthBadges.nth(i).textContent();
+      const cleanText = badgeText?.trim().replace(/\s+/g, ' ');
+      const isValidAuthType = validAuthTypes.some(validType => cleanText?.includes(validType));
+      
+      if (!isValidAuthType && cleanText !== 'Unknown') {
+        console.warn(`Unexpected auth type found: "${cleanText}"`);
+      }
+    }
+    
+    // This test should FAIL until "none" auth type is properly handled
+    expect(unknownCount).toBe(0);
+  });
+
+  test('should display accurate repository-specific statistics @critical', async ({ page }) => {
+    await page.goto('/repositories');
+    await page.waitForTimeout(2000);
+
+    // Count actual repositories on the page
+    const repositoryRows = page.locator('tbody tr');
+    const actualRepoCount = await repositoryRows.count();
+    console.log(`Actual repositories on page: ${actualRepoCount}`);
+
+    // Count repositories by connection status
+    const connectedRepos = await page.locator('.badge:has-text("Connected")').count();
+    const failedRepos = await page.locator('.badge:has-text("Failed")').count();
+    const pendingRepos = await page.locator('.badge:has-text("Pending")').count();
+    
+    console.log(`Repository connection status: Connected=${connectedRepos}, Failed=${failedRepos}, Pending=${pendingRepos}`);
+
+    // Get displayed statistics
+    const statsCards = page.locator('.card .card-body h5');
+    const totalReposStat = await statsCards.nth(0).textContent(); // "Total Repositories"
+    const connectedStat = await statsCards.nth(1).textContent();   // "Connected" 
+    const failedStat = await statsCards.nth(2).textContent();      // "Failed"
+    
+    console.log(`Displayed statistics: Total=${totalReposStat}, Connected=${connectedStat}, Failed=${failedStat}`);
+
+    // Validate statistics accuracy
+    const displayedTotal = parseInt(totalReposStat || '0');
+    const displayedConnected = parseInt(connectedStat || '0');
+    const displayedFailed = parseInt(failedStat || '0');
+    
+    // Statistics should match actual repository data
+    if (displayedTotal !== actualRepoCount) {
+      console.error(`STAT MISMATCH: Total repositories stat (${displayedTotal}) != actual count (${actualRepoCount})`);
+    }
+    
+    if (displayedConnected !== connectedRepos) {
+      console.error(`STAT MISMATCH: Connected stat (${displayedConnected}) != actual connected repos (${connectedRepos})`);
+    }
+    
+    if (displayedFailed !== failedRepos) {
+      console.error(`STAT MISMATCH: Failed stat (${displayedFailed}) != actual failed repos (${failedRepos})`);
+    }
+    
+    // This test should FAIL until statistics show repository data instead of fabric data
+    expect(displayedConnected).toBe(connectedRepos);
+    expect(displayedFailed).toBe(failedRepos);
+  });
+
+  test('should have clickable repository titles for navigation @major', async ({ page }) => {
+    await page.goto('/repositories');
+    await page.waitForTimeout(2000);
+
+    // Find repository title elements
+    const repoTitles = page.locator('tbody tr td:first-child strong');
+    const titleCount = await repoTitles.count();
+    
+    if (titleCount === 0) {
+      console.warn('No repository titles found');
+      return;
+    }
+
+    // Check if titles are clickable (have href links)
+    let clickableTitles = 0;
+    for (let i = 0; i < titleCount; i++) {
+      const title = repoTitles.nth(i);
+      const parentLink = title.locator('xpath=ancestor::a');
+      const hasLink = await parentLink.count() > 0;
+      
+      if (hasLink) {
+        clickableTitles++;
+        const href = await parentLink.getAttribute('href');
+        console.log(`Clickable title found with href: ${href}`);
+      } else {
+        const titleText = await title.textContent();
+        console.error(`ISSUE: Repository title "${titleText}" is not clickable`);
+      }
+    }
+    
+    console.log(`Clickable repository titles: ${clickableTitles}/${titleCount}`);
+    
+    // This test should FAIL until repository titles are made clickable
+    expect(clickableTitles).toBe(titleCount);
+  });
+
+  test('should have useful actions column or clickable titles @major', async ({ page }) => {
+    await page.goto('/repositories');
+    await page.waitForTimeout(2000);
+
+    // Count action buttons in actions column
+    const actionButtons = page.locator('tbody tr .btn-group .btn');
+    const totalActions = await actionButtons.count();
+    
+    if (totalActions === 0) {
+      console.warn('No action buttons found');
+      return;
+    }
+
+    // Categorize action types
+    const actionTypes = {
+      testConnection: 0,
+      viewDetails: 0, 
+      edit: 0,
+      delete: 0,
+      other: 0
+    };
+
+    for (let i = 0; i < totalActions; i++) {
+      const button = actionButtons.nth(i);
+      const title = await button.getAttribute('title');
+      const classes = await button.getAttribute('class');
+      const href = await button.getAttribute('href');
+      
+      if (title?.includes('Test Connection') || classes?.includes('btn-test-connection')) {
+        actionTypes.testConnection++;
+      } else if (title?.includes('View Details') || href?.includes('/repositories/')) {
+        actionTypes.viewDetails++;
+      } else if (title?.includes('Edit') || href?.includes('edit')) {
+        actionTypes.edit++;
+      } else if (title?.includes('Delete') || classes?.includes('btn-danger')) {
+        actionTypes.delete++;
+      } else {
+        actionTypes.other++;
+      }
+    }
+    
+    console.log('Action button types found:', actionTypes);
+    
+    // If actions column only has "View Details" links, it's redundant
+    const onlyHasViewDetails = actionTypes.viewDetails > 0 && 
+                              actionTypes.testConnection === 0 && 
+                              actionTypes.edit === 0 && 
+                              actionTypes.delete === 0;
+                              
+    if (onlyHasViewDetails) {
+      console.error('USABILITY ISSUE: Actions column only contains "View Details" links - titles should be clickable instead');
+    }
+    
+    // Actions column should have multiple useful actions OR titles should be clickable
+    const hasUsefulActions = actionTypes.testConnection > 0 || actionTypes.edit > 0 || actionTypes.delete > 0;
+    const hasClickableTitles = await page.locator('tbody tr td:first-child a').count() > 0;
+    
+    if (!hasUsefulActions && !hasClickableTitles) {
+      console.error('USABILITY ISSUE: Neither useful actions nor clickable titles available');
+    }
+    
+    // This test validates UX design - should have either useful actions OR clickable titles
+    expect(hasUsefulActions || hasClickableTitles).toBeTruthy();
+  });
+
+  test('should handle "none" authentication type properly @critical', async ({ page }) => {
+    await page.goto('/repositories');
+    await page.waitForTimeout(2000);
+
+    // Look for repositories that should have "none" auth type
+    const repositoryRows = page.locator('tbody tr');
+    const rowCount = await repositoryRows.count();
+    
+    let foundNoneAuthType = false;
+    let hasUnknownAuthType = false;
+    
+    for (let i = 0; i < rowCount; i++) {
+      const row = repositoryRows.nth(i);
+      const repoName = await row.locator('td:first-child strong').textContent();
+      const authBadge = row.locator('td:nth-child(3) .badge');
+      const authText = await authBadge.textContent();
+      
+      if (repoName?.includes('CNOC Configuration')) {
+        // This repository has AuthType "none" in mock data
+        if (authText?.includes('None') || authText?.includes('No Auth')) {
+          foundNoneAuthType = true;
+          console.log(`Repository "${repoName}" correctly shows auth type: ${authText}`);
+        } else if (authText?.includes('Unknown')) {
+          hasUnknownAuthType = true;
+          console.error(`Repository "${repoName}" incorrectly shows "Unknown" auth type instead of "None"`);
+        }
+      }
+    }
+    
+    if (!foundNoneAuthType && hasUnknownAuthType) {
+      console.error('CRITICAL ISSUE: "none" authentication type not properly handled in template');
+    }
+    
+    // This test should FAIL until "none" auth type is properly displayed
+    expect(hasUnknownAuthType).toBeFalsy();
+  });
 });

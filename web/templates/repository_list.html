@@ -40,9 +40,11 @@
                                 {{range .GitRepositories}}
                                 <tr>
                                     <td>
-                                        <strong class="text-primary">
-                                            <i class="mdi mdi-source-repository"></i> {{.Name}}
-                                        </strong>
+                                        <a href="/repositories/{{.ID}}" class="text-decoration-none">
+                                            <strong class="text-primary">
+                                                <i class="mdi mdi-source-repository"></i> {{.Name}}
+                                            </strong>
+                                        </a>
                                     </td>
                                     <td>
                                         <code class="text-muted">{{.URL}}</code>
@@ -60,8 +62,12 @@
                                             <span class="badge bg-success">
                                                 <i class="mdi mdi-account"></i> OAuth
                                             </span>
+                                        {{else if eq .AuthType "none"}}
+                                            <span class="badge bg-secondary">
+                                                <i class="mdi mdi-check"></i> None
+                                            </span>
                                         {{else}}
-                                            <span class="badge bg-secondary">Unknown</span>
+                                            <span class="badge bg-warning">Unknown</span>
                                         {{end}}
                                     </td>
                                     <td>
@@ -98,9 +104,6 @@
                                                     title="Test Connection">
                                                 <i class="mdi mdi-connection"></i>
                                             </button>
-                                            <a href="/repositories/{{.ID}}" class="btn btn-info" title="View Details">
-                                                <i class="mdi mdi-eye"></i>
-                                            </a>
                                             <a href="/repositories/{{.ID}}/edit" class="btn btn-warning" title="Edit">
                                                 <i class="mdi mdi-pencil"></i>
                                             </a>

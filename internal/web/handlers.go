@@ -205,6 +205,54 @@ func (h *WebHandler) getComprehensiveStats(ctx context.Context) DashboardStats {
 	}
 }
 
+// calculateRepositoryStats returns repository-specific statistics for the repository page
+func (h *WebHandler) calculateRepositoryStats(repositories []GitRepository) DashboardStats {
+	totalRepos := len(repositories)
+	connectedRepos := 0
+	failedRepos := 0
+	pendingRepos := 0
+	
+	// Count repositories by connection status
+	for _, repo := range repositories {
+		switch repo.ConnectionStatus {
+		case "connected":
+			connectedRepos++
+		case "failed":
+			failedRepos++
+		case "pending":
+			pendingRepos++
+		}
+	}
+	
+	// Return repository-specific statistics
+	return DashboardStats{
+		// Repository-specific counts  
+		RepositoryCount: totalRepos,
+		InSyncCount:     connectedRepos, // "Connected" stat - should be 2
+		DriftCount:      failedRepos,    // "Failed" stat - should be 0
+		
+		// Zero out fabric-related counts for repository page
+		FabricCount:     0,
+		CRDCount:        totalRepos, // Show total repos in "Total Repositories"
+		VPCCount:        0,
+		SwitchCount:     0,
+		ConnectionCount: 0,
+		ServerCount:     0,
+		ExternalCount:   0,
+		
+		// Additional fields required by template
+		TotalFabrics:              0,
+		TotalCRDs:                totalRepos,
+		ExternalAttachmentCount:   0,
+		ExternalPeeringCount:      0,
+		IPv4NamespaceCount:        0,
+		VPCAttachmentCount:        0,
+		VPCPeeringCount:           0,
+		SwitchGroupCount:          0,
+		VLANNamespaceCount:        0,
+	}
+}
+
 // DashboardStats holds dashboard statistics
 type DashboardStats struct {
 	FabricCount    int
@@ -1784,16 +1832,17 @@ func (h *WebHandler) HandleFabricDetail(w http.ResponseWriter, r *http.Request) 
 
 // HandleRepositoryList renders the repository list page
 func (h *WebHandler) HandleRepositoryList(w http.ResponseWriter, r *http.Request) {
-	ctx := r.Context()
-	
 	// Get mock repositories for testing (matches getMockRepositories)
 	// TODO: Replace with actual GitOps service data when available
 	gitRepositories := h.getMockRepositories()
 	
+	// Calculate repository-specific statistics
+	repoStats := h.calculateRepositoryStats(gitRepositories)
+	
 	data := TemplateData{
 		ActivePage:      "repositories",
 		PageTitle:       "Repository Management",
-		Stats:           h.getComprehensiveStats(ctx),
+		Stats:           repoStats,
 		GitRepositories: gitRepositories,
 	}
 
