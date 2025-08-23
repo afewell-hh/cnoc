@@ -1,0 +1,23 @@
+{
+  "name": "cnoc-e2e-tests",
+  "version": "1.0.0",
+  "description": "Comprehensive E2E testing for CNOC using Playwright",
+  "scripts": {
+    "test:e2e": "playwright test",
+    "test:e2e:headed": "playwright test --headed",
+    "test:e2e:debug": "playwright test --debug",
+    "test:e2e:report": "playwright show-report",
+    "test:e2e:badges": "playwright test --grep=\"Navigation Badge\"",
+    "test:e2e:repository": "playwright test --grep=\"Repository\"",
+    "test:e2e:dashboard": "playwright test --grep=\"Dashboard\"",
+    "install:browsers": "playwright install"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.40.0",
+    "@types/node": "^20.0.0",
+    "typescript": "^5.0.0"
+  },
+  "keywords": ["cnoc", "e2e", "testing", "playwright", "forge"],
+  "author": "CNOC Team",
+  "license": "MIT"
+}
