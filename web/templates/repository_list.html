@@ -50,24 +50,24 @@
                                         <code class="text-muted">{{.URL}}</code>
                                     </td>
                                     <td>
-                                        {{if eq .AuthType "token"}}
+                                        {{if eq .AuthType "personal_access_auth"}}
                                             <span class="badge bg-primary">
-                                                <i class="mdi mdi-key"></i> Token
+                                                <i class="mdi mdi-key"></i> Personal Access Token
                                             </span>
-                                        {{else if eq .AuthType "ssh"}}
+                                        {{else if eq .AuthType "ssh_auth"}}
                                             <span class="badge bg-info">
                                                 <i class="mdi mdi-console"></i> SSH Key
                                             </span>
-                                        {{else if eq .AuthType "oauth"}}
+                                        {{else if eq .AuthType "delegated_auth"}}
                                             <span class="badge bg-success">
                                                 <i class="mdi mdi-account"></i> OAuth
                                             </span>
-                                        {{else if eq .AuthType "none"}}
-                                            <span class="badge bg-secondary">
-                                                <i class="mdi mdi-check"></i> None
+                                        {{else if eq .AuthType "basic_auth"}}
+                                            <span class="badge bg-warning">
+                                                <i class="mdi mdi-shield"></i> Basic Auth
                                             </span>
                                         {{else}}
-                                            <span class="badge bg-warning">Unknown</span>
+                                            <span class="badge bg-danger">Invalid: {{.AuthType}}</span>
                                         {{end}}
                                     </td>
                                     <td>
@@ -195,9 +195,10 @@
                         <label for="authType" class="form-label">Authentication Type *</label>
                         <select class="form-select" id="authType" name="auth_type" required onchange="showHideCredentials(this.value)">
                             <option value="">-- Select Authentication --</option>
-                            <option value="token">Personal Access Token</option>
-                            <option value="ssh">SSH Key</option>
-                            <option value="oauth">OAuth</option>
+                            <option value="personal_access_auth">Personal Access Token</option>
+                            <option value="ssh_auth">SSH Key</option>
+                            <option value="delegated_auth">OAuth</option>
+                            <option value="basic_auth">Basic Auth</option>
                         </select>
                         <script>
                         function showHideCredentials(value) {

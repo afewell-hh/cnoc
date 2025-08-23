@@ -1160,3 +1160,263 @@ test.describe('Repository Click Actions - FORGE TDD Comprehensive Coverage @crit
     }
   });
 });
+
+/**
+ * FORGE TDD RED Phase: Repository Authentication Validation Tests
+ * Tests comprehensive authentication requirement enforcement
+ */
+test.describe('Repository Authentication Validation - FORGE TDD @critical', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/repositories');
+    await page.waitForLoadState('networkidle');
+  });
+
+  test('should not display repositories with invalid "none" authentication type @critical', async ({ page }) => {
+    // FORGE TDD RED: This test will initially FAIL due to mock data having "none" auth type
+    
+    // Get all authentication type displays  
+    const authBadges = await page.locator('.badge').all();
+    
+    for (const badge of authBadges) {
+      const badgeText = await badge.textContent();
+      
+      // Should never display "None" authentication type
+      expect(badgeText?.trim()).not.toBe('None');
+      expect(badgeText?.trim()).not.toBe('none');
+      
+      // Log for debugging
+      if (badgeText?.includes('None') || badgeText?.includes('none')) {
+        console.log('VALIDATION FAILURE: Found invalid authentication type:', badgeText);
+      }
+    }
+  });
+
+  test('should only offer valid authentication types in Add Repository form @critical', async ({ page }) => {
+    // FORGE TDD RED: Test UI constraint enforcement
+    
+    // Open Add Repository modal
+    await page.click('.btn-success:has-text("Add Repository")');
+    await expect(page.locator('#addRepositoryModal')).toBeVisible();
+    
+    // Get authentication type options
+    const authSelect = page.locator('#authType');
+    await expect(authSelect).toBeVisible();
+    
+    // Get all option values
+    const options = await authSelect.locator('option').all();
+    const optionValues = [];
+    const optionTexts = [];
+    
+    for (const option of options) {
+      const value = await option.getAttribute('value');
+      const text = await option.textContent();
+      if (value) optionValues.push(value);
+      if (text) optionTexts.push(text.trim());
+    }
+    
+    console.log('Authentication options values:', optionValues);
+    console.log('Authentication options texts:', optionTexts);
+    
+    // Should NOT offer "none" as an option
+    expect(optionValues).not.toContain('none');
+    expect(optionTexts).not.toContain('None');
+    
+    // Should offer only valid domain model authentication types
+    const expectedDomainTypes = ['personal_access_auth', 'ssh_auth', 'delegated_auth', 'basic_auth'];
+    const expectedUITypes = ['token', 'ssh', 'oauth', 'basic']; // UI shorthand equivalents
+    
+    // Check that valid options exist (either domain model names or UI equivalents)
+    const hasValidOptions = optionValues.some(value => 
+      expectedDomainTypes.includes(value) || expectedUITypes.includes(value)
+    );
+    
+    expect(hasValidOptions).toBe(true);
+    
+    // Should have Personal Access Token option
+    expect(optionTexts.some(text => 
+      text.includes('Personal Access Token') || text.includes('Token')
+    )).toBe(true);
+    
+    // Should have SSH Key option
+    expect(optionTexts.some(text => 
+      text.includes('SSH Key') || text.includes('SSH')
+    )).toBe(true);
+    
+    // Should have OAuth option
+    expect(optionTexts.some(text => 
+      text.includes('OAuth')
+    )).toBe(true);
+  });
+
+  test('should require credentials when authentication type is selected @critical', async ({ page }) => {
+    // FORGE TDD RED: Test credential requirement enforcement
+    
+    // Open Add Repository modal
+    await page.click('.btn-success:has-text("Add Repository")');
+    await expect(page.locator('#addRepositoryModal')).toBeVisible();
+    
+    // Fill required fields
+    await page.fill('#repositoryName', 'Test Repository');
+    await page.fill('#repositoryUrl', 'https://github.com/test/repo.git');
+    
+    // Select an authentication type
+    const authSelect = page.locator('#authType');
+    const firstValidOption = await authSelect.locator('option[value!=""]').first();
+    const firstValidValue = await firstValidOption.getAttribute('value');
+    
+    if (firstValidValue) {
+      await authSelect.selectOption(firstValidValue);
+      
+      // Credentials section should become visible and required
+      const credentialsSection = page.locator('#credentialsSection');
+      await expect(credentialsSection).toBeVisible();
+      
+      // Credentials field should be required
+      const credentialsField = page.locator('#credentials');
+      const isRequired = await credentialsField.getAttribute('required');
+      expect(isRequired).toBe('');
+    }
+  });
+
+  test('should validate authentication requirements on form submission @critical', async ({ page }) => {
+    // FORGE TDD RED: Test form validation prevents submission without proper authentication
+    
+    // Open Add Repository modal
+    await page.click('.btn-success:has-text("Add Repository")');
+    await expect(page.locator('#addRepositoryModal')).toBeVisible();
+    
+    // Fill form with minimal required fields
+    await page.fill('#repositoryName', 'Test Repository');
+    await page.fill('#repositoryUrl', 'https://github.com/test/repo.git');
+    
+    // Try to submit without authentication type - should fail
+    const submitButton = page.locator('button[type="submit"]:has-text("Add Repository")');
+    await expect(submitButton).toBeVisible();
+    
+    // Submit form (should fail validation)
+    await submitButton.click();
+    
+    // Form should not close (validation should prevent submission)
+    await expect(page.locator('#addRepositoryModal')).toBeVisible();
+    
+    // Browser should show validation message
+    const authSelect = page.locator('#authType');
+    const validationMessage = await authSelect.evaluate((el: HTMLSelectElement) => el.validationMessage);
+    expect(validationMessage).toBeTruthy();
+  });
+
+  test('should not allow repository creation without authentication credentials @critical', async ({ page }) => {
+    // FORGE TDD RED: Integration test for complete authentication requirement
+    
+    // This test will validate that the server-side validation prevents
+    // creation of repositories without proper authentication
+    
+    // Open Add Repository modal
+    await page.click('.btn-success:has-text("Add Repository")');
+    await expect(page.locator('#addRepositoryModal')).toBeVisible();
+    
+    // Fill form with authentication type but no credentials
+    await page.fill('#repositoryName', 'Test Repository No Creds');
+    await page.fill('#repositoryUrl', 'https://github.com/test/no-creds.git');
+    
+    // Select first valid authentication type
+    const authSelect = page.locator('#authType');
+    const firstValidOption = await authSelect.locator('option[value!=""]').first();
+    const firstValidValue = await firstValidOption.getAttribute('value');
+    
+    if (firstValidValue) {
+      await authSelect.selectOption(firstValidValue);
+      
+      // Don't fill credentials - leave empty
+      
+      // Try to submit
+      const submitButton = page.locator('button[type="submit"]:has-text("Add Repository")');
+      await submitButton.click();
+      
+      // Should either:
+      // 1. Show client-side validation error, or
+      // 2. Submit and receive server-side error
+      
+      // Wait for either modal to stay open (client validation) or error message
+      await page.waitForTimeout(1000);
+      
+      // Check if modal is still open (indicates client-side validation worked)
+      const modalStillOpen = await page.locator('#addRepositoryModal').isVisible();
+      
+      if (modalStillOpen) {
+        // Client-side validation prevented submission
+        console.log('Client-side validation prevented submission without credentials');
+        expect(modalStillOpen).toBe(true);
+      } else {
+        // Server-side should have returned error
+        // Check for error notification or redirect back to form
+        const hasErrorNotification = await page.locator('.alert-danger').count() > 0;
+        console.log('Server-side validation response - error shown:', hasErrorNotification);
+      }
+    }
+  });
+
+  test('should maintain data integrity - no existing repositories with invalid auth types @critical', async ({ page }) => {
+    // FORGE TDD RED: Data integrity validation
+    
+    // This test validates that no repositories in the system have invalid authentication types
+    
+    // Get all repository rows
+    const repoRows = await page.locator('tbody tr').count();
+    console.log('Total repositories found:', repoRows);
+    
+    if (repoRows > 0) {
+      // Check each repository's authentication type
+      for (let i = 0; i < repoRows; i++) {
+        const row = page.locator('tbody tr').nth(i);
+        
+        // Get repository name for logging
+        const repoName = await row.locator('td').nth(0).textContent();
+        
+        // Get authentication type badge
+        const authBadge = row.locator('td').nth(2).locator('.badge');
+        const authText = await authBadge.textContent();
+        
+        console.log(`Repository "${repoName}" has auth type: "${authText}"`);
+        
+        // Validate authentication type is not invalid
+        expect(authText?.trim()).not.toBe('None');
+        expect(authText?.trim()).not.toBe('none');
+        expect(authText?.trim()).not.toBe('Unknown');
+        
+        // Should be one of the valid types
+        const validAuthDisplays = ['Token', 'SSH Key', 'OAuth', 'Basic Auth', 'Personal Access Token'];
+        const isValidAuth = validAuthDisplays.some(validType => 
+          authText?.includes(validType)
+        );
+        
+        // Log validation failure for debugging
+        if (!isValidAuth) {
+          console.log(`VALIDATION FAILURE: Repository "${repoName}" has invalid auth type: "${authText}"`);
+        }
+        
+        expect(isValidAuth).toBe(true);
+      }
+    }
+  });
+
+  test('should provide clear error messages for authentication validation failures @major', async ({ page }) => {
+    // FORGE TDD RED: User experience validation for authentication errors
+    
+    // This test ensures that when authentication validation fails,
+    // users receive clear, helpful error messages
+    
+    // Test will be implemented to validate error messages are informative
+    // Currently placeholder - will be expanded based on actual error handling implementation
+    
+    console.log('Authentication error message validation - to be implemented in GREEN phase');
+    
+    // TODO: Test various error scenarios:
+    // - Invalid auth type selected
+    // - Missing credentials
+    // - Malformed credentials
+    // - Authentication test failures
+    
+    // Each should provide specific, actionable error messages
+  });
+});

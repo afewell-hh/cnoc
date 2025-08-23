@@ -1887,6 +1887,28 @@ func (h *WebHandler) HandleRepositoryAdd(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	
+	// Validate authentication type against domain model
+	validAuthTypes := []string{"personal_access_auth", "ssh_auth", "delegated_auth", "basic_auth"}
+	isValidAuthType := false
+	for _, validType := range validAuthTypes {
+		if authType == validType {
+			isValidAuthType = true
+			break
+		}
+	}
+	
+	if !isValidAuthType {
+		errorMsg := fmt.Sprintf("Invalid authentication type: %s. Must be one of: %v", authType, validAuthTypes)
+		http.Error(w, errorMsg, http.StatusBadRequest)
+		return
+	}
+	
+	// Validate credentials are provided for authentication
+	if credentials == "" {
+		http.Error(w, "Credentials are required for repository authentication", http.StatusBadRequest)
+		return
+	}
+	
 	// Set default branch if not provided
 	if defaultBranch == "" {
 		defaultBranch = "main"
@@ -3941,7 +3963,7 @@ func (h *WebHandler) getMockRepositories() []GitRepository {
 			ID:                  "repo-1",
 			Name:                "CNOC Configuration",
 			URL:                 "https://github.com/afewell-hh/cnoc-config.git",
-			AuthType:           "none",
+			AuthType:           "personal_access_auth",
 			ConnectionStatus:   "connected",
 			Description:        "Main CNOC configuration repository",
 			LastValidated:      nil,
@@ -3951,7 +3973,7 @@ func (h *WebHandler) getMockRepositories() []GitRepository {
 			ID:                  "repo-2", 
 			Name:                "Hedgehog GitOps",
 			URL:                 "https://github.com/afewell-hh/hedgehog-gitops.git",
-			AuthType:           "token",
+			AuthType:           "personal_access_auth",
 			ConnectionStatus:   "connected",
 			Description:        "Hedgehog fabric GitOps repository",
 			LastValidated:      nil,
@@ -3961,7 +3983,7 @@ func (h *WebHandler) getMockRepositories() []GitRepository {
 			ID:                  "repo-3",
 			Name:                "Test Environment",
 			URL:                 "https://github.com/afewell-hh/cnoc-test.git", 
-			AuthType:           "ssh",
+			AuthType:           "ssh_auth",
 			ConnectionStatus:   "pending",
 			Description:        "Test environment configuration",
 			LastValidated:      nil,
