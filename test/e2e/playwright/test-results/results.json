@@ -11,7 +11,7 @@
     "grepInvert": null,
     "maxFailures": 0,
     "metadata": {
-      "actualWorkers": 10
+      "actualWorkers": 6
     },
     "preserveOutput": "always",
     "reporter": [
@@ -43,7 +43,7 @@
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
-          "actualWorkers": 10
+          "actualWorkers": 6
         },
         "id": "chromium",
         "name": "chromium",
@@ -59,7 +59,7 @@
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
-          "actualWorkers": 10
+          "actualWorkers": 6
         },
         "id": "firefox",
         "name": "firefox",
@@ -75,7 +75,7 @@
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
-          "actualWorkers": 10
+          "actualWorkers": 6
         },
         "id": "webkit",
         "name": "webkit",
@@ -91,7 +91,7 @@
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
-          "actualWorkers": 10
+          "actualWorkers": 6
         },
         "id": "Mobile Chrome",
         "name": "Mobile Chrome",
@@ -107,7 +107,7 @@
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
-          "actualWorkers": 10
+          "actualWorkers": 6
         },
         "id": "Mobile Safari",
         "name": "Mobile Safari",
@@ -123,7 +123,7 @@
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
-          "actualWorkers": 10
+          "actualWorkers": 6
         },
         "id": "Microsoft Edge",
         "name": "Microsoft Edge",
@@ -179,12 +179,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 4092,
+                      "duration": 3634,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2025-08-23T06:17:34.935Z",
+                      "startTime": "2025-08-23T13:56:56.500Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -198,183 +198,6 @@
               "column": 7
             },
             {
-              "title": "should update badge counts in real-time via WebSocket",
-              "ok": true,
-              "tags": [
-                "critical"
-              ],
-              "tests": [
-                {
-                  "timeout": 60000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "chromium",
-                  "projectName": "chromium",
-                  "results": [
-                    {
-                      "workerIndex": 1,
-                      "parallelIndex": 1,
-                      "status": "passed",
-                      "duration": 12375,
-                      "errors": [],
-                      "stdout": [
-                        {
-                          "text": "Initial badge counts: {\n  \u001b[32m'badge-0'\u001b[39m: \u001b[32m'Success'\u001b[39m,\n  \u001b[32m'badge-1'\u001b[39m: \u001b[32m'Success'\u001b[39m,\n  \u001b[32m'badge-2'\u001b[39m: \u001b[32m'warning'\u001b[39m,\n  \u001b[32m'badge-3'\u001b[39m: \u001b[32m'Success'\u001b[39m,\n  \u001b[32m'badge-4'\u001b[39m: \u001b[32m'Error'\u001b[39m,\n  \u001b[32m'badge-5'\u001b[39m: \u001b[32m'pending'\u001b[39m\n}\n"
-                        },
-                        {
-                          "text": "WebSocket messages received: \u001b[33m0\u001b[39m\n"
-                        },
-                        {
-                          "text": "Updated badge counts: {\n  \u001b[32m'badge-0'\u001b[39m: \u001b[32m'Success'\u001b[39m,\n  \u001b[32m'badge-1'\u001b[39m: \u001b[32m'Success'\u001b[39m,\n  \u001b[32m'badge-2'\u001b[39m: \u001b[32m'warning'\u001b[39m,\n  \u001b[32m'badge-3'\u001b[39m: \u001b[32m'Success'\u001b[39m,\n  \u001b[32m'badge-4'\u001b[39m: \u001b[32m'Error'\u001b[39m,\n  \u001b[32m'badge-5'\u001b[39m: \u001b[32m'pending'\u001b[39m\n}\n"
-                        }
-                      ],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2025-08-23T06:17:35.074Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "2e203ca47609954d9d79-8d562de7f94ed3dcc2d7",
-              "file": "navigation/badges.spec.ts",
-              "line": 59,
-              "column": 7
-            },
-            {
-              "title": "should have correct badge styling and visibility",
-              "ok": true,
-              "tags": [
-                "critical"
-              ],
-              "tests": [
-                {
-                  "timeout": 60000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "chromium",
-                  "projectName": "chromium",
-                  "results": [
-                    {
-                      "workerIndex": 2,
-                      "parallelIndex": 2,
-                      "status": "passed",
-                      "duration": 4159,
-                      "errors": [],
-                      "stdout": [],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2025-08-23T06:17:35.088Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "2e203ca47609954d9d79-d38fc6ba631edd13ef71",
-              "file": "navigation/badges.spec.ts",
-              "line": 112,
-              "column": 7
-            },
-            {
-              "title": "should call updateSidebarCounts() function correctly",
-              "ok": true,
-              "tags": [
-                "critical"
-              ],
-              "tests": [
-                {
-                  "timeout": 60000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "chromium",
-                  "projectName": "chromium",
-                  "results": [
-                    {
-                      "workerIndex": 3,
-                      "parallelIndex": 3,
-                      "status": "passed",
-                      "duration": 9706,
-                      "errors": [],
-                      "stdout": [],
-                      "stderr": [
-                        {
-                          "text": "ISSUE: updateSidebarCounts() function not being called\n"
-                        }
-                      ],
-                      "retry": 0,
-                      "startTime": "2025-08-23T06:17:35.267Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "2e203ca47609954d9d79-ca40f77e325c53a28c3a",
-              "file": "navigation/badges.spec.ts",
-              "line": 134,
-              "column": 7
-            },
-            {
-              "title": "should sync badge counts with actual data counts",
-              "ok": true,
-              "tags": [
-                "critical"
-              ],
-              "tests": [
-                {
-                  "timeout": 60000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "chromium",
-                  "projectName": "chromium",
-                  "results": [
-                    {
-                      "workerIndex": 4,
-                      "parallelIndex": 4,
-                      "status": "passed",
-                      "duration": 10358,
-                      "errors": [],
-                      "stdout": [
-                        {
-                          "text": "Repositories: 0 actual items found\n"
-                        },
-                        {
-                          "text": "VPCs: 0 actual items found\n"
-                        },
-                        {
-                          "text": "Servers: 0 actual items found\n"
-                        },
-                        {
-                          "text": "Connections: 0 actual items found\n"
-                        },
-                        {
-                          "text": "Badge counts: {}\n"
-                        },
-                        {
-                          "text": "Actual counts: { Repositories: \u001b[33m0\u001b[39m, VPCs: \u001b[33m0\u001b[39m, Servers: \u001b[33m0\u001b[39m, Connections: \u001b[33m0\u001b[39m }\n"
-                        }
-                      ],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2025-08-23T06:17:35.075Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "2e203ca47609954d9d79-7d3449fb9373d7809365",
-              "file": "navigation/badges.spec.ts",
-              "line": 159,
-              "column": 7
-            },
-            {
               "title": "should display non-zero badge counts for active navigation items",
               "ok": true,
               "tags": [
@@ -389,15 +212,15 @@
                   "projectName": "firefox",
                   "results": [
                     {
-                      "workerIndex": 5,
-                      "parallelIndex": 5,
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
                       "status": "passed",
-                      "duration": 8494,
+                      "duration": 4654,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2025-08-23T06:17:35.042Z",
+                      "startTime": "2025-08-23T13:56:56.309Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -411,183 +234,6 @@
               "column": 7
             },
             {
-              "title": "should update badge counts in real-time via WebSocket",
-              "ok": true,
-              "tags": [
-                "critical"
-              ],
-              "tests": [
-                {
-                  "timeout": 60000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "firefox",
-                  "projectName": "firefox",
-                  "results": [
-                    {
-                      "workerIndex": 6,
-                      "parallelIndex": 6,
-                      "status": "passed",
-                      "duration": 15921,
-                      "errors": [],
-                      "stdout": [
-                        {
-                          "text": "Initial badge counts: {\n  \u001b[32m'badge-0'\u001b[39m: \u001b[32m'Success'\u001b[39m,\n  \u001b[32m'badge-1'\u001b[39m: \u001b[32m'Success'\u001b[39m,\n  \u001b[32m'badge-2'\u001b[39m: \u001b[32m'warning'\u001b[39m,\n  \u001b[32m'badge-3'\u001b[39m: \u001b[32m'Success'\u001b[39m,\n  \u001b[32m'badge-4'\u001b[39m: \u001b[32m'Error'\u001b[39m,\n  \u001b[32m'badge-5'\u001b[39m: \u001b[32m'pending'\u001b[39m\n}\n"
-                        },
-                        {
-                          "text": "WebSocket messages received: \u001b[33m0\u001b[39m\n"
-                        },
-                        {
-                          "text": "Updated badge counts: {\n  \u001b[32m'badge-0'\u001b[39m: \u001b[32m'Success'\u001b[39m,\n  \u001b[32m'badge-1'\u001b[39m: \u001b[32m'Success'\u001b[39m,\n  \u001b[32m'badge-2'\u001b[39m: \u001b[32m'warning'\u001b[39m,\n  \u001b[32m'badge-3'\u001b[39m: \u001b[32m'Success'\u001b[39m,\n  \u001b[32m'badge-4'\u001b[39m: \u001b[32m'Error'\u001b[39m,\n  \u001b[32m'badge-5'\u001b[39m: \u001b[32m'pending'\u001b[39m\n}\n"
-                        }
-                      ],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2025-08-23T06:17:35.001Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "2e203ca47609954d9d79-e840aa4b3ce66ccec661",
-              "file": "navigation/badges.spec.ts",
-              "line": 59,
-              "column": 7
-            },
-            {
-              "title": "should have correct badge styling and visibility",
-              "ok": true,
-              "tags": [
-                "critical"
-              ],
-              "tests": [
-                {
-                  "timeout": 60000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "firefox",
-                  "projectName": "firefox",
-                  "results": [
-                    {
-                      "workerIndex": 7,
-                      "parallelIndex": 7,
-                      "status": "passed",
-                      "duration": 9306,
-                      "errors": [],
-                      "stdout": [],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2025-08-23T06:17:35.119Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "2e203ca47609954d9d79-207995cd786c0bce4039",
-              "file": "navigation/badges.spec.ts",
-              "line": 112,
-              "column": 7
-            },
-            {
-              "title": "should call updateSidebarCounts() function correctly",
-              "ok": true,
-              "tags": [
-                "critical"
-              ],
-              "tests": [
-                {
-                  "timeout": 60000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "firefox",
-                  "projectName": "firefox",
-                  "results": [
-                    {
-                      "workerIndex": 8,
-                      "parallelIndex": 8,
-                      "status": "passed",
-                      "duration": 13389,
-                      "errors": [],
-                      "stdout": [],
-                      "stderr": [
-                        {
-                          "text": "ISSUE: updateSidebarCounts() function not being called\n"
-                        }
-                      ],
-                      "retry": 0,
-                      "startTime": "2025-08-23T06:17:35.080Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "2e203ca47609954d9d79-ef9ff0dab95508f2ef80",
-              "file": "navigation/badges.spec.ts",
-              "line": 134,
-              "column": 7
-            },
-            {
-              "title": "should sync badge counts with actual data counts",
-              "ok": true,
-              "tags": [
-                "critical"
-              ],
-              "tests": [
-                {
-                  "timeout": 60000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "firefox",
-                  "projectName": "firefox",
-                  "results": [
-                    {
-                      "workerIndex": 9,
-                      "parallelIndex": 9,
-                      "status": "passed",
-                      "duration": 15030,
-                      "errors": [],
-                      "stdout": [
-                        {
-                          "text": "Repositories: 0 actual items found\n"
-                        },
-                        {
-                          "text": "VPCs: 0 actual items found\n"
-                        },
-                        {
-                          "text": "Servers: 0 actual items found\n"
-                        },
-                        {
-                          "text": "Connections: 0 actual items found\n"
-                        },
-                        {
-                          "text": "Badge counts: {}\n"
-                        },
-                        {
-                          "text": "Actual counts: { Repositories: \u001b[33m0\u001b[39m, VPCs: \u001b[33m0\u001b[39m, Servers: \u001b[33m0\u001b[39m, Connections: \u001b[33m0\u001b[39m }\n"
-                        }
-                      ],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2025-08-23T06:17:35.181Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "2e203ca47609954d9d79-c858d59dc057f1cc2eb2",
-              "file": "navigation/badges.spec.ts",
-              "line": 159,
-              "column": 7
-            },
-            {
               "title": "should display non-zero badge counts for active navigation items",
               "ok": true,
               "tags": [
@@ -602,15 +248,15 @@
                   "projectName": "webkit",
                   "results": [
                     {
-                      "workerIndex": 10,
-                      "parallelIndex": 0,
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
                       "status": "passed",
-                      "duration": 12376,
+                      "duration": 4803,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2025-08-23T06:17:44.596Z",
+                      "startTime": "2025-08-23T13:56:56.327Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -624,183 +270,6 @@
               "column": 7
             },
             {
-              "title": "should update badge counts in real-time via WebSocket",
-              "ok": true,
-              "tags": [
-                "critical"
-              ],
-              "tests": [
-                {
-                  "timeout": 60000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "webkit",
-                  "projectName": "webkit",
-                  "results": [
-                    {
-                      "workerIndex": 11,
-                      "parallelIndex": 2,
-                      "status": "passed",
-                      "duration": 18610,
-                      "errors": [],
-                      "stdout": [
-                        {
-                          "text": "Initial badge counts: {\n  \u001b[32m'badge-0'\u001b[39m: \u001b[32m'Success'\u001b[39m,\n  \u001b[32m'badge-1'\u001b[39m: \u001b[32m'Success'\u001b[39m,\n  \u001b[32m'badge-2'\u001b[39m: \u001b[32m'warning'\u001b[39m,\n  \u001b[32m'badge-3'\u001b[39m: \u001b[32m'Success'\u001b[39m,\n  \u001b[32m'badge-4'\u001b[39m: \u001b[32m'Error'\u001b[39m,\n  \u001b[32m'badge-5'\u001b[39m: \u001b[32m'pending'\u001b[39m\n}\n"
-                        },
-                        {
-                          "text": "WebSocket messages received: \u001b[33m0\u001b[39m\n"
-                        },
-                        {
-                          "text": "Updated badge counts: {\n  \u001b[32m'badge-0'\u001b[39m: \u001b[32m'Success'\u001b[39m,\n  \u001b[32m'badge-1'\u001b[39m: \u001b[32m'Success'\u001b[39m,\n  \u001b[32m'badge-2'\u001b[39m: \u001b[32m'warning'\u001b[39m,\n  \u001b[32m'badge-3'\u001b[39m: \u001b[32m'Success'\u001b[39m,\n  \u001b[32m'badge-4'\u001b[39m: \u001b[32m'Error'\u001b[39m,\n  \u001b[32m'badge-5'\u001b[39m: \u001b[32m'pending'\u001b[39m\n}\n"
-                        }
-                      ],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2025-08-23T06:17:44.670Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "2e203ca47609954d9d79-cd45ceefc97b0c9f624f",
-              "file": "navigation/badges.spec.ts",
-              "line": 59,
-              "column": 7
-            },
-            {
-              "title": "should have correct badge styling and visibility",
-              "ok": true,
-              "tags": [
-                "critical"
-              ],
-              "tests": [
-                {
-                  "timeout": 60000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "webkit",
-                  "projectName": "webkit",
-                  "results": [
-                    {
-                      "workerIndex": 12,
-                      "parallelIndex": 3,
-                      "status": "passed",
-                      "duration": 5656,
-                      "errors": [],
-                      "stdout": [],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2025-08-23T06:17:47.512Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "2e203ca47609954d9d79-5970cc94b72e0af9122f",
-              "file": "navigation/badges.spec.ts",
-              "line": 112,
-              "column": 7
-            },
-            {
-              "title": "should call updateSidebarCounts() function correctly",
-              "ok": true,
-              "tags": [
-                "critical"
-              ],
-              "tests": [
-                {
-                  "timeout": 60000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "webkit",
-                  "projectName": "webkit",
-                  "results": [
-                    {
-                      "workerIndex": 13,
-                      "parallelIndex": 4,
-                      "status": "passed",
-                      "duration": 9081,
-                      "errors": [],
-                      "stdout": [],
-                      "stderr": [
-                        {
-                          "text": "ISSUE: updateSidebarCounts() function not being called\n"
-                        }
-                      ],
-                      "retry": 0,
-                      "startTime": "2025-08-23T06:17:49.067Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "2e203ca47609954d9d79-7b552b9aa7ec1025e482",
-              "file": "navigation/badges.spec.ts",
-              "line": 134,
-              "column": 7
-            },
-            {
-              "title": "should sync badge counts with actual data counts",
-              "ok": true,
-              "tags": [
-                "critical"
-              ],
-              "tests": [
-                {
-                  "timeout": 60000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "webkit",
-                  "projectName": "webkit",
-                  "results": [
-                    {
-                      "workerIndex": 15,
-                      "parallelIndex": 5,
-                      "status": "passed",
-                      "duration": 12064,
-                      "errors": [],
-                      "stdout": [
-                        {
-                          "text": "Repositories: 0 actual items found\n"
-                        },
-                        {
-                          "text": "VPCs: 0 actual items found\n"
-                        },
-                        {
-                          "text": "Servers: 0 actual items found\n"
-                        },
-                        {
-                          "text": "Connections: 0 actual items found\n"
-                        },
-                        {
-                          "text": "Badge counts: {}\n"
-                        },
-                        {
-                          "text": "Actual counts: { Repositories: \u001b[33m0\u001b[39m, VPCs: \u001b[33m0\u001b[39m, Servers: \u001b[33m0\u001b[39m, Connections: \u001b[33m0\u001b[39m }\n"
-                        }
-                      ],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2025-08-23T06:17:51.826Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "2e203ca47609954d9d79-d2d414b72a84208b6da2",
-              "file": "navigation/badges.spec.ts",
-              "line": 159,
-              "column": 7
-            },
-            {
               "title": "should display non-zero badge counts for active navigation items",
               "ok": true,
               "tags": [
@@ -815,15 +284,15 @@
                   "projectName": "Mobile Chrome",
                   "results": [
                     {
-                      "workerIndex": 14,
-                      "parallelIndex": 1,
+                      "workerIndex": 3,
+                      "parallelIndex": 3,
                       "status": "passed",
-                      "duration": 4974,
+                      "duration": 3399,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2025-08-23T06:17:51.160Z",
+                      "startTime": "2025-08-23T13:56:56.328Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -837,183 +306,6 @@
               "column": 7
             },
             {
-              "title": "should update badge counts in real-time via WebSocket",
-              "ok": true,
-              "tags": [
-                "critical"
-              ],
-              "tests": [
-                {
-                  "timeout": 60000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "Mobile Chrome",
-                  "projectName": "Mobile Chrome",
-                  "results": [
-                    {
-                      "workerIndex": 16,
-                      "parallelIndex": 7,
-                      "status": "passed",
-                      "duration": 12433,
-                      "errors": [],
-                      "stdout": [
-                        {
-                          "text": "Initial badge counts: {\n  \u001b[32m'badge-0'\u001b[39m: \u001b[32m'Success'\u001b[39m,\n  \u001b[32m'badge-1'\u001b[39m: \u001b[32m'Success'\u001b[39m,\n  \u001b[32m'badge-2'\u001b[39m: \u001b[32m'warning'\u001b[39m,\n  \u001b[32m'badge-3'\u001b[39m: \u001b[32m'Success'\u001b[39m,\n  \u001b[32m'badge-4'\u001b[39m: \u001b[32m'Error'\u001b[39m,\n  \u001b[32m'badge-5'\u001b[39m: \u001b[32m'pending'\u001b[39m\n}\n"
-                        },
-                        {
-                          "text": "WebSocket messages received: \u001b[33m0\u001b[39m\n"
-                        },
-                        {
-                          "text": "Updated badge counts: {\n  \u001b[32m'badge-0'\u001b[39m: \u001b[32m'Success'\u001b[39m,\n  \u001b[32m'badge-1'\u001b[39m: \u001b[32m'Success'\u001b[39m,\n  \u001b[32m'badge-2'\u001b[39m: \u001b[32m'warning'\u001b[39m,\n  \u001b[32m'badge-3'\u001b[39m: \u001b[32m'Success'\u001b[39m,\n  \u001b[32m'badge-4'\u001b[39m: \u001b[32m'Error'\u001b[39m,\n  \u001b[32m'badge-5'\u001b[39m: \u001b[32m'pending'\u001b[39m\n}\n"
-                        }
-                      ],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2025-08-23T06:17:55.951Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "2e203ca47609954d9d79-10f820cd0a29e42f216f",
-              "file": "navigation/badges.spec.ts",
-              "line": 59,
-              "column": 7
-            },
-            {
-              "title": "should have correct badge styling and visibility",
-              "ok": true,
-              "tags": [
-                "critical"
-              ],
-              "tests": [
-                {
-                  "timeout": 60000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "Mobile Chrome",
-                  "projectName": "Mobile Chrome",
-                  "results": [
-                    {
-                      "workerIndex": 18,
-                      "parallelIndex": 6,
-                      "status": "passed",
-                      "duration": 6598,
-                      "errors": [],
-                      "stdout": [],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2025-08-23T06:17:59.576Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "2e203ca47609954d9d79-079c16deed1230dd9bed",
-              "file": "navigation/badges.spec.ts",
-              "line": 112,
-              "column": 7
-            },
-            {
-              "title": "should call updateSidebarCounts() function correctly",
-              "ok": true,
-              "tags": [
-                "critical"
-              ],
-              "tests": [
-                {
-                  "timeout": 60000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "Mobile Chrome",
-                  "projectName": "Mobile Chrome",
-                  "results": [
-                    {
-                      "workerIndex": 19,
-                      "parallelIndex": 8,
-                      "status": "passed",
-                      "duration": 8211,
-                      "errors": [],
-                      "stdout": [],
-                      "stderr": [
-                        {
-                          "text": "ISSUE: updateSidebarCounts() function not being called\n"
-                        }
-                      ],
-                      "retry": 0,
-                      "startTime": "2025-08-23T06:17:58.403Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "2e203ca47609954d9d79-db5e018f60b4bfbbf3dc",
-              "file": "navigation/badges.spec.ts",
-              "line": 134,
-              "column": 7
-            },
-            {
-              "title": "should sync badge counts with actual data counts",
-              "ok": true,
-              "tags": [
-                "critical"
-              ],
-              "tests": [
-                {
-                  "timeout": 60000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "Mobile Chrome",
-                  "projectName": "Mobile Chrome",
-                  "results": [
-                    {
-                      "workerIndex": 17,
-                      "parallelIndex": 3,
-                      "status": "passed",
-                      "duration": 11766,
-                      "errors": [],
-                      "stdout": [
-                        {
-                          "text": "Repositories: 0 actual items found\n"
-                        },
-                        {
-                          "text": "VPCs: 0 actual items found\n"
-                        },
-                        {
-                          "text": "Servers: 0 actual items found\n"
-                        },
-                        {
-                          "text": "Connections: 0 actual items found\n"
-                        },
-                        {
-                          "text": "Badge counts: {}\n"
-                        },
-                        {
-                          "text": "Actual counts: { Repositories: \u001b[33m0\u001b[39m, VPCs: \u001b[33m0\u001b[39m, Servers: \u001b[33m0\u001b[39m, Connections: \u001b[33m0\u001b[39m }\n"
-                        }
-                      ],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2025-08-23T06:17:57.707Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "2e203ca47609954d9d79-77babf96f3c4815462b4",
-              "file": "navigation/badges.spec.ts",
-              "line": 159,
-              "column": 7
-            },
-            {
               "title": "should display non-zero badge counts for active navigation items",
               "ok": true,
               "tags": [
@@ -1028,15 +320,15 @@
                   "projectName": "Mobile Safari",
                   "results": [
                     {
-                      "workerIndex": 20,
-                      "parallelIndex": 1,
+                      "workerIndex": 4,
+                      "parallelIndex": 4,
                       "status": "passed",
-                      "duration": 7890,
+                      "duration": 4579,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2025-08-23T06:17:59.672Z",
+                      "startTime": "2025-08-23T13:56:56.344Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1050,183 +342,6 @@
               "column": 7
             },
             {
-              "title": "should update badge counts in real-time via WebSocket",
-              "ok": true,
-              "tags": [
-                "critical"
-              ],
-              "tests": [
-                {
-                  "timeout": 60000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "Mobile Safari",
-                  "projectName": "Mobile Safari",
-                  "results": [
-                    {
-                      "workerIndex": 21,
-                      "parallelIndex": 0,
-                      "status": "passed",
-                      "duration": 14010,
-                      "errors": [],
-                      "stdout": [
-                        {
-                          "text": "Initial badge counts: {\n  \u001b[32m'badge-0'\u001b[39m: \u001b[32m'Success'\u001b[39m,\n  \u001b[32m'badge-1'\u001b[39m: \u001b[32m'Success'\u001b[39m,\n  \u001b[32m'badge-2'\u001b[39m: \u001b[32m'warning'\u001b[39m,\n  \u001b[32m'badge-3'\u001b[39m: \u001b[32m'Success'\u001b[39m,\n  \u001b[32m'badge-4'\u001b[39m: \u001b[32m'Error'\u001b[39m,\n  \u001b[32m'badge-5'\u001b[39m: \u001b[32m'pending'\u001b[39m\n}\n"
-                        },
-                        {
-                          "text": "WebSocket messages received: \u001b[33m0\u001b[39m\n"
-                        },
-                        {
-                          "text": "Updated badge counts: {\n  \u001b[32m'badge-0'\u001b[39m: \u001b[32m'Success'\u001b[39m,\n  \u001b[32m'badge-1'\u001b[39m: \u001b[32m'Success'\u001b[39m,\n  \u001b[32m'badge-2'\u001b[39m: \u001b[32m'warning'\u001b[39m,\n  \u001b[32m'badge-3'\u001b[39m: \u001b[32m'Success'\u001b[39m,\n  \u001b[32m'badge-4'\u001b[39m: \u001b[32m'Error'\u001b[39m,\n  \u001b[32m'badge-5'\u001b[39m: \u001b[32m'pending'\u001b[39m\n}\n"
-                        }
-                      ],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2025-08-23T06:17:59.922Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "2e203ca47609954d9d79-e5bf980ed548da1e99fe",
-              "file": "navigation/badges.spec.ts",
-              "line": 59,
-              "column": 7
-            },
-            {
-              "title": "should have correct badge styling and visibility",
-              "ok": true,
-              "tags": [
-                "critical"
-              ],
-              "tests": [
-                {
-                  "timeout": 60000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "Mobile Safari",
-                  "projectName": "Mobile Safari",
-                  "results": [
-                    {
-                      "workerIndex": 23,
-                      "parallelIndex": 9,
-                      "status": "passed",
-                      "duration": 7553,
-                      "errors": [],
-                      "stdout": [],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2025-08-23T06:18:02.446Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "2e203ca47609954d9d79-1cd7278450cdd226b68a",
-              "file": "navigation/badges.spec.ts",
-              "line": 112,
-              "column": 7
-            },
-            {
-              "title": "should call updateSidebarCounts() function correctly",
-              "ok": true,
-              "tags": [
-                "critical"
-              ],
-              "tests": [
-                {
-                  "timeout": 60000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "Mobile Safari",
-                  "projectName": "Mobile Safari",
-                  "results": [
-                    {
-                      "workerIndex": 22,
-                      "parallelIndex": 4,
-                      "status": "passed",
-                      "duration": 9537,
-                      "errors": [],
-                      "stdout": [],
-                      "stderr": [
-                        {
-                          "text": "ISSUE: updateSidebarCounts() function not being called\n"
-                        }
-                      ],
-                      "retry": 0,
-                      "startTime": "2025-08-23T06:18:02.105Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "2e203ca47609954d9d79-778048b77b2830b4cb0a",
-              "file": "navigation/badges.spec.ts",
-              "line": 134,
-              "column": 7
-            },
-            {
-              "title": "should sync badge counts with actual data counts",
-              "ok": true,
-              "tags": [
-                "critical"
-              ],
-              "tests": [
-                {
-                  "timeout": 60000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "Mobile Safari",
-                  "projectName": "Mobile Safari",
-                  "results": [
-                    {
-                      "workerIndex": 24,
-                      "parallelIndex": 2,
-                      "status": "passed",
-                      "duration": 10051,
-                      "errors": [],
-                      "stdout": [
-                        {
-                          "text": "Repositories: 0 actual items found\n"
-                        },
-                        {
-                          "text": "VPCs: 0 actual items found\n"
-                        },
-                        {
-                          "text": "Servers: 0 actual items found\n"
-                        },
-                        {
-                          "text": "Connections: 0 actual items found\n"
-                        },
-                        {
-                          "text": "Badge counts: {}\n"
-                        },
-                        {
-                          "text": "Actual counts: { Repositories: \u001b[33m0\u001b[39m, VPCs: \u001b[33m0\u001b[39m, Servers: \u001b[33m0\u001b[39m, Connections: \u001b[33m0\u001b[39m }\n"
-                        }
-                      ],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2025-08-23T06:18:06.558Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "2e203ca47609954d9d79-6857dc1c880488e73105",
-              "file": "navigation/badges.spec.ts",
-              "line": 159,
-              "column": 7
-            },
-            {
               "title": "should display non-zero badge counts for active navigation items",
               "ok": false,
               "tags": [
@@ -1241,95 +356,7 @@
                   "projectName": "Microsoft Edge",
                   "results": [
                     {
-                      "workerIndex": 25,
-                      "parallelIndex": 5,
-                      "status": "failed",
-                      "duration": 8,
-                      "error": {
-                        "message": "Error: browserType.launch: Chromium distribution 'msedge' is not found at /opt/microsoft/msedge/msedge\nRun \"npx playwright install msedge\"",
-                        "stack": "Error: browserType.launch: Chromium distribution 'msedge' is not found at /opt/microsoft/msedge/msedge\nRun \"npx playwright install msedge\""
-                      },
-                      "errors": [
-                        {
-                          "message": "Error: browserType.launch: Chromium distribution 'msedge' is not found at /opt/microsoft/msedge/msedge\nRun \"npx playwright install msedge\""
-                        }
-                      ],
-                      "stdout": [],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2025-08-23T06:18:06.614Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "unexpected"
-                }
-              ],
-              "id": "2e203ca47609954d9d79-3eaa3f57c61a651601bb",
-              "file": "navigation/badges.spec.ts",
-              "line": 26,
-              "column": 7
-            },
-            {
-              "title": "should update badge counts in real-time via WebSocket",
-              "ok": false,
-              "tags": [
-                "critical"
-              ],
-              "tests": [
-                {
-                  "timeout": 60000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "Microsoft Edge",
-                  "projectName": "Microsoft Edge",
-                  "results": [
-                    {
-                      "workerIndex": 26,
-                      "parallelIndex": 6,
-                      "status": "failed",
-                      "duration": 6,
-                      "error": {
-                        "message": "Error: browserType.launch: Chromium distribution 'msedge' is not found at /opt/microsoft/msedge/msedge\nRun \"npx playwright install msedge\"",
-                        "stack": "Error: browserType.launch: Chromium distribution 'msedge' is not found at /opt/microsoft/msedge/msedge\nRun \"npx playwright install msedge\""
-                      },
-                      "errors": [
-                        {
-                          "message": "Error: browserType.launch: Chromium distribution 'msedge' is not found at /opt/microsoft/msedge/msedge\nRun \"npx playwright install msedge\""
-                        }
-                      ],
-                      "stdout": [],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2025-08-23T06:18:07.933Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "unexpected"
-                }
-              ],
-              "id": "2e203ca47609954d9d79-fa23e33d5f654bbcb9a3",
-              "file": "navigation/badges.spec.ts",
-              "line": 59,
-              "column": 7
-            },
-            {
-              "title": "should have correct badge styling and visibility",
-              "ok": false,
-              "tags": [
-                "critical"
-              ],
-              "tests": [
-                {
-                  "timeout": 60000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "Microsoft Edge",
-                  "projectName": "Microsoft Edge",
-                  "results": [
-                    {
-                      "workerIndex": 27,
+                      "workerIndex": 5,
                       "parallelIndex": 5,
                       "status": "failed",
                       "duration": 7,
@@ -1345,7 +372,7 @@
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2025-08-23T06:18:08.421Z",
+                      "startTime": "2025-08-23T13:56:56.354Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1353,97 +380,9 @@
                   "status": "unexpected"
                 }
               ],
-              "id": "2e203ca47609954d9d79-6512162dddcde86b7732",
+              "id": "2e203ca47609954d9d79-3eaa3f57c61a651601bb",
               "file": "navigation/badges.spec.ts",
-              "line": 112,
-              "column": 7
-            },
-            {
-              "title": "should call updateSidebarCounts() function correctly",
-              "ok": false,
-              "tags": [
-                "critical"
-              ],
-              "tests": [
-                {
-                  "timeout": 60000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "Microsoft Edge",
-                  "projectName": "Microsoft Edge",
-                  "results": [
-                    {
-                      "workerIndex": 28,
-                      "parallelIndex": 1,
-                      "status": "failed",
-                      "duration": 6,
-                      "error": {
-                        "message": "Error: browserType.launch: Chromium distribution 'msedge' is not found at /opt/microsoft/msedge/msedge\nRun \"npx playwright install msedge\"",
-                        "stack": "Error: browserType.launch: Chromium distribution 'msedge' is not found at /opt/microsoft/msedge/msedge\nRun \"npx playwright install msedge\""
-                      },
-                      "errors": [
-                        {
-                          "message": "Error: browserType.launch: Chromium distribution 'msedge' is not found at /opt/microsoft/msedge/msedge\nRun \"npx playwright install msedge\""
-                        }
-                      ],
-                      "stdout": [],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2025-08-23T06:18:09.361Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "unexpected"
-                }
-              ],
-              "id": "2e203ca47609954d9d79-5ce98a79332dd2a4289d",
-              "file": "navigation/badges.spec.ts",
-              "line": 134,
-              "column": 7
-            },
-            {
-              "title": "should sync badge counts with actual data counts",
-              "ok": false,
-              "tags": [
-                "critical"
-              ],
-              "tests": [
-                {
-                  "timeout": 60000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "Microsoft Edge",
-                  "projectName": "Microsoft Edge",
-                  "results": [
-                    {
-                      "workerIndex": 29,
-                      "parallelIndex": 8,
-                      "status": "failed",
-                      "duration": 6,
-                      "error": {
-                        "message": "Error: browserType.launch: Chromium distribution 'msedge' is not found at /opt/microsoft/msedge/msedge\nRun \"npx playwright install msedge\"",
-                        "stack": "Error: browserType.launch: Chromium distribution 'msedge' is not found at /opt/microsoft/msedge/msedge\nRun \"npx playwright install msedge\""
-                      },
-                      "errors": [
-                        {
-                          "message": "Error: browserType.launch: Chromium distribution 'msedge' is not found at /opt/microsoft/msedge/msedge\nRun \"npx playwright install msedge\""
-                        }
-                      ],
-                      "stdout": [],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2025-08-23T06:18:09.458Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "unexpected"
-                }
-              ],
-              "id": "2e203ca47609954d9d79-6efc63b5425177e615a7",
-              "file": "navigation/badges.spec.ts",
-              "line": 159,
+              "line": 26,
               "column": 7
             }
           ]
@@ -1453,11 +392,11 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2025-08-23T06:17:32.642Z",
-    "duration": 44255.54,
-    "expected": 25,
+    "startTime": "2025-08-23T13:56:55.264Z",
+    "duration": 8019.937,
+    "expected": 5,
     "skipped": 0,
-    "unexpected": 5,
+    "unexpected": 1,
     "flaky": 0
   }
 }
