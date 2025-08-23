@@ -22,6 +22,7 @@ CNOC (Cloud NetOps Command) is a production-ready cloud networking operations sy
 - **Database**: PostgreSQL 15
 - **Cache**: Redis 7
 - **Container**: K3s Kubernetes
+- **E2E Testing**: Playwright browser automation
 - **Performance**: <200ms API response, <1s dashboard load
 
 ## Architecture
@@ -94,6 +95,44 @@ redis:
 
 kubernetes:
   kubeconfig: ~/.kube/config
+```
+
+## Testing
+
+CNOC uses comprehensive testing strategies including unit tests, integration tests, and E2E browser testing.
+
+### E2E Testing with Playwright
+
+```bash
+# Navigate to E2E test directory
+cd test/e2e/playwright
+
+# Install dependencies (first time)
+npm install
+npx playwright install --with-deps
+
+# Run all E2E tests
+npm run test:e2e
+
+# Run specific test suite
+npm run test:e2e:badges      # Navigation badges
+npm run test:e2e:dashboard   # Dashboard metrics
+npm run test:e2e:repository  # Repository management
+
+# Debug mode with browser
+npm run test:e2e:headed
+```
+
+**📚 Full E2E Testing Guide**: [test/e2e/playwright/README.md](test/e2e/playwright/README.md)
+
+### Unit Tests
+
+```bash
+# Run all Go tests
+go test ./...
+
+# Run with coverage
+go test -cover ./...
 ```
 
 ## Development Methodology

@@ -11,6 +11,7 @@
 - ALL AGENTS HAVE ACCESS TO GH CLI UTILITY TO SIMPLIFY INTERACTIONS WITH GITHUB SERVICES INCLUDING ISSUE TICKETS
 - TESTS THAT VALIDATE FULL FUNCTIONALITY MUST BE WRITTEN BEFORE ANY CODE CHANGES
 - PASSING VALIDATION TESTS ARE MANDATORY FOR ALL CODE CHANGES
+- E2E BROWSER TESTING WITH PLAYWRIGHT IS REQUIRED FOR ALL GUI CHANGES (see /test/e2e/playwright/README.md)
 
 ## System Architecture Overview
 
@@ -24,6 +25,7 @@
 - Infrastructure: Kubernetes (K3s), GitOps, PostgreSQL 15, Redis 7
 - Architecture: Domain-driven design with monolithic deployment pattern and FORGE evidence validation
 - Testing Strategy: FORGE Symphony movements - red-green-refactor, mutation testing, comprehensive validation
+- E2E Testing: Playwright browser automation for GUI validation (test/e2e/playwright/)
 - Deployment: HOSS bootable ISO with pre-configured components or direct K3s deployment
 - Components: ArgoCD, Prometheus, Grafana, cert-manager with FORGE monitoring suites
 - **Coordination**: ruv-swarm distributed agent coordination (25+ MCP tools, 4 topologies)
@@ -111,6 +113,42 @@ FORGE_Task_Routing:
     Pattern: "*models*|*domain*|*types*"
     Process: model-driven-architect + testing-validation-engineer
     Validation: bounded context definition + test scenarios
+    
+  GUI_Development:
+    Pattern: "*.html|*/templates/*|*/web/*"
+    Process: testing-validation-engineer (E2E Playwright tests) → implementation-specialist
+    Requirements: Browser automation tests in test/e2e/playwright/
+    Validation: npm run test:e2e must pass before commit
+```
+
+### E2E Testing with Playwright
+```yaml
+E2E_Testing_Requirements:
+  Location: test/e2e/playwright/
+  Documentation: test/e2e/playwright/README.md
+  
+  Running_Tests:
+    All_Tests: "cd test/e2e/playwright && npm run test:e2e"
+    Specific_Suite: "npm run test:e2e:badges"
+    Debug_Mode: "npm run test:e2e:debug"
+    With_Browser: "npm run test:e2e:headed"
+  
+  Test_Categories:
+    Navigation: badges.spec.ts - Badge counts and updates
+    Dashboard: metrics.spec.ts - Dashboard state validation  
+    Repositories: management.spec.ts - CRUD operations
+  
+  Writing_New_Tests:
+    Pattern: FORGE TDD - RED → GREEN → REFACTOR
+    File_Naming: feature-name.spec.ts
+    Selectors: Use data-testid and data-badge attributes
+    Organization: Group by feature in tests/ subdirectories
+  
+  Required_For:
+    - Any GUI template changes
+    - JavaScript functionality changes
+    - New interactive features
+    - Bug fixes affecting user interface
 ```
 
 ### Agent Selection Logic for Project Types (Enhanced with ruv-swarm)
