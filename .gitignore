@@ -81,3 +81,8 @@ postgres-data/
 redis-data/
 
 archive/
+# Playwright test artifacts
+test/e2e/playwright/test-results/
+test/e2e/playwright/playwright-report/
+test/e2e/playwright/.last-run.json
+
