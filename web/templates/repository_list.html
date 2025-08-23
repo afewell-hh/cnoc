@@ -22,7 +22,7 @@
                         <p>Manage Git repositories that contain your Hedgehog fabric configurations. Each repository can support multiple fabrics using different directories.</p>
                     </div>
 
-                    {{if .GitRepositories}}
+                    {{if gt (len .GitRepositories) 0}}
                     <div class="table-responsive">
                         <table class="table table-hover">
                             <thead>

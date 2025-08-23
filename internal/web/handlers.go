@@ -173,14 +173,9 @@ func (h *WebHandler) getComprehensiveStats(ctx context.Context) DashboardStats {
 		switchGroupCount = 1 // Minimum 1 group if switches exist
 	}
 	
-	// Calculate repository count - Git repositories are independent of fabrics
-	var repositoryCount int
-	if gitOpsService := h.serviceFactory.GetGitOpsRepositoryService(); gitOpsService != nil {
-		repoList, err := gitOpsService.ListRepositories(ctx, 1, 100)
-		if err == nil && repoList != nil {
-			repositoryCount = len(repoList.Items)
-		}
-	}
+	// TEMPORARY: Force repository count to 0 until GitOps service is configured without mock data
+	// TODO: Remove this when GitOps service returns real data instead of mock data
+	repositoryCount := 0
 	
 	// Return comprehensive statistics with ALL sidebar navigation fields populated
 	return DashboardStats{
@@ -1787,21 +1782,17 @@ func (h *WebHandler) HandleFabricDetail(w http.ResponseWriter, r *http.Request) 
 
 // HandleRepositoryList renders the repository list page
 func (h *WebHandler) HandleRepositoryList(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	
+	// TEMPORARY: Return empty repository list until GitOps service is configured without mock data
+	// TODO: Remove this when GitOps service returns real data instead of mock data
+	gitRepositories := []GitRepository{}
+	
 	data := TemplateData{
-		ActivePage: "repositories",
-		Stats:     h.getComprehensiveStats(r.Context()), // Use comprehensive statistics helper
-		GitRepositories: []GitRepository{
-			{
-				ID:                  "repo-1",
-				Name:                "Main Configuration Repository",
-				URL:                 "https://github.com/company/hedgehog-config",
-				ConnectionStatus:    "connected",
-				AuthType:            "token",
-				LastSyncTime:        "2025-08-23 09:45:00",
-				LastSyncAgo:         "1 hour ago",
-				FabricCount:         1,
-			},
-		},
+		ActivePage:      "repositories",
+		PageTitle:       "Repository Management",
+		Stats:           h.getComprehensiveStats(ctx),
+		GitRepositories: gitRepositories,
 	}
 
 	h.renderTemplate(w, "repository_list", data)
@@ -3506,8 +3497,7 @@ func (h *WebHandler) HandleAPIRepositoryList(w http.ResponseWriter, r *http.Requ
 		return
 	}
 	
-	// Use real GitOps repository service
-	ctx := r.Context()
+	// Parse pagination parameters 
 	page := 1
 	pageSize := 20
 	
@@ -3523,12 +3513,14 @@ func (h *WebHandler) HandleAPIRepositoryList(w http.ResponseWriter, r *http.Requ
 		}
 	}
 	
-	gitOpsService := h.serviceFactory.GetGitOpsRepositoryService()
-	result, err := gitOpsService.ListRepositories(ctx, page, pageSize)
-	if err != nil {
-		w.WriteHeader(http.StatusInternalServerError)
-		w.Write([]byte(fmt.Sprintf(`{"error": "Failed to list repositories", "message": "%s"}`, err.Error())))
-		return
+	// TEMPORARY: Return empty repository list until GitOps service is configured without mock data
+	// TODO: Remove this when GitOps service returns real data instead of mock data
+	result := map[string]interface{}{
+		"items":       []interface{}{},
+		"total_count": 0,
+		"page":        page,
+		"page_size":   pageSize,
+		"total_pages": 0,
 	}
 	
 	jsonData, _ := json.Marshal(result)
