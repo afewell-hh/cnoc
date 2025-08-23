@@ -17,7 +17,7 @@ func TestGitHubIssue10_TemplateContentValidation(t *testing.T) {
 	t.Run("Dashboard_Template_Static_Text_Only", func(t *testing.T) {
 		// Read the actual dashboard template file
 		templatePattern := "../../web/templates/dashboard.html"
-		tmpl, err := template.ParseFiles(templatePattern)
+		_, err := template.ParseFiles(templatePattern)
 		require.NoError(t, err, "Should parse dashboard template successfully")
 		
 		// Get template source content
@@ -176,70 +176,3 @@ func getTemplateSource(t *testing.T, templatePath string) string {
 	return content
 }
 
-func extractQuickAccessSection(templateContent string) string {
-	// Extract Quick Access Row section
-	startMarker := "<!-- Quick Access Row -->"
-	endMarker := "<!-- Recent Activity -->"
-	
-	startIndex := strings.Index(templateContent, startMarker)
-	if startIndex == -1 {
-		return templateContent // Return full content if marker not found
-	}
-	
-	endIndex := strings.Index(templateContent, endMarker)
-	if endIndex == -1 {
-		// If no end marker, go to end of template
-		return templateContent[startIndex:]
-	}
-	
-	return templateContent[startIndex:endIndex]
-}
-
-func extractStatisticsSection(templateContent string) string {
-	// Extract Statistics Row section
-	startMarker := "<!-- Statistics Row -->"
-	endMarker := "<!-- Quick Access Row -->"
-	
-	startIndex := strings.Index(templateContent, startMarker)
-	if startIndex == -1 {
-		return templateContent // Return full content if marker not found
-	}
-	
-	endIndex := strings.Index(templateContent, endMarker)
-	if endIndex == -1 {
-		// If no end marker, take reasonable chunk
-		endIndex = startIndex + 2000
-		if endIndex > len(templateContent) {
-			endIndex = len(templateContent)
-		}
-	}
-	
-	return templateContent[startIndex:endIndex]
-}
-
-func countMatches(content, pattern string) int {
-	// Simple pattern matching for Go template syntax
-	count := 0
-	searchText := content
-	
-	for {
-		index := strings.Index(searchText, "{{")
-		if index == -1 {
-			break
-		}
-		
-		endIndex := strings.Index(searchText[index:], "}}")
-		if endIndex == -1 {
-			break
-		}
-		
-		templateExpression := searchText[index:index+endIndex+2]
-		if strings.Contains(templateExpression, ".Stats.FabricCount") {
-			count++
-		}
-		
-		searchText = searchText[index+endIndex+2:]
-	}
-	
-	return count
-}

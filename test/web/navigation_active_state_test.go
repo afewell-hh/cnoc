@@ -162,7 +162,7 @@ func TestNavigationActiveState_ExactlyOneActiveLink(t *testing.T) {
 			t.Logf("Testing: %s", test.url)
 
 			// CRITICAL RED PHASE TEST: Only ONE navigation link should have "active" class
-			activeLinks := findActiveNavigationLinks(bodyStr)
+			activeLinks := extractActiveNavigationLinks(bodyStr)
 			activeLinkCount := len(activeLinks)
 			
 			// This test will FAIL if multiple links are active - demonstrates the bug
@@ -203,7 +203,7 @@ func TestNavigationActiveState_SpecificBugCases(t *testing.T) {
 		require.NoError(t, err)
 		bodyStr := string(body)
 
-		activeLinks := findActiveNavigationLinks(bodyStr)
+		activeLinks := extractActiveNavigationLinks(bodyStr)
 		activeLinkCount := len(activeLinks)
 
 		t.Logf("Testing Fabrics page for multiple active links bug...")
@@ -213,7 +213,7 @@ func TestNavigationActiveState_SpecificBugCases(t *testing.T) {
 		if activeLinkCount > 1 {
 			t.Logf("🔴 RED PHASE FAILURE (Expected): Multiple active links found!")
 			t.Logf("🔴 Issue confirmed: Fabrics page shows %d active links: %v", activeLinkCount, activeLinks)
-			if contains(activeLinks, "Fabrics") && contains(activeLinks, "VPCs") {
+			if containsSlice(activeLinks, "Fabrics") && containsSlice(activeLinks, "VPCs") {
 				t.Logf("🔴 SPECIFIC BUG CONFIRMED: Both 'Fabrics' and 'VPCs' are highlighted!")
 			}
 			showActiveLinksHTML(t, bodyStr)
@@ -240,7 +240,7 @@ func TestNavigationActiveState_SpecificBugCases(t *testing.T) {
 		require.NoError(t, err)
 		bodyStr := string(body)
 
-		activeLinks := findActiveNavigationLinks(bodyStr)
+		activeLinks := extractActiveNavigationLinks(bodyStr)
 		activeLinkCount := len(activeLinks)
 
 		t.Logf("Testing External Systems page for missing active links bug...")
@@ -271,14 +271,14 @@ func TestNavigationActiveState_SpecificBugCases(t *testing.T) {
 		require.NoError(t, err)
 		bodyStr := string(body)
 
-		activeLinks := findActiveNavigationLinks(bodyStr)
+		activeLinks := extractActiveNavigationLinks(bodyStr)
 		activeLinkCount := len(activeLinks)
 
 		t.Logf("Testing VPCs page for cross-highlighting bug...")
 		t.Logf("Active links found: %v (count: %d)", activeLinks, activeLinkCount)
 
 		// RED PHASE: Check for unintended cross-highlighting
-		if activeLinkCount > 1 || (activeLinkCount == 1 && !contains(activeLinks, "VPCs")) {
+		if activeLinkCount > 1 || (activeLinkCount == 1 && !containsSlice(activeLinks, "VPCs")) {
 			t.Logf("🔴 RED PHASE FAILURE (Expected): Incorrect active state!")
 			t.Logf("🔴 Issue: VPCs page shows unexpected active links: %v", activeLinks)
 			showActiveLinksHTML(t, bodyStr)
@@ -411,24 +411,6 @@ func TestNavigationActiveState_HTMLStructureValidation(t *testing.T) {
 	})
 }
 
-// Helper function to extract all active navigation links from HTML
-func findActiveNavigationLinks(html string) []string {
-	// Enhanced pattern to match navigation links with active class
-	// Pattern explanation: <a href="..." class="nav-link active"...>...link text...</a>
-	activePattern := regexp.MustCompile(`<a href="[^"]*" class="nav-link active"[^>]*>\s*<i[^>]*></i>\s*([^<\s][^<]*?)\s*(?:<span[^>]*>.*?</span>)?\s*</a>`)
-	matches := activePattern.FindAllStringSubmatch(html, -1)
-	
-	var activeLinks []string
-	for _, match := range matches {
-		// Extract the link text (group 1), clean up whitespace
-		linkText := strings.TrimSpace(match[1])
-		if linkText != "" {
-			activeLinks = append(activeLinks, linkText)
-		}
-	}
-	
-	return activeLinks
-}
 
 // Helper function to show detailed HTML analysis for debugging
 func showActiveLinksHTML(t *testing.T, html string) {
@@ -463,15 +445,6 @@ func showActiveLinksHTML(t *testing.T, html string) {
 	t.Logf("🔍 Summary: %d total nav links, %d active", len(allMatches), activeCount)
 }
 
-// Helper function to check if slice contains string
-func contains(slice []string, item string) bool {
-	for _, s := range slice {
-		if s == item {
-			return true
-		}
-	}
-	return false
-}
 
 // FORGE TDD COMPREHENSIVE EVIDENCE DOCUMENTATION
 //

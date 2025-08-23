@@ -128,20 +128,6 @@ func TestServerHealthAndTemplate(t *testing.T) {
 	t.Log("✅ Server health check passed")
 }
 
-// Helper functions
-func max(a, b int) int {
-	if a > b {
-		return a
-	}
-	return b
-}
-
-func min(a, b int) int {
-	if a < b {
-		return a
-	}
-	return b
-}
 
 // TestIssue10Evidence provides evidence that the issue is resolved
 func TestIssue10Evidence(t *testing.T) {

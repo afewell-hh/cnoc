@@ -137,34 +137,3 @@ func TestGitHubIssue10_DuplicateFabricCountResolution(t *testing.T) {
 	}
 }
 
-// Helper functions for section extraction
-func extractStatisticsSection(html string) string {
-	start := strings.Index(html, "<!-- Statistics Row -->")
-	if start == -1 {
-		return ""
-	}
-	
-	end := strings.Index(html[start:], "<!-- Quick Access Row -->")
-	if end == -1 {
-		return html[start:]
-	}
-	
-	return html[start : start+end]
-}
-
-func extractQuickAccessSection(html string) string {
-	start := strings.Index(html, "<!-- Quick Access Row -->")
-	if start == -1 {
-		return ""
-	}
-	
-	end := strings.Index(html[start:], "<!-- Recent Activity -->")
-	if end == -1 {
-		end = strings.Index(html[start:], "</div>")
-		if end == -1 {
-			return html[start:]
-		}
-	}
-	
-	return html[start : start+end]
-}

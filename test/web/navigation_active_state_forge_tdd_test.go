@@ -3,8 +3,6 @@ package web
 import (
 	"io"
 	"net/http"
-	"regexp"
-	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -127,7 +125,7 @@ func TestNavigationActiveState_FORGE_RedPhase_Demonstration(t *testing.T) {
 		if len(activeLinks) > 1 {
 			t.Logf("🔴 RED PHASE FAILURE (if bug existed): Multiple active links found!")
 			t.Logf("🔴 Expected failure: Both 'Fabrics' and 'VPCs' highlighted")
-			if contains(activeLinks, "Fabrics") && contains(activeLinks, "VPCs") {
+			if containsSlice(activeLinks, "Fabrics") && containsSlice(activeLinks, "VPCs") {
 				t.Logf("🔴 SPECIFIC BUG CONFIRMED: Fabrics+VPCs both active!")
 			}
 		} else {
@@ -298,29 +296,7 @@ func TestNavigationActiveState_FORGE_GreenPhase_Guidance(t *testing.T) {
 
 // Helper functions
 
-func extractActiveNavigationLinks(html string) []string {
-	activePattern := regexp.MustCompile(`<a href="[^"]*" class="nav-link active"[^>]*>\s*<i[^>]*></i>\s*([^<\s][^<]*?)\s*(?:<span[^>]*>.*?</span>)?\s*</a>`)
-	matches := activePattern.FindAllStringSubmatch(html, -1)
-	
-	var activeLinks []string
-	for _, match := range matches {
-		linkText := strings.TrimSpace(match[1])
-		if linkText != "" {
-			activeLinks = append(activeLinks, linkText)
-		}
-	}
-	
-	return activeLinks
-}
 
-func contains(slice []string, item string) bool {
-	for _, s := range slice {
-		if s == item {
-			return true
-		}
-	}
-	return false
-}
 
 func demoRedPhaseAssertion(t *testing.T, pageName string, actualActiveLinks []string, testDescription, failureMessage string) {
 	// This demonstrates what a RED phase assertion would look like if bugs existed

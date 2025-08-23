@@ -124,20 +124,3 @@ func TestTemplateConsistencyAcrossReboots(t *testing.T) {
 	t.Log("🎯 PROCESS: Template Change → Rebuild Server → Restart Server → Validate Live")
 }
 
-// extractQuickAccessSection extracts the Quick Access Cards section from template
-func extractQuickAccessSection(templateContent string) string {
-	startMarker := "<!-- Quick Access Row -->"
-	endMarker := "{{if .RecentActivity}}"
-	
-	startIndex := strings.Index(templateContent, startMarker)
-	if startIndex == -1 {
-		return templateContent
-	}
-	
-	endIndex := strings.Index(templateContent, endMarker)
-	if endIndex == -1 {
-		return templateContent[startIndex:]
-	}
-	
-	return templateContent[startIndex:endIndex]
-}

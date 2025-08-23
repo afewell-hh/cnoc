@@ -69,7 +69,7 @@ func TestNavigationActiveState_ComprehensiveEvidence(t *testing.T) {
 				route.routeName, evidence.ActiveLinkCount)
 		}
 		
-		if evidence.ActiveLinkCount == 1 && !contains(evidence.ActiveLinks, route.expectedActiveText) {
+		if evidence.ActiveLinkCount == 1 && !containsSlice(evidence.ActiveLinks, route.expectedActiveText) {
 			failureCount++
 			t.Logf("🔴 RED PHASE EVIDENCE: %s has wrong active link. Expected '%s', got %v", 
 				route.routeName, route.expectedActiveText, evidence.ActiveLinks)
@@ -115,8 +115,8 @@ func TestNavigationActiveState_SpecificIssueValidation(t *testing.T) {
 		t.Logf("   Active links found: %v (count: %d)", evidence.ActiveLinks, evidence.ActiveLinkCount)
 		
 		// Check for the specific issue: both Fabrics and VPCs highlighted
-		fabricsActive := contains(evidence.ActiveLinks, "Fabrics")
-		vpcsActive := contains(evidence.ActiveLinks, "VPCs")
+		fabricsActive := containsSlice(evidence.ActiveLinks, "Fabrics")
+		vpcsActive := containsSlice(evidence.ActiveLinks, "VPCs")
 		
 		if fabricsActive && vpcsActive {
 			t.Logf("🔴 CONFIRMED BUG: Both Fabrics and VPCs links are active!")
@@ -146,7 +146,7 @@ func TestNavigationActiveState_SpecificIssueValidation(t *testing.T) {
 		
 		if evidence.ActiveLinkCount == 0 {
 			t.Logf("🔴 CONFIRMED BUG: External Systems page has NO active navigation links!")
-		} else if evidence.ActiveLinkCount == 1 && contains(evidence.ActiveLinks, "External Systems") {
+		} else if evidence.ActiveLinkCount == 1 && containsSlice(evidence.ActiveLinks, "External Systems") {
 			t.Logf("✅ FIXED: External Systems page correctly shows External Systems link as active")
 		} else {
 			t.Logf("🔴 ISSUE: External Systems page has unexpected active links: %v", evidence.ActiveLinks)
@@ -261,20 +261,6 @@ func collectNavigationEvidence(t *testing.T, url, routeName, expectedActiveText 
 	}
 }
 
-func extractActiveNavigationLinks(html string) []string {
-	activePattern := regexp.MustCompile(`<a href="[^"]*" class="nav-link active"[^>]*>\s*<i[^>]*></i>\s*([^<\s][^<]*?)\s*(?:<span[^>]*>.*?</span>)?\s*</a>`)
-	matches := activePattern.FindAllStringSubmatch(html, -1)
-	
-	var activeLinks []string
-	for _, match := range matches {
-		linkText := strings.TrimSpace(match[1])
-		if linkText != "" {
-			activeLinks = append(activeLinks, linkText)
-		}
-	}
-	
-	return activeLinks
-}
 
 func extractAllNavigationLinks(html string) []NavigationLink {
 	allNavLinksPattern := regexp.MustCompile(`<a href="([^"]*)" class="nav-link([^"]*)"[^>]*>\s*<i[^>]*></i>\s*([^<\s][^<]*?)\s*(?:<span[^>]*>.*?</span>)?\s*</a>`)
@@ -365,14 +351,6 @@ func checkServer() bool {
 	return resp.StatusCode == 200
 }
 
-func contains(slice []string, item string) bool {
-	for _, s := range slice {
-		if s == item {
-			return true
-		}
-	}
-	return false
-}
 
 // FORGE TDD RED PHASE DOCUMENTATION
 //

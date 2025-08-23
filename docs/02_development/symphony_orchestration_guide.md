@@ -950,4 +950,350 @@ This enhanced Symphony Orchestration Guide provides complete implementation blue
 
 ---
 
+## 🏗️ 10. CNOC-Specific Implementation Guide
+
+### Critical Implementation Knowledge for All Agents
+
+**⚠️ MANDATORY READING**: This section contains essential CNOC project details that prevent regressions and ensure proper implementation. Every agent MUST understand these specifics before making any code changes.
+
+### 10.1 CNOC Project Architecture Overview
+
+```yaml
+CNOC_Architecture:
+  System_Type: "Go-based Cloud NetOps Command System"
+  Architecture: "Domain-Driven Design with Monolithic Deployment"
+  Frontend: "Server-rendered Go HTML templates with Bootstrap 5.3"
+  Backend: "Go 1.24 with Gorilla Mux router"
+  Database: "PostgreSQL 15 with Redis 7 caching"
+  Infrastructure: "Kubernetes (K3s) with GitOps"
+  
+  Key_Principles:
+    - "Never break existing functionality"
+    - "Test before and after ALL changes"
+    - "Understand complete data flow before modifications"
+    - "Use FORGE TDD methodology religiously"
+```
+
+### 10.2 Critical File Structure and Responsibilities
+
+```yaml
+CNOC_File_Structure:
+  Core_Backend_Files:
+    "/home/ubuntu/cc/cnoc/internal/web/handlers.go":
+      Purpose: "Main HTTP request handlers"
+      Critical_Patterns:
+        - "router.HandleFunc() route definitions"
+        - "Handler function implementations"
+        - "Template rendering calls"
+      Regression_Risk: "VERY HIGH - Contains all web endpoints"
+      
+    "/home/ubuntu/cc/cnoc/cmd/cnoc/main.go":
+      Purpose: "Application entry point and server startup"
+      Critical_Functions: ["main()", "server initialization"]
+      Build_Command: "go build -o cnoc-server ./cmd/cnoc"
+      
+  Frontend_Template_Files:
+    "/home/ubuntu/cc/cnoc/web/templates/*.html":
+      Purpose: "Go HTML templates for UI rendering"
+      Critical_Files:
+        - "base.html, base_with_sidebar.html: Layout templates"
+        - "repository_list.html: Git repository management UI"
+        - "dashboard.html: Main dashboard interface"
+      Template_System: "Go html/template with Bootstrap 5.3"
+      
+    "/home/ubuntu/cc/cnoc/web/templates/crds/*.html":
+      Purpose: "Kubernetes CRD-specific templates"
+      Auto_Loading: "Dynamically loaded at startup"
+      
+  Configuration_Files:
+    "/home/ubuntu/cc/cnoc/.env":
+      Purpose: "Environment variables and secrets"
+      Critical_Variables: ["GITHUB_TOKEN", "DATABASE_URL"]
+      Security: "Never commit secrets to git"
+      
+  Test_Files:
+    "/home/ubuntu/cc/cnoc/test/web/*_test.go":
+      Purpose: "Web interface testing"
+      Test_Types: ["Unit tests", "Integration tests", "E2E tests"]
+      Critical_Files: 
+        - "git_repository_*_test.go: Repository functionality tests"
+        - "test_utilities.go: Shared test functions"
+```
+
+### 10.3 MANDATORY Pre-Change Investigation Protocol
+
+```bash
+# STEP 1: Always research existing functionality FIRST
+INVESTIGATION_COMMANDS:
+  # Find all references to functionality you're modifying
+  grep -r "HandleRepositoryAdd" .
+  grep -r "repositories/add" .
+  grep -r "POST.*repositories" .
+  
+  # Test current behavior before changes
+  curl -X GET http://localhost:8080/repositories
+  curl -X POST -d "test=data" http://localhost:8080/repositories/add
+  
+  # Check for related tests
+  find . -name "*test*.go" -exec grep -l "repository" {} \;
+  
+  # Verify template dependencies
+  grep -r "repositories/add" web/templates/
+```
+
+### 10.4 Critical Handler Pattern Understanding
+
+```go
+// MANDATORY PATTERN: Every web endpoint needs THREE components
+CNOC_Handler_Pattern:
+  1_Route_Registration:
+    Location: "handlers.go router setup section"
+    Pattern: 'router.HandleFunc("/path", h.withMetrics(h.HandlerName)).Methods("METHOD")'
+    Example: 'router.HandleFunc("/repositories/add", h.withMetrics(h.HandleRepositoryAdd)).Methods("POST")'
+    
+  2_Handler_Function:
+    Location: "handlers.go handler functions section"  
+    Pattern: "func (h *WebHandler) HandlerName(w http.ResponseWriter, r *http.Request)"
+    Requirements: ["Parse request", "Validate input", "Process business logic", "Return response"]
+    
+  3_Template_Integration:
+    Location: "web/templates/*.html"
+    Pattern: 'action="/path" method="POST"'
+    Validation: "Form action MUST match route registration"
+
+// EXAMPLE: Repository Handler (NEVER delete without replacement)
+func (h *WebHandler) HandleRepositoryAdd(w http.ResponseWriter, r *http.Request) {
+    // Parse form data
+    err := r.ParseForm()
+    if err != nil {
+        http.Error(w, "Failed to parse form data", http.StatusBadRequest)
+        return
+    }
+    
+    // Extract and validate fields
+    name := r.FormValue("name")
+    if name == "" {
+        http.Error(w, "Name is required", http.StatusBadRequest)
+        return
+    }
+    
+    // Process business logic
+    log.Printf("Creating repository: name=%s", name)
+    
+    // Redirect or render response
+    http.Redirect(w, r, "/repositories", http.StatusSeeOther)
+}
+```
+
+### 10.5 Build and Test Procedures
+
+```bash
+# MANDATORY build and test sequence for ALL changes
+CNOC_Build_Test_Sequence:
+  
+  # 1. Clean build test
+  go clean -cache
+  go mod tidy
+  go build -o cnoc-server ./cmd/cnoc
+  
+  # 2. Run existing tests to ensure no regressions
+  go test ./test/web/... -v
+  go test ./internal/... -v
+  
+  # 3. Start server for integration testing
+  ./cnoc-server > server.log 2>&1 &
+  SERVER_PID=$!
+  
+  # 4. Test critical endpoints
+  sleep 3  # Allow server startup
+  
+  # Test repository functionality (CRITICAL - this was broken)
+  curl -s http://localhost:8080/repositories | grep -q "Add Repository" || echo "ERROR: Repository page broken"
+  
+  curl -X POST -d "name=Test&url=https://github.com/test/test.git&auth_type=token&credentials=test&default_branch=main" \
+       -H "Content-Type: application/x-www-form-urlencoded" \
+       -w "HTTP Status: %{http_code}\n" \
+       http://localhost:8080/repositories/add
+  
+  # 5. Clean shutdown
+  kill $SERVER_PID
+  
+  # 6. Check server logs for errors
+  tail -20 server.log | grep -i error || echo "No errors in server log"
+```
+
+### 10.6 Regression Prevention Checklist
+
+```yaml
+BEFORE_ANY_CODE_CHANGES:
+  Research_Phase:
+    □ Read complete function/file you're modifying
+    □ Search for all references to functionality
+    □ Test current behavior manually
+    □ Run existing tests to establish baseline
+    □ Understand complete data flow (frontend → backend → database)
+  
+  Planning_Phase:
+    □ Write failing test for new functionality
+    □ Identify what existing functionality to preserve
+    □ Plan minimal, incremental changes
+    □ Document expected behavior changes
+  
+  Implementation_Phase:
+    □ Never delete working handlers without replacement
+    □ Never modify routes without updating corresponding handlers
+    □ Never change template forms without updating backend
+    □ Make ONE small change at a time
+  
+  Validation_Phase:
+    □ Build successfully (go build -o cnoc-server ./cmd/cnoc)
+    □ All existing tests pass
+    □ New functionality tests pass
+    □ Manual testing of affected features
+    □ Server logs show no new errors
+
+POST_CHANGE_VALIDATION:
+  Mandatory_Tests:
+    □ Repository page loads: curl http://localhost:8080/repositories
+    □ Repository form submits: curl -X POST http://localhost:8080/repositories/add
+    □ Dashboard loads: curl http://localhost:8080/dashboard  
+    □ CRD pages load: curl http://localhost:8080/crds
+    □ All navigation links work
+  
+  Error_Indicators:
+    ❌ HTTP 404: Missing route registration
+    ❌ HTTP 405: Wrong HTTP method
+    ❌ HTTP 500: Handler function error
+    ❌ Build failure: Syntax or import errors
+    ❌ Template errors: Missing template files or syntax
+```
+
+### 10.7 Common Mistake Patterns and Solutions
+
+```yaml
+COMMON_MISTAKES:
+  Mistake_1_Deleting_Working_Handlers:
+    What_Happened: "Agent removed HandleRepositoryAdd function and route"
+    Impact: "404 errors on form submission"
+    Prevention: "Always test endpoints before and after changes"
+    Solution: "Restore missing handler function and route registration"
+    
+  Mistake_2_Route_Handler_Mismatch:
+    What_Happened: "Route points to non-existent handler function"
+    Impact: "500 internal server errors"
+    Prevention: "Grep for handler function before adding routes"
+    Solution: "Implement missing handler or fix route name"
+    
+  Mistake_3_Template_Backend_Disconnect:
+    What_Happened: "Form action points to removed endpoint"
+    Impact: "Form submission fails"
+    Prevention: "Check templates when modifying handlers"
+    Solution: "Update template or restore endpoint"
+    
+  Mistake_4_Incomplete_Testing:
+    What_Happened: "Changes work in isolation but break integration"
+    Impact: "System regressions"
+    Prevention: "Always run full test suite and manual testing"
+    Solution: "Implement comprehensive testing strategy"
+
+SOLUTION_PATTERNS:
+  Handler_Restoration_Template:
+    # When you accidentally delete a handler:
+    1. Check git history: git log --oneline -- internal/web/handlers.go
+    2. Find the deleted function: git show HEAD~1:internal/web/handlers.go | grep -A 20 "func.*HandleRepositoryAdd"
+    3. Restore function with proper error handling
+    4. Add route registration: router.HandleFunc("/repositories/add", h.withMetrics(h.HandleRepositoryAdd)).Methods("POST")
+    5. Test functionality: curl -X POST http://localhost:8080/repositories/add
+```
+
+### 10.8 FORGE Quality Gates for CNOC
+
+```yaml
+CNOC_Quality_Gates:
+  Code_Quality_Gate:
+    Build_Success: "go build -o cnoc-server ./cmd/cnoc"
+    Test_Passage: "go test ./... passes 100%"
+    No_Regressions: "All existing functionality preserved"
+    
+  Functionality_Gate:
+    Web_Interface: "All pages load without errors"
+    Form_Submission: "All forms submit successfully"  
+    Navigation: "All navigation links work"
+    API_Endpoints: "All API endpoints respond correctly"
+    
+  Integration_Gate:
+    Template_Rendering: "All templates render without errors"
+    Database_Connection: "Database operations succeed"
+    Error_Handling: "Proper error responses for invalid input"
+    Logging: "Appropriate log messages for debugging"
+    
+  Security_Gate:
+    Input_Validation: "All user input properly validated"
+    Error_Messages: "No sensitive information exposed"
+    Authentication: "Security mechanisms intact"
+    Environment_Variables: "Secrets properly managed"
+```
+
+### 10.9 Emergency Recovery Procedures
+
+```bash
+# When you break something (immediate recovery steps)
+EMERGENCY_RECOVERY:
+  
+  # 1. Immediate assessment
+  git status  # Check what files were modified
+  git diff    # See exact changes made
+  
+  # 2. Quick rollback if needed
+  git checkout -- internal/web/handlers.go  # Rollback specific file
+  git reset --hard HEAD~1                   # Rollback last commit (DANGEROUS)
+  
+  # 3. Targeted fix approach
+  # Find what functionality is broken
+  curl -w "HTTP Status: %{http_code}\n" http://localhost:8080/repositories
+  
+  # Check server logs for specific errors
+  tail -50 server.log | grep -i error
+  
+  # 4. Systematic restoration
+  # Use this guide's patterns to restore missing functionality
+  # Test each fix immediately
+  # Document what was broken and how it was fixed
+```
+
+### 10.10 CNOC-Specific Testing Strategy
+
+```yaml
+CNOC_Testing_Hierarchy:
+  Unit_Tests:
+    Focus: "Individual function behavior"
+    Location: "test/web/*_test.go"
+    Command: "go test ./test/web/... -v"
+    Coverage_Target: ">90% for handlers"
+    
+  Integration_Tests:
+    Focus: "Handler + template + routing integration" 
+    Location: "test/web/*integration_test.go"
+    Command: "go test ./test/web/... -tags=integration"
+    Coverage_Target: ">80% of user workflows"
+    
+  E2E_Tests:
+    Focus: "Complete user workflows with state validation"
+    Location: "test/e2e/*_test.go" 
+    Command: "go test ./test/e2e/... -tags=e2e"
+    Coverage_Target: "100% of critical user paths"
+    
+  Manual_Testing:
+    Focus: "Real browser testing of UI functionality"
+    Procedure: "Start server, test in browser, check all forms/links"
+    Documentation: "Record test scenarios and results"
+    Frequency: "After every significant change"
+```
+
+---
+
+**🚨 CRITICAL REMINDER**: Every agent working on CNOC MUST follow these guidelines to prevent regressions. Quality is non-negotiable in FORGE methodology. When in doubt, preserve existing functionality and ask for guidance rather than deleting working code.
+
+---
+
 This enhanced Symphony Orchestration Guide ensures that the AGTF-integrated FORGE framework operates as a competitive excellence ensemble, with each specialist team driving mutual improvement while maintaining perfect coordination, sustainable motivation, and guaranteed convergence to production-ready solutions.

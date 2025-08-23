@@ -356,7 +356,10 @@ type GitRepository struct {
 	ConnectionStatus    string
 	LastValidated       *time.Time
 	LastValidatedAgo    string
-	AuthenticationType  string
+	AuthType            string    // Template expects .AuthType
+	LastSyncTime        string    // Template expects .LastSyncTime
+	LastSyncAgo         string    // Template expects .LastSyncAgo
+	FabricCount         int       // Template expects .FabricCount
 }
 
 // Switch represents a network switch
@@ -1229,6 +1232,7 @@ func (h *WebHandler) RegisterRoutes(router *mux.Router) {
 	router.HandleFunc("/fabrics/{id}", h.withMetrics(h.HandleFabricDetail)).Methods("GET")
 	router.HandleFunc("/repositories", h.withMetrics(h.HandleRepositoryList)).Methods("GET")
 	router.HandleFunc("/repositories/{id}", h.withMetrics(h.HandleRepositoryDetail)).Methods("GET")
+	router.HandleFunc("/repositories/add", h.withMetrics(h.HandleRepositoryAdd)).Methods("POST")
 	router.HandleFunc("/crds", h.withMetrics(h.HandleCRDList)).Methods("GET")
 	router.HandleFunc("/crds/vpcs", h.withMetrics(h.HandleVPCList)).Methods("GET")
 	router.HandleFunc("/crds/connections", h.withMetrics(h.HandleConnectionList)).Methods("GET")
@@ -1628,7 +1632,10 @@ func (h *WebHandler) HandleFabricDetail(w http.ResponseWriter, r *http.Request) 
 		ConnectionStatus:    "connected",
 		LastValidated:       &lastValidated,
 		LastValidatedAgo:    "30 minutes ago",
-		AuthenticationType:  "personal_access_token",
+		AuthType:            "token",
+		LastSyncTime:        "2025-08-23 10:15:00",
+		LastSyncAgo:         "30 minutes ago",
+		FabricCount:         2,
 	}
 
 	fabric := &Fabric{
@@ -1789,7 +1796,10 @@ func (h *WebHandler) HandleRepositoryList(w http.ResponseWriter, r *http.Request
 				Name:                "Main Configuration Repository",
 				URL:                 "https://github.com/company/hedgehog-config",
 				ConnectionStatus:    "connected",
-				AuthenticationType:  "token",
+				AuthType:            "token",
+				LastSyncTime:        "2025-08-23 09:45:00",
+				LastSyncAgo:         "1 hour ago",
+				FabricCount:         1,
 			},
 		},
 	}
@@ -1808,6 +1818,49 @@ func (h *WebHandler) HandleRepositoryDetail(w http.ResponseWriter, r *http.Reque
 	}
 
 	h.renderTemplate(w, "repository_detail", data)
+}
+
+// HandleRepositoryAdd handles POST /repositories/add
+func (h *WebHandler) HandleRepositoryAdd(w http.ResponseWriter, r *http.Request) {
+	// Parse form data
+	err := r.ParseForm()
+	if err != nil {
+		http.Error(w, "Failed to parse form data", http.StatusBadRequest)
+		return
+	}
+
+	// Extract form fields
+	name := r.FormValue("name")
+	url := r.FormValue("url")
+	authType := r.FormValue("auth_type")
+	credentials := r.FormValue("credentials")
+	defaultBranch := r.FormValue("default_branch")
+
+	// Validate required fields
+	if name == "" || url == "" || authType == "" {
+		http.Error(w, "Name, URL, and authentication type are required", http.StatusBadRequest)
+		return
+	}
+
+	// Set default branch if not provided
+	if defaultBranch == "" {
+		defaultBranch = "main"
+	}
+
+	// Log repository creation for debugging
+	log.Printf("Creating repository: name=%s, url=%s, auth_type=%s, default_branch=%s", 
+		name, url, authType, defaultBranch)
+	log.Printf("Credentials provided: %v", credentials != "")
+
+	// TODO: In a real implementation, you would:
+	// 1. Validate the repository URL and credentials
+	// 2. Encrypt and store credentials securely (AES-256-GCM)
+	// 3. Create repository record in database
+	// 4. Test repository connection
+	// 5. Set up GitOps sync configuration
+
+	// For now, redirect back to repositories page with success
+	http.Redirect(w, r, "/repositories", http.StatusSeeOther)
 }
 
 // HandleCRDList renders the CRD list page

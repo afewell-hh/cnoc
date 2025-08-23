@@ -13,7 +13,6 @@ import (
 	"github.com/gorilla/mux"
 	"github.com/hedgehog/cnoc/internal/web"
 	"github.com/hedgehog/cnoc/internal/monitoring"
-	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
@@ -394,10 +393,3 @@ func extractPageElements(html string) []string {
 	return elements
 }
 
-// min helper function
-func min(a, b int) int {
-	if a < b {
-		return a
-	}
-	return b
-}

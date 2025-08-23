@@ -874,6 +874,16 @@ func hasAssociatedLabel(input, form string) bool {
 	return false
 }
 
+// contains checks if a slice contains an item
+func contains(slice []string, item string) bool {
+	for _, s := range slice {
+		if s == item {
+			return true
+		}
+	}
+	return false
+}
+
 func extractFocusableElements(html string) []string {
 	patterns := []string{
 		`<button[^>]*>`,

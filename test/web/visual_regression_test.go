@@ -214,8 +214,8 @@ func testCSSLayoutConsistency(t *testing.T) {
 			}
 			
 			for _, class := range coreCSSClasses {
-				refHasClass := contains(referenceCSSClasses, class)
-				currHasClass := contains(currentCSSClasses, class)
+				refHasClass := containsSubstring(referenceCSSClasses, class)
+				currHasClass := containsSubstring(currentCSSClasses, class)
 				
 				if refHasClass {
 					assert.True(t, currHasClass, 
@@ -597,8 +597,8 @@ func hashString(input string) string {
 	return hex.EncodeToString(hash[:])
 }
 
-// contains checks if a string slice contains a specific string
-func contains(slice []string, item string) bool {
+// containsSubstring checks if any item in slice contains the given substring
+func containsSubstring(slice []string, item string) bool {
 	for _, s := range slice {
 		if strings.Contains(s, item) {
 			return true
@@ -606,3 +606,4 @@ func contains(slice []string, item string) bool {
 	}
 	return false
 }
+
