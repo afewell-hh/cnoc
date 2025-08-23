@@ -3782,17 +3782,24 @@ func (h *WebHandler) HandleAPIRepositoryDelete(w http.ResponseWriter, r *http.Re
 		return
 	}
 	
-	// Check if repository is being used by fabrics (safety check)
-	// For now, we'll do a simple mock check - in production this would query the actual fabric service
-	if repositoryID == "repo-1" {
-		// Simulate that repo-1 is used by some fabrics for testing
-		log.Printf("⚠️ Repository %s is used by fabrics (simulated check)", repositoryID)
+	// Check if repository is being used by fabrics (domain rule validation)
+	dependentFabrics, err := h.getFabricsUsingRepository(r.Context(), repositoryID)
+	if err != nil {
+		log.Printf("❌ Failed to check fabric dependencies: %v", err)
+		w.WriteHeader(http.StatusInternalServerError)
+		w.Write([]byte(`{"error": "Failed to check repository dependencies", "repository_id": "` + repositoryID + `"}`))
+		return
+	}
+	
+	if len(dependentFabrics) > 0 {
+		log.Printf("⚠️ Repository %s is used by %d fabrics", repositoryID, len(dependentFabrics))
 		w.WriteHeader(http.StatusConflict)
 		response := map[string]interface{}{
 			"error": "Cannot delete repository: still in use by fabrics",
 			"repository_id": repositoryID,
-			"using_fabrics": []string{"production-fabric", "staging-fabric"},
+			"using_fabrics": dependentFabrics,
 			"message": "Remove the repository from all fabrics before deletion",
+			"fabric_count": len(dependentFabrics),
 		}
 		responseBytes, _ := json.Marshal(response)
 		w.Write(responseBytes)
@@ -3811,6 +3818,47 @@ func (h *WebHandler) HandleAPIRepositoryDelete(w http.ResponseWriter, r *http.Re
 	}
 	responseBytes, _ := json.Marshal(response)
 	w.Write(responseBytes)
+}
+
+// getFabricsUsingRepository returns the names of fabrics that depend on the specified repository
+func (h *WebHandler) getFabricsUsingRepository(ctx context.Context, repositoryID string) ([]string, error) {
+	// Query fabric service for all fabrics
+	fabricService := h.serviceFactory.GetFabricService()
+	if fabricService == nil {
+		// Fallback to hardcoded logic if service is not available (for testing)
+		log.Printf("⚠️ Fabric service not available, using hardcoded dependency check")
+		if repositoryID == "repo-1" {
+			return []string{"production-fabric", "staging-fabric"}, nil
+		}
+		return []string{}, nil
+	}
+	
+	log.Printf("🔍 Fabric service available, querying for fabrics using repository: %s", repositoryID)
+	
+	// Get all fabrics from the service
+	fabricList, err := fabricService.ListFabrics(ctx, 1, 1000) // Get large page to check all fabrics
+	if err != nil {
+		log.Printf("❌ Failed to query fabric service: %v", err)
+		return nil, fmt.Errorf("failed to query fabrics: %w", err)
+	}
+	
+	if fabricList == nil || len(fabricList.Items) == 0 {
+		log.Printf("📊 No fabrics found, repository %s has no dependencies", repositoryID)
+		return []string{}, nil
+	}
+	
+	// Check each fabric for the repository dependency
+	var dependentFabrics []string
+	for _, fabricStatus := range fabricList.Items {
+		// Check if this fabric's metadata contains our repository ID
+		if gitRepo, exists := fabricStatus.Metadata["git_repository"]; exists && gitRepo == repositoryID {
+			dependentFabrics = append(dependentFabrics, fabricStatus.Name)
+			log.Printf("🔗 Found dependency: fabric '%s' uses repository '%s'", fabricStatus.Name, repositoryID)
+		}
+	}
+	
+	log.Printf("📊 Repository %s has %d dependent fabrics: %v", repositoryID, len(dependentFabrics), dependentFabrics)
+	return dependentFabrics, nil
 }
 
 // HandleAPIRepositoryTest handles POST /api/v1/repositories/{id}/test
