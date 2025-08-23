@@ -140,11 +140,11 @@ function testConnection(repoId, button) {
             button.disabled = false;
             button.innerHTML = originalHTML;
         } else {
-            if (response.success) {
-                showNotification('Connection successful!', 'success');
+            if (response.status === 'success') {
+                showNotification('Connection test successful!', 'success');
                 updateConnectionStatus(repoId, 'connected');
             } else {
-                showNotification('Connection failed: ' + (response.error || 'Unknown error'), 'danger');
+                showNotification('Connection failed: ' + (response.message || response.error || 'Unknown error'), 'danger');
                 updateConnectionStatus(repoId, 'failed');
             }
             button.disabled = false;

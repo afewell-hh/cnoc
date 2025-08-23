@@ -98,19 +98,33 @@
                                         <span class="badge bg-info">{{.FabricCount}} fabrics</span>
                                     </td>
                                     <td>
-                                        <div class="btn-group btn-group-sm" role="group">
+                                        <div class="btn-group btn-group-sm" role="group" aria-label="Repository actions for {{.Name}}">
                                             <button class="btn btn-primary btn-test-connection" 
                                                     data-repository-id="{{.ID}}"
-                                                    title="Test Connection">
+                                                    data-bs-toggle="tooltip" 
+                                                    data-bs-placement="top"
+                                                    title="Test repository connection"
+                                                    aria-label="Test connection to repository {{.Name}}">
                                                 <i class="mdi mdi-connection"></i>
+                                                <span class="d-none d-lg-inline ms-1">Test</span>
                                             </button>
-                                            <a href="/repositories/{{.ID}}/edit" class="btn btn-warning" title="Edit">
+                                            <a href="/repositories/{{.ID}}/edit" 
+                                               class="btn btn-warning" 
+                                               data-bs-toggle="tooltip" 
+                                               data-bs-placement="top"
+                                               title="Edit repository settings"
+                                               aria-label="Edit repository {{.Name}}">
                                                 <i class="mdi mdi-pencil"></i>
+                                                <span class="d-none d-lg-inline ms-1">Edit</span>
                                             </a>
                                             <button class="btn btn-danger" 
                                                     onclick="deleteRepository('{{.ID}}')"
-                                                    title="Delete">
+                                                    data-bs-toggle="tooltip" 
+                                                    data-bs-placement="top"
+                                                    title="Delete repository (affects all fabrics using it)"
+                                                    aria-label="Delete repository {{.Name}}">
                                                 <i class="mdi mdi-delete"></i>
+                                                <span class="d-none d-lg-inline ms-1">Delete</span>
                                             </button>
                                         </div>
                                     </td>
@@ -242,15 +256,38 @@
 {{define "repository_list_scripts"}}
 <script>
 function deleteRepository(repositoryId) {
-    if (confirm('This will affect all fabrics using this repository. Continue?')) {
+    const confirmMessage = 'Are you sure you want to delete this repository?\n\n' +
+                          'This action will:\n' +
+                          '• Remove the repository permanently\n' +
+                          '• Affect all fabrics currently using this repository\n' +
+                          '• Cannot be undone\n\n' +
+                          'Type "DELETE" to confirm:';
+    
+    const userInput = prompt(confirmMessage);
+    if (userInput === 'DELETE') {
+        // Show loading indicator
+        showNotification('Deleting repository...', 'info');
+        
         makeAjaxRequest(`/api/v1/repositories/${repositoryId}`, 'DELETE', null, function(err, response) {
             if (err) {
-                showNotification('Failed to delete repository: ' + err.message, 'danger');
+                if (err.message && err.message.includes('not implemented')) {
+                    showNotification('Delete functionality is currently being developed. Please check back soon.', 'warning');
+                } else {
+                    showNotification('Failed to delete repository: ' + err.message, 'danger');
+                }
+            } else if (response && response.error) {
+                if (response.error.includes('not implemented')) {
+                    showNotification('Delete functionality is currently being developed. Please check back soon.', 'warning');
+                } else {
+                    showNotification('Failed to delete repository: ' + response.error, 'danger');
+                }
             } else {
                 showNotification('Repository deleted successfully', 'success');
                 setTimeout(() => location.reload(), 1000);
             }
         });
+    } else if (userInput !== null) {
+        showNotification('Repository deletion cancelled. You must type "DELETE" to confirm.', 'info');
     }
 }
 
@@ -274,6 +311,10 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     }
+    
+    // Initialize Bootstrap tooltips for action buttons
+    const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+    const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl));
     
     // Test repository connection buttons - using global testConnection function
     // This is handled by the global cnoc.js initialization
