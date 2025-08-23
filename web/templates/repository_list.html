@@ -18,8 +18,8 @@
                 </div>
                 <div class="card-body">
                     <div class="alert alert-info mb-3">
-                        <h5><i class="mdi mdi-information"></i> GitOps Repositories</h5>
-                        <p>Manage Git repositories that contain your Hedgehog fabric configurations. Each repository can support multiple fabrics using different directories.</p>
+                        <h5><i class="mdi mdi-information"></i> Git Repositories</h5>
+                        <p>Manage Git repositories with authentication credentials. Each repository can be referenced by multiple fabrics, with each fabric specifying its own directory path within the repository.</p>
                     </div>
 
                     {{if gt (len .GitRepositories) 0}}
@@ -155,7 +155,7 @@
                     {{else}}
                     <div class="alert alert-info">
                         <h5><i class="mdi mdi-information"></i> No Git Repositories Configured</h5>
-                        <p>Get started by adding your first GitOps repository containing Hedgehog fabric configurations.</p>
+                        <p>Get started by adding your first Git repository with authentication credentials. Fabrics will reference these repositories and specify their configuration directories.</p>
                         <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addRepositoryModal">
                             <i class="mdi mdi-plus"></i> Add Your First Repository
                         </button>

@@ -1785,9 +1785,21 @@ func (h *WebHandler) HandleFabricDetail(w http.ResponseWriter, r *http.Request) 
 func (h *WebHandler) HandleRepositoryList(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	
-	// TEMPORARY: Return empty repository list until GitOps service is configured without mock data
-	// TODO: Remove this when GitOps service returns real data instead of mock data
-	gitRepositories := []GitRepository{}
+	// TEMPORARY: Return sample repository data for testing
+	// TODO: Replace with actual GitOps service data when available
+	gitRepositories := []GitRepository{
+		{
+			ID:               "repo-1",
+			Name:             "GitOps Test Repository",
+			URL:              "https://github.com/afewell-hh/gitops-test-1.git",
+			Description:      "Primary GitOps repository for CNOC testing",
+			ConnectionStatus: "connected",
+			AuthType:         "token",
+			LastSyncTime:     "2025-08-23 10:15:00",
+			LastSyncAgo:      "30 minutes ago",
+			FabricCount:      0, // Will update when fabrics are added
+		},
+	}
 	
 	data := TemplateData{
 		ActivePage:      "repositories",
@@ -1856,7 +1868,7 @@ func (h *WebHandler) HandleRepositoryAdd(w http.ResponseWriter, r *http.Request)
 		ID:                  fmt.Sprintf("repo-%d", time.Now().Unix()),
 		Name:                name,
 		URL:                 url,
-		AuthenticationType:  authType,
+		AuthType:           authType,
 		ConnectionStatus:    "pending",
 		Description:         fmt.Sprintf("Repository added via GUI: %s", name),
 		LastValidated:       nil,
@@ -3058,7 +3070,8 @@ func (h *WebHandler) renderTemplate(w http.ResponseWriter, name string, data Tem
 	if name == "dashboard" || name == "crd_metadata" || strings.Contains(name, "_list") || strings.Contains(name, "vpc") || strings.Contains(name, "connection") || 
 	   strings.Contains(name, "server") || strings.Contains(name, "switch") || strings.Contains(name, "external") ||
 	   strings.Contains(name, "ipv4") || strings.Contains(name, "vlan") || strings.Contains(name, "attachment") ||
-	   strings.Contains(name, "peering") || strings.Contains(name, "namespace") {
+	   strings.Contains(name, "peering") || strings.Contains(name, "namespace") || strings.Contains(name, "repository") ||
+	   strings.Contains(name, "fabric") {
 		baseTemplate = "base_with_sidebar.html"
 		log.Printf("📊 Using sidebar template for %s", name)
 	}

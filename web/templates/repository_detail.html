@@ -1,0 +1,131 @@
+{{define "repository_detail_title"}}Repository Details{{end}}
+
+{{define "content"}}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h3><i class="mdi mdi-git"></i> Repository Details</h3>
+                    <div>
+                        <a href="/repositories/{{.Data}}/edit" class="btn btn-warning">
+                            <i class="mdi mdi-pencil"></i> Edit Repository
+                        </a>
+                        <a href="/repositories" class="btn btn-secondary ms-2">
+                            <i class="mdi mdi-arrow-left"></i> Back to Repositories
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <h5><i class="mdi mdi-information"></i> Repository Details</h5>
+                        <p>This page will show detailed information about repository <strong>{{.Data}}</strong> including connection status, fabric usage, and management options.</p>
+                        <p><em>Note: This is a placeholder implementation. Full repository detail functionality is being developed.</em></p>
+                    </div>
+
+                    <!-- Placeholder content - will be replaced with real repository data -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card border-primary">
+                                <div class="card-header">
+                                    <h5><i class="mdi mdi-source-repository"></i> Repository Information</h5>
+                                </div>
+                                <div class="card-body">
+                                    <dl class="row">
+                                        <dt class="col-sm-4">Repository ID:</dt>
+                                        <dd class="col-sm-8"><code>{{.Data}}</code></dd>
+                                        
+                                        <dt class="col-sm-4">Name:</dt>
+                                        <dd class="col-sm-8">CNOC GitOps Repository</dd>
+                                        
+                                        <dt class="col-sm-4">URL:</dt>
+                                        <dd class="col-sm-8"><code>https://github.com/afewell-hh/gitops-test-1.git</code></dd>
+                                        
+                                        <dt class="col-sm-4">Auth Type:</dt>
+                                        <dd class="col-sm-8"><span class="badge bg-primary"><i class="mdi mdi-key"></i> Token</span></dd>
+                                        
+                                        <dt class="col-sm-4">Default Branch:</dt>
+                                        <dd class="col-sm-8"><code>main</code></dd>
+                                    </dl>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="card border-success">
+                                <div class="card-header">
+                                    <h5><i class="mdi mdi-check-circle"></i> Connection Status</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center mb-3">
+                                        <span class="badge bg-success me-2">
+                                            <i class="mdi mdi-check-circle"></i> Connected
+                                        </span>
+                                        <span>Repository accessible</span>
+                                    </div>
+                                    
+                                    <dl class="row mb-0">
+                                        <dt class="col-sm-5">Last Tested:</dt>
+                                        <dd class="col-sm-7">30 minutes ago</dd>
+                                        
+                                        <dt class="col-sm-5">Fabrics Using:</dt>
+                                        <dd class="col-sm-7">0 fabrics</dd>
+                                    </dl>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="card border-info">
+                                <div class="card-header">
+                                    <h5><i class="mdi mdi-cog"></i> Repository Actions</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="btn-group" role="group">
+                                        <button class="btn btn-primary" onclick="testRepositoryConnection('{{.Data}}')">
+                                            <i class="mdi mdi-connection"></i> Test Connection
+                                        </button>
+                                        <button class="btn btn-info" onclick="listRepositoryContents('{{.Data}}')">
+                                            <i class="mdi mdi-folder"></i> Browse Contents
+                                        </button>
+                                        <a href="/repositories/{{.Data}}/edit" class="btn btn-warning">
+                                            <i class="mdi mdi-pencil"></i> Edit Settings
+                                        </a>
+                                        <button class="btn btn-danger" onclick="deleteRepository('{{.Data}}')">
+                                            <i class="mdi mdi-delete"></i> Delete
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{{end}}
+
+{{define "scripts"}}
+<script>
+function testRepositoryConnection(repoId) {
+    // Placeholder - implement repository connection testing
+    alert('Testing connection for repository: ' + repoId);
+}
+
+function listRepositoryContents(repoId) {
+    // Placeholder - implement repository content browsing
+    alert('Browsing contents for repository: ' + repoId);
+}
+
+function deleteRepository(repoId) {
+    if (confirm('Are you sure you want to delete this repository? This will affect all fabrics that reference it.')) {
+        // Placeholder - implement repository deletion
+        alert('Delete functionality will be implemented');
+    }
+}
+</script>
+{{end}}
