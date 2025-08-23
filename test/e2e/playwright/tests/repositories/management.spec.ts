@@ -925,18 +925,22 @@ test.describe('Repository Click Actions - FORGE TDD Comprehensive Coverage @crit
     
     // Select "Personal Access Token"
     await authSelect.selectOption('token');
+    await page.waitForTimeout(100); // Allow JavaScript to execute
     await expect(credentialsSection).toBeVisible();
     
     // Select "SSH Key"
     await authSelect.selectOption('ssh');
+    await page.waitForTimeout(100);
     await expect(credentialsSection).toBeVisible();
     
     // Select "OAuth"
     await authSelect.selectOption('oauth');
+    await page.waitForTimeout(100);
     await expect(credentialsSection).toBeVisible();
     
     // Select empty value
     await authSelect.selectOption('');
+    await page.waitForTimeout(100);
     await expect(credentialsSection).not.toBeVisible();
   });
 

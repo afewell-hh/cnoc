@@ -34,14 +34,29 @@ function makeAjaxRequest(url, method, data, callback) {
     
     xhr.onreadystatechange = function() {
         if (xhr.readyState === 4) {
-            if (xhr.status === 200) {
-                const response = JSON.parse(xhr.responseText);
-                if (callback) {
-                    callback(null, response);
+            if (xhr.status >= 200 && xhr.status < 300) {
+                try {
+                    const response = JSON.parse(xhr.responseText);
+                    if (callback) {
+                        callback(null, response);
+                    }
+                } catch (parseError) {
+                    if (callback) {
+                        callback(new Error('Invalid JSON response: ' + parseError.message), null);
+                    }
                 }
             } else {
+                let errorMessage = `HTTP ${xhr.status}`;
+                try {
+                    const errorResponse = JSON.parse(xhr.responseText);
+                    errorMessage = errorResponse.error || errorResponse.message || errorMessage;
+                } catch (e) {
+                    // Use status text if JSON parsing fails
+                    errorMessage = xhr.statusText || errorMessage;
+                }
+                
                 if (callback) {
-                    callback(new Error('Request failed: ' + xhr.status), null);
+                    callback(new Error(errorMessage), null);
                 }
             }
         }
@@ -294,10 +309,25 @@ function toggleDetails(elementId) {
     }
 }
 
+// Delete repository with confirmation
+function deleteRepository(repositoryId) {
+    if (confirm('This will affect all fabrics using this repository. Continue?')) {
+        makeAjaxRequest(`/api/v1/repositories/${repositoryId}`, 'DELETE', null, function(err, response) {
+            if (err) {
+                showNotification('Failed to delete repository: ' + err.message, 'danger');
+            } else {
+                showNotification('Repository deleted successfully', 'success');
+                setTimeout(() => location.reload(), 1000);
+            }
+        });
+    }
+}
+
 // Export functions for use in templates
 window.CNOC = {
     syncFabric,
     testConnection,
     showNotification,
-    toggleDetails
+    toggleDetails,
+    deleteRepository
 };

@@ -193,12 +193,27 @@
                     </div>
                     <div class="mb-3">
                         <label for="authType" class="form-label">Authentication Type *</label>
-                        <select class="form-select" id="authType" name="auth_type" required>
+                        <select class="form-select" id="authType" name="auth_type" required onchange="showHideCredentials(this.value)">
                             <option value="">-- Select Authentication --</option>
                             <option value="token">Personal Access Token</option>
                             <option value="ssh">SSH Key</option>
                             <option value="oauth">OAuth</option>
                         </select>
+                        <script>
+                        function showHideCredentials(value) {
+                            const credentialsSection = document.getElementById('credentialsSection');
+                            const credentialsInput = document.getElementById('credentials');
+                            if (credentialsSection && credentialsInput) {
+                                if (value && value !== '') {
+                                    credentialsSection.style.display = 'block';
+                                    credentialsInput.required = true;
+                                } else {
+                                    credentialsSection.style.display = 'none';
+                                    credentialsInput.required = false;
+                                }
+                            }
+                        }
+                        </script>
                     </div>
                     <div class="mb-3" id="credentialsSection" style="display: none;">
                         <label for="credentials" class="form-label">Credentials</label>
@@ -238,34 +253,29 @@ function deleteRepository(repositoryId) {
     }
 }
 
-// Show credentials section based on auth type
-document.getElementById('authType').addEventListener('change', function() {
-    const credentialsSection = document.getElementById('credentialsSection');
-    if (this.value) {
-        credentialsSection.style.display = 'block';
-    } else {
-        credentialsSection.style.display = 'none';
-    }
-});
-
-// Test repository connection
-document.querySelectorAll('.btn-test-connection').forEach(button => {
-    button.addEventListener('click', function() {
-        const repositoryId = this.dataset.repositoryId;
-        this.disabled = true;
-        this.innerHTML = '<i class="mdi mdi-loading mdi-spin"></i>';
-        
-        makeAjaxRequest(`/api/v1/repositories/${repositoryId}/test`, 'POST', null, function(err, response) {
-            button.disabled = false;
-            button.innerHTML = '<i class="mdi mdi-connection"></i>';
-            
-            if (err) {
-                showNotification('Connection test failed: ' + err.message, 'danger');
-            } else {
-                showNotification('Repository connection successful', 'success');
+// Initialize event listeners when DOM is ready  
+document.addEventListener('DOMContentLoaded', function() {
+    // Form submission validation
+    const addRepoForm = document.querySelector('form[action="/repositories/add"]');
+    if (addRepoForm) {
+        addRepoForm.addEventListener('submit', function(e) {
+            const submitBtn = this.querySelector('button[type="submit"]');
+            if (submitBtn) {
+                // Disable submit button to prevent double submission
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status"></span> Adding...';
+                
+                // Re-enable after 5 seconds as fallback
+                setTimeout(() => {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="mdi mdi-plus"></i> Add Repository';
+                }, 5000);
             }
         });
-    });
+    }
+    
+    // Test repository connection buttons - using global testConnection function
+    // This is handled by the global cnoc.js initialization
 });
 </script>
 {{end}}
