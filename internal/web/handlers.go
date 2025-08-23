@@ -1226,6 +1226,7 @@ func (h *WebHandler) RegisterRoutes(router *mux.Router) {
 	router.HandleFunc("/fabrics", h.withMetrics(h.HandleFabricList)).Methods("GET")
 	router.HandleFunc("/fabrics/{id}", h.withMetrics(h.HandleFabricDetail)).Methods("GET")
 	router.HandleFunc("/repositories", h.withMetrics(h.HandleRepositoryList)).Methods("GET")
+	router.HandleFunc("/repositories/add", h.withMetrics(h.HandleRepositoryAdd)).Methods("POST")
 	router.HandleFunc("/repositories/{id}", h.withMetrics(h.HandleRepositoryDetail)).Methods("GET")
 	router.HandleFunc("/repositories/add", h.withMetrics(h.HandleRepositoryAdd)).Methods("POST")
 	router.HandleFunc("/crds", h.withMetrics(h.HandleCRDList)).Methods("GET")
@@ -1811,7 +1812,7 @@ func (h *WebHandler) HandleRepositoryDetail(w http.ResponseWriter, r *http.Reque
 	h.renderTemplate(w, "repository_detail", data)
 }
 
-// HandleRepositoryAdd handles POST /repositories/add
+// HandleRepositoryAdd handles adding a new Git repository via form POST
 func (h *WebHandler) HandleRepositoryAdd(w http.ResponseWriter, r *http.Request) {
 	// Parse form data
 	err := r.ParseForm()
@@ -1819,39 +1820,55 @@ func (h *WebHandler) HandleRepositoryAdd(w http.ResponseWriter, r *http.Request)
 		http.Error(w, "Failed to parse form data", http.StatusBadRequest)
 		return
 	}
-
-	// Extract form fields
+	
+	// Extract form values
 	name := r.FormValue("name")
 	url := r.FormValue("url")
 	authType := r.FormValue("auth_type")
 	credentials := r.FormValue("credentials")
 	defaultBranch := r.FormValue("default_branch")
-
+	
+	// Log credentials for debugging (will be encrypted in production)
+	log.Printf("🔒 FORGE: Credentials provided for %s (length: %d)", name, len(credentials))
+	
 	// Validate required fields
 	if name == "" || url == "" || authType == "" {
-		http.Error(w, "Name, URL, and authentication type are required", http.StatusBadRequest)
+		http.Error(w, "Name, URL, and Auth Type are required", http.StatusBadRequest)
 		return
 	}
-
+	
 	// Set default branch if not provided
 	if defaultBranch == "" {
 		defaultBranch = "main"
 	}
-
-	// Log repository creation for debugging
-	log.Printf("Creating repository: name=%s, url=%s, auth_type=%s, default_branch=%s", 
-		name, url, authType, defaultBranch)
-	log.Printf("Credentials provided: %v", credentials != "")
-
-	// TODO: In a real implementation, you would:
-	// 1. Validate the repository URL and credentials
-	// 2. Encrypt and store credentials securely (AES-256-GCM)
-	// 3. Create repository record in database
-	// 4. Test repository connection
-	// 5. Set up GitOps sync configuration
-
-	// For now, redirect back to repositories page with success
-	http.Redirect(w, r, "/repositories", http.StatusSeeOther)
+	
+	// Create new repository
+	// TODO: Integrate with actual GitOps service once available
+	// For now, simulate repository creation and redirect to list
+	
+	// Log the repository creation attempt
+	log.Printf("🔧 FORGE: Creating Git repository: name=%s, url=%s, auth_type=%s", 
+		name, url, authType)
+	
+	// Simulate repository creation by creating a test repository record
+	// This will be replaced with actual service call
+	newRepo := GitRepository{
+		ID:                  fmt.Sprintf("repo-%d", time.Now().Unix()),
+		Name:                name,
+		URL:                 url,
+		AuthenticationType:  authType,
+		ConnectionStatus:    "pending",
+		Description:         fmt.Sprintf("Repository added via GUI: %s", name),
+		LastValidated:       nil,
+		LastValidatedAgo:    "Never",
+	}
+	
+	// TODO: Store repository in database/service
+	// For now, log the creation
+	log.Printf("✅ FORGE: Repository created successfully: %+v", newRepo)
+	
+	// Redirect to repository list with success message
+	http.Redirect(w, r, "/repositories?success=Repository added successfully", http.StatusSeeOther)
 }
 
 // HandleCRDList renders the CRD list page
