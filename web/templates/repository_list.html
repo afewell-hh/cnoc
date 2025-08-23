@@ -98,33 +98,34 @@
                                         <span class="badge bg-info">{{.FabricCount}} fabrics</span>
                                     </td>
                                     <td>
-                                        <div class="btn-group btn-group-sm" role="group" aria-label="Repository actions for {{.Name}}">
-                                            <button class="btn btn-primary btn-test-connection" 
+                                        <!-- Individual action buttons with proper spacing for clear GUI appearance -->
+                                        <div class="d-flex gap-1" role="group" aria-label="Repository actions for {{.Name}}">
+                                            <button class="btn btn-sm btn-primary btn-test-connection" 
                                                     data-repository-id="{{.ID}}"
                                                     data-bs-toggle="tooltip" 
                                                     data-bs-placement="top"
                                                     title="Test repository connection"
                                                     aria-label="Test connection to repository {{.Name}}">
                                                 <i class="mdi mdi-connection"></i>
-                                                <span class="d-none d-lg-inline ms-1">Test</span>
+                                                <span class="d-none d-xl-inline ms-1">Test</span>
                                             </button>
                                             <a href="/repositories/{{.ID}}/edit" 
-                                               class="btn btn-warning" 
+                                               class="btn btn-sm btn-warning" 
                                                data-bs-toggle="tooltip" 
                                                data-bs-placement="top"
                                                title="Edit repository settings"
                                                aria-label="Edit repository {{.Name}}">
                                                 <i class="mdi mdi-pencil"></i>
-                                                <span class="d-none d-lg-inline ms-1">Edit</span>
+                                                <span class="d-none d-xl-inline ms-1">Edit</span>
                                             </a>
-                                            <button class="btn btn-danger" 
+                                            <button class="btn btn-sm btn-danger" 
                                                     onclick="deleteRepository('{{.ID}}')"
                                                     data-bs-toggle="tooltip" 
                                                     data-bs-placement="top"
                                                     title="Delete repository (affects all fabrics using it)"
                                                     aria-label="Delete repository {{.Name}}">
                                                 <i class="mdi mdi-delete"></i>
-                                                <span class="d-none d-lg-inline ms-1">Delete</span>
+                                                <span class="d-none d-xl-inline ms-1">Delete</span>
                                             </button>
                                         </div>
                                     </td>

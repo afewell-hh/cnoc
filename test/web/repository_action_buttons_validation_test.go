@@ -87,9 +87,13 @@ func TestRepositoryActionButtonsUXValidation(t *testing.T) {
 		n, _ := resp.Body.Read(body)
 		bodyStr := string(body[:n])
 
-		// Should use btn-group for proper button grouping
-		assert.Contains(t, bodyStr, `btn-group btn-group-sm`, 
-			"Action buttons should use proper Bootstrap btn-group classes")
+		// Should use d-flex gap-1 for proper individual button spacing (NOT btn-group which creates flat bar)
+		assert.Contains(t, bodyStr, `d-flex gap-1`, 
+			"Action buttons should use d-flex gap-1 for individual button appearance, not btn-group")
+		
+		// Should NOT use btn-group which creates the flat multicolor bar appearance
+		assert.NotContains(t, bodyStr, `btn-group`, 
+			"Action buttons should NOT use btn-group as it creates flat multicolor bar appearance")
 
 		// Should use semantic color classes
 		assert.Contains(t, bodyStr, `btn-primary`, "Test connection should use btn-primary")
