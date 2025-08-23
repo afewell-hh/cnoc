@@ -36,21 +36,10 @@
 ### Current Production Stack (CNOC)
 **Rationale**: Proven Go+Bootstrap stack provides excellent performance (<200ms API responses), maintainability, and operational simplicity. This pragmatic approach enables rapid delivery of HNP feature parity while maintaining enterprise-grade reliability.
 
-### Future Technology Considerations (Deferred)
-**Advanced Technologies**: WasmCloud agent orchestration and React/NextJS frontend modernization are preserved as future options for consideration only if specific requirements emerge that cannot be efficiently addressed by the current stack.
-
-**Decision Context**: GitHub Issue #60 (WasmCloud/React modernization) is marked as "DEFERRED - Future Consideration Only" based on current production success with Go+Bootstrap architecture.
-
 ## ruv-swarm Integration Architecture
 
 ### FORGE + Swarm Coordination
 **Integration Strategy**: Enhancement-over-replacement approach preserving proven FORGE methodology while adding distributed coordination capabilities.
-
-**Key Benefits**:
-- **2.8-4.4x Performance**: Speed improvements through parallel coordination
-- **32.3% Token Efficiency**: Intelligent resource optimization
-- **86.1% Neural Accuracy**: AI-assisted test generation and validation
-- **100% FORGE Compliance**: Complete preservation of evidence-based validation
 
 ### Swarm-Enhanced Agent Capabilities
 ```yaml
@@ -84,10 +73,7 @@ Enhanced_Agents:
 
 ## Development Environment (FORGE Symphony Orchestration)
 
-### Branch Strategy with FORGE Process Routing
-- **CNOC Branch**: modernization/k8s-foundation (FORGE methodology enforced)
-- **HNP Reference**: experimental/main (prototype patterns preserved)
-- **CLI Tool**: cnocfab (replacing hossfab) with FORGE validation suite (production Go application)
+**CLI Tool**: cnocfab (replacing hossfab) with FORGE validation suite (production Go application)
 - **Infrastructure**: hossfab/, infrastructure/, hoss/ directories with FORGE patterns
 
 ### FORGE Symphony Task Orchestration Rules
@@ -159,11 +145,6 @@ CNOC_Tasks_Enhanced:
   - CLI development → coordination-orchestrator → parallel testing-validation-engineer + implementation-specialist  
   - Domain modeling → coordination-orchestrator → model-driven-architect + testing-validation-engineer
   - Complex multi-component development → coordination-orchestrator → swarm coordination with multiple specialized agents
-
-HNP_Reference_Tasks:
-  - Django plugin patterns → netbox-integration-specialist + testing-validation-engineer  
-  - API development → contract-first-api-designer + testing-validation-engineer
-  - GitOps integration → kubernetes-gitops-specialist + testing-validation-engineer
 
 Swarm_Coordination_Patterns:
   - Simple tasks: star topology with central coordination
