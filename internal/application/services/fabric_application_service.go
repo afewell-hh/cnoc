@@ -28,6 +28,39 @@ func NewFabricApplicationService(
 	}
 }
 
+// CreateFabric creates a new fabric in the repository
+func (s *fabricApplicationServiceImpl) CreateFabric(ctx context.Context, fabric *domain.Fabric) (*domain.Fabric, error) {
+	// Validate fabric data
+	if fabric.Name == "" {
+		return nil, fmt.Errorf("fabric name is required")
+	}
+	
+	if fabric.GitRepositoryID == nil || *fabric.GitRepositoryID == "" {
+		return nil, fmt.Errorf("git repository ID is required")
+	}
+	
+	if fabric.GitOpsDirectory == "" {
+		return nil, fmt.Errorf("GitOps directory is required")
+	}
+	
+	// Check if fabric name already exists
+	exists, err := s.fabricRepo.ExistsByName(ctx, fabric.Name)
+	if err != nil {
+		return nil, fmt.Errorf("failed to check fabric name uniqueness: %w", err)
+	}
+	if exists {
+		return nil, fmt.Errorf("fabric with name '%s' already exists", fabric.Name)
+	}
+	
+	// Save fabric to repository
+	err = s.fabricRepo.Save(ctx, fabric)
+	if err != nil {
+		return nil, fmt.Errorf("failed to save fabric: %w", err)
+	}
+	
+	return fabric, nil
+}
+
 // SynchronizeFabric performs GitOps synchronization for a fabric
 func (s *fabricApplicationServiceImpl) SynchronizeFabric(ctx context.Context, command FabricSyncCommand) (*FabricSyncResult, error) {
 	// Retrieve the fabric

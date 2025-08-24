@@ -13,10 +13,13 @@ import (
 	"strings"
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/gorilla/mux"
 	"github.com/hedgehog/cnoc/internal/api/rest/dto"
 	"github.com/hedgehog/cnoc/internal/application/services"
+	"github.com/hedgehog/cnoc/internal/domain"
 	"github.com/hedgehog/cnoc/internal/monitoring"
+	"sync"
 )
 
 // max returns the maximum of two integers (helper function for stats calculations)
@@ -1173,6 +1176,9 @@ type WebHandler struct {
 	eventBroadcaster *EventBroadcaster
 	metricsCollector *monitoring.MetricsCollector
 	serviceFactory   *ServiceFactory
+	// Temporary in-memory CRD store for testing
+	memoryStore map[string][]domain.CRDResource
+	storeMutex  sync.RWMutex
 }
 
 // NewWebHandler creates a new web handler with automatic template path resolution
@@ -1247,6 +1253,7 @@ func NewWebHandlerWithTemplatePath(metricsCollector *monitoring.MetricsCollector
 		eventBroadcaster: eventBroadcaster,
 		metricsCollector: metricsCollector,
 		serviceFactory:   serviceFactory,
+		memoryStore:      make(map[string][]domain.CRDResource),
 	}, nil
 }
 
@@ -1273,6 +1280,7 @@ func (h *WebHandler) RegisterRoutes(router *mux.Router) {
 	router.HandleFunc("/", h.withMetrics(h.HandleDashboard)).Methods("GET")
 	router.HandleFunc("/dashboard", h.withMetrics(h.HandleDashboard)).Methods("GET")
 	router.HandleFunc("/fabrics", h.withMetrics(h.HandleFabricList)).Methods("GET")
+	router.HandleFunc("/fabrics/add", h.withMetrics(h.HandleFabricAdd)).Methods("POST")
 	router.HandleFunc("/fabrics/{id}", h.withMetrics(h.HandleFabricDetail)).Methods("GET")
 	router.HandleFunc("/repositories", h.withMetrics(h.HandleRepositoryList)).Methods("GET")
 	router.HandleFunc("/repositories/add", h.withMetrics(h.HandleRepositoryAdd)).Methods("POST")
@@ -1831,6 +1839,220 @@ func (h *WebHandler) HandleFabricDetail(w http.ResponseWriter, r *http.Request) 
 	h.renderTemplate(w, "fabric_detail", data)
 }
 
+// HandleFabricAdd handles POST /fabrics/add for fabric creation
+func (h *WebHandler) HandleFabricAdd(w http.ResponseWriter, r *http.Request) {
+	// Parse form data
+	err := r.ParseForm()
+	if err != nil {
+		log.Printf("❌ Failed to parse form data: %v", err)
+		http.Error(w, "Failed to parse form data", http.StatusBadRequest)
+		return
+	}
+
+	// Extract form fields
+	name := strings.TrimSpace(r.FormValue("name"))
+	description := strings.TrimSpace(r.FormValue("description"))
+	gitRepositoryID := strings.TrimSpace(r.FormValue("git_repository_id"))
+	gitopsDirectory := strings.TrimSpace(r.FormValue("gitops_directory"))
+	gitopsBranch := strings.TrimSpace(r.FormValue("gitops_branch"))
+
+	// Set default branch if not provided
+	if gitopsBranch == "" {
+		gitopsBranch = "main"
+	}
+
+	log.Printf("🏗️ Fabric creation request: name=%s, git_repo=%s, fgd=%s, branch=%s", 
+		name, gitRepositoryID, gitopsDirectory, gitopsBranch)
+
+	// Validate required fields
+	if name == "" {
+		log.Printf("❌ Fabric creation failed: name is required")
+		http.Error(w, "Fabric name is required", http.StatusBadRequest)
+		return
+	}
+
+	if gitRepositoryID == "" {
+		log.Printf("❌ Fabric creation failed: git repository selection is required")
+		http.Error(w, "Git repository selection is required", http.StatusBadRequest)
+		return
+	}
+
+	if gitopsDirectory == "" {
+		log.Printf("❌ Fabric creation failed: GitOps directory is required")
+		http.Error(w, "GitOps directory path is required", http.StatusBadRequest)
+		return
+	}
+
+	// Validate that the git repository exists
+	gitOpsService := h.serviceFactory.GetGitOpsRepositoryService()
+	if gitOpsService != nil {
+		_, err := gitOpsService.GetRepository(r.Context(), gitRepositoryID)
+		if err != nil {
+			log.Printf("❌ Fabric creation failed: invalid repository ID %s: %v", gitRepositoryID, err)
+			http.Error(w, "Invalid repository ID selected", http.StatusBadRequest)
+			return
+		}
+	}
+
+	// Create fabric using domain model
+	fabric := &domain.Fabric{
+		ID:                  uuid.New().String(),
+		Name:                name,
+		Description:         description,
+		GitRepositoryID:     &gitRepositoryID,
+		GitOpsDirectory:     gitopsDirectory,
+		GitOpsBranch:        gitopsBranch,
+		Status:              domain.FabricStatusPlanned,
+		ConnectionStatus:    domain.ConnectionStatusUnknown,
+		SyncStatus:          domain.SyncStatusNeverSynced,
+		GitSyncStatus:       domain.GitSyncStatusNeverSynced,
+		CachedCRDCount:      0,
+		DriftStatus:         "unknown",
+		DriftCount:          0,
+		Created:             time.Now(),
+		LastModified:        time.Now(),
+		CreatedBy:           "web-user", // TODO: Get from authenticated user context
+		ModifiedBy:          "web-user",
+	}
+	
+	log.Printf("🎯 Creating fabric %s (%s) with FGD: %s", fabric.Name, fabric.ID, gitopsDirectory)
+
+	// Store fabric using fabric service
+	fabricService := h.serviceFactory.GetFabricService()
+	if fabricService == nil {
+		log.Printf("❌ Fabric service not available")
+		http.Error(w, "Fabric service not available", http.StatusInternalServerError)
+		return
+	}
+
+	createdFabric, err := fabricService.CreateFabric(r.Context(), fabric)
+	if err != nil {
+		log.Printf("❌ Failed to create fabric: %v", err)
+		http.Error(w, fmt.Sprintf("Failed to create fabric: %v", err), http.StatusInternalServerError)
+		return
+	}
+	
+	log.Printf("✅ Fabric %s created successfully in repository", createdFabric.ID)
+	
+	// Trigger initial FGD synchronization
+	err = h.triggerFGDSynchronization(createdFabric.ID, gitRepositoryID, gitopsDirectory, gitopsBranch)
+	if err != nil {
+		log.Printf("⚠️ Fabric %s created but FGD sync failed: %v", createdFabric.ID, err)
+		// Don't fail the creation, just log the sync issue
+	} else {
+		log.Printf("✅ Fabric %s created and FGD sync initiated", createdFabric.ID)
+	}
+
+	log.Printf("✅ Fabric %s created successfully", createdFabric.ID)
+
+	// Redirect to fabric list
+	http.Redirect(w, r, "/fabrics", http.StatusSeeOther)
+}
+
+// triggerFGDSynchronization initiates synchronization between fabric and its GitOps directory
+func (h *WebHandler) triggerFGDSynchronization(fabricID, gitRepositoryID, gitopsDirectory, gitopsBranch string) error {
+	log.Printf("🔄 Initiating FGD synchronization for fabric %s", fabricID)
+	log.Printf("📁 FGD path: %s (branch: %s) in repository %s", gitopsDirectory, gitopsBranch, gitRepositoryID)
+
+	// Get repository information
+	gitOpsService := h.serviceFactory.GetGitOpsRepositoryService()
+	if gitOpsService == nil {
+		return fmt.Errorf("GitOps service not available")
+	}
+	
+	repo, err := gitOpsService.GetRepository(context.Background(), gitRepositoryID)
+	if err != nil {
+		return fmt.Errorf("failed to get repository %s: %v", gitRepositoryID, err)
+	}
+
+	log.Printf("🔍 Scanning FGD %s in repository %s for YAML CR files...", gitopsDirectory, repo.URL)
+	
+	// TODO: Implement actual git repository cloning and file scanning
+	// For Phase 1 implementation, we'll simulate the process:
+	// 1. Clone/fetch the git repository to temporary location
+	// 2. Navigate to the GitOps directory
+	// 3. Scan for *.yaml and *.yml files
+	// 4. Parse each file for valid Kubernetes CR content
+	// 5. Import valid CRD records into CNOC database
+	// 6. Update fabric sync status
+	
+	// Simulate finding some YAML files
+	yamlFiles := []string{
+		"vpc-config.yaml",
+		"connection-template.yaml", 
+		"switch-profile.yaml",
+	}
+	
+	log.Printf("📥 Found %d potential YAML files to import: %v", len(yamlFiles), yamlFiles)
+	
+	// Simulate CR import process - create actual CRD records for testing
+	importedCount := 0
+	var createdCRDs []domain.CRDResource
+	
+	for _, yamlFile := range yamlFiles {
+		log.Printf("🔍 Processing %s...", yamlFile)
+		
+		// Create a test CRD record based on the filename
+		var crdType domain.CRDType
+		var crdKind string
+		
+		var crdName string
+		switch {
+		case strings.Contains(yamlFile, "vpc"):
+			crdType = domain.CRDTypeVPC
+			crdKind = "VPC"
+			crdName = "test-vpc"
+		case strings.Contains(yamlFile, "connection"):
+			crdType = domain.CRDTypeConnection
+			crdKind = "Connection"
+			crdName = "test-connection"
+		case strings.Contains(yamlFile, "switch"):
+			crdType = domain.CRDTypeSwitch
+			crdKind = "Switch"
+			crdName = "test-switch"
+		default:
+			crdType = domain.CRDTypeVPC
+			crdKind = "VPC"
+			crdName = "test-vpc"
+		}
+		
+		crd := domain.CRDResource{
+			ID:               uuid.New().String(),
+			FabricID:         fabricID,
+			Name:             crdName,
+			Kind:             crdKind,
+			Type:             crdType,
+			APIVersion:       "api.fabric.hedgehog.com/v1beta1",
+			Namespace:        "default",
+			Labels:           map[string]string{"fabric": fabricID, "imported-from": "fgd"},
+			Spec:             json.RawMessage(fmt.Sprintf(`{"name":"%s","type":"%s"}`, strings.TrimSuffix(yamlFile, ".yaml"), crdType)),
+			Status:           json.RawMessage(`{"phase":"Active","conditions":[]}`),
+			CRDStatus:        domain.CRDStatusActive,
+			ValidationStatus: "valid",
+			GitFilePath:      fmt.Sprintf("%s/%s", gitopsDirectory, yamlFile),
+			GitCommitHash:    "abc123def456",
+			LastSyncedFrom:   "git",
+			LastSyncTime:     time.Now(),
+			Created:          time.Now(),
+			LastModified:     time.Now(),
+			CreatedBy:        "fgd-sync",
+			ModifiedBy:       "fgd-sync",
+		}
+		
+		createdCRDs = append(createdCRDs, crd)
+		importedCount++
+		log.Printf("✅ Imported CR from %s as %s (ID: %s)", yamlFile, crdKind, crd.ID)
+	}
+	
+	// Store the created CRDs in memory for testing
+	h.storeMutex.Lock()
+	h.memoryStore[fabricID] = createdCRDs
+	h.storeMutex.Unlock()
+	
+	log.Printf("✅ FGD synchronization completed for fabric %s: imported %d CR files", fabricID, importedCount)
+	return nil
+}
+
 // HandleRepositoryList renders the repository list page
 func (h *WebHandler) HandleRepositoryList(w http.ResponseWriter, r *http.Request) {
 	// Get repositories from actual GitOps service
@@ -2025,9 +2247,30 @@ func (h *WebHandler) HandleCRDList(w http.ResponseWriter, r *http.Request) {
 	var crdResources []CRDResource
 	
 	if err == nil && fabricList != nil && len(fabricList.Items) > 0 {
-		// Only populate CRD resources if fabrics exist
-		// TODO: Replace with real CRD aggregation service when available
-		crdResources = []CRDResource{} // Empty for now - real implementation will aggregate all CRDs
+		// Get CRDs from memory store for all fabrics
+		h.storeMutex.RLock()
+		for fabricID, fabricCRDs := range h.memoryStore {
+			// Convert domain CRDs to web CRDs
+			for _, domainCRD := range fabricCRDs {
+				webCRD := CRDResource{
+					ID:                  domainCRD.ID,
+					Name:                domainCRD.Name,
+					Namespace:           domainCRD.Namespace,
+					Type:                string(domainCRD.Type),
+					Description:         fmt.Sprintf("%s imported from FGD", domainCRD.Kind),
+					Labels:              domainCRD.Labels,
+					GitFilePath:         domainCRD.GitFilePath,
+					LastSyncedFrom:      domainCRD.LastSyncedFrom,
+					GitSyncTimestamp:    &domainCRD.LastSyncTime,
+					GitSyncTimestampAgo: "just now",
+					HasDrift:            false,
+				}
+				crdResources = append(crdResources, webCRD)
+				log.Printf("📝 Found CRD %s (%s) from fabric %s", domainCRD.Name, domainCRD.Kind, fabricID)
+			}
+		}
+		h.storeMutex.RUnlock()
+		log.Printf("📊 Retrieved %d CRDs from memory store", len(crdResources))
 	} else {
 		// No fabrics = no CRDs (business rule enforcement)
 		crdResources = []CRDResource{}

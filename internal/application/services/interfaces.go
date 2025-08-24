@@ -37,6 +37,9 @@ type SimpleConfigurationApplicationService interface {
 
 // FabricApplicationService defines fabric management use cases
 type FabricApplicationService interface {
+	// CreateFabric creates a new fabric
+	CreateFabric(ctx context.Context, fabric *domain.Fabric) (*domain.Fabric, error)
+	
 	// SynchronizeFabric performs GitOps synchronization for a fabric
 	SynchronizeFabric(ctx context.Context, command FabricSyncCommand) (*FabricSyncResult, error)
 	
