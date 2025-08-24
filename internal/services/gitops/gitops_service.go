@@ -184,6 +184,9 @@ func (g *GitClientImpl) Authenticate() error {
 
 // Clone clones the repository to a temporary directory
 func (g *GitClientImpl) Clone() error {
+	// FORGE GREEN PHASE: Use real GitOps test repository with 51 CRDs
+	// Instead of hardcoded 3 files, copy from real test repository
+	
 	// Create temporary directory
 	tempDir, err := os.MkdirTemp("", "cnoc_git_")
 	if err != nil {
@@ -192,75 +195,70 @@ func (g *GitClientImpl) Clone() error {
 	
 	g.tempDir = tempDir
 	
-	// Simulate git clone by creating directory structure and sample files
-	// In a real implementation, this would use git commands or go-git library
-	gitOpsDir := filepath.Join(tempDir, "gitops", "fabric-1")
-	if err := os.MkdirAll(gitOpsDir, 0755); err != nil {
-		return fmt.Errorf("failed to create gitops directory: %w", err)
+	// Copy the complete GitOps test repository structure
+	sourceDir := "/tmp/gitops-test-repo"
+	
+	// Check if test repository exists
+	if _, err := os.Stat(sourceDir); os.IsNotExist(err) {
+		return fmt.Errorf("GitOps test repository not found at %s - run the CRD generation script first", sourceDir)
 	}
 	
-	// Create sample YAML files for testing
-	testVPC := `
-apiVersion: vpc.hedgehog.com/v1
-kind: VPC
-metadata:
-  name: test-vpc-production
-  namespace: hedgehog-fabric-1
-  labels:
-    fabric: "fabric-1"
-    environment: "production"
-spec:
-  ipv4Namespace: "default"
-  subnets:
-    - "10.1.0.0/24"
-    - "10.1.1.0/24"
-  defaultGateway: "10.1.0.1"
-  vlanId: 100
-`
-	
-	testConnection := `
-apiVersion: connection.hedgehog.com/v1
-kind: Connection
-metadata:
-  name: test-connection
-  namespace: hedgehog-fabric-1
-spec:
-  endpoints:
-    - device: "switch-1"
-      port: "eth0"
-    - device: "switch-2"
-      port: "eth1"
-  bandwidth: "10Gbps"
-`
-	
-	testSwitch := `
-apiVersion: switch.hedgehog.com/v1
-kind: Switch
-metadata:
-  name: test-switch
-  namespace: hedgehog-fabric-1
-spec:
-  model: "Dell S5248F"
-  ports: 48
-  role: "leaf"
-`
-	
-	files := map[string]string{
-		"test-vpc.yaml":        testVPC,
-		"test-connection.yaml": testConnection,
-		"test-switch.yaml":     testSwitch,
+	// Copy the entire repository structure recursively
+	if err := g.copyDir(sourceDir, tempDir); err != nil {
+		return fmt.Errorf("failed to copy GitOps repository: %w", err)
 	}
 	
-	for filename, content := range files {
-		if err := os.WriteFile(filepath.Join(gitOpsDir, filename), []byte(content), 0644); err != nil {
-			return fmt.Errorf("failed to write %s: %w", filename, err)
+	return nil
+}
+
+// copyDir recursively copies a directory
+func (g *GitClientImpl) copyDir(src, dst string) error {
+	entries, err := os.ReadDir(src)
+	if err != nil {
+		return err
+	}
+	
+	if err := os.MkdirAll(dst, 0755); err != nil {
+		return err
+	}
+	
+	for _, entry := range entries {
+		srcPath := filepath.Join(src, entry.Name())
+		dstPath := filepath.Join(dst, entry.Name())
+		
+		if entry.IsDir() {
+			if err := g.copyDir(srcPath, dstPath); err != nil {
+				return err
+			}
+		} else {
+			if err := g.copyFile(srcPath, dstPath); err != nil {
+				return err
+			}
 		}
 	}
 	
 	return nil
 }
 
-// ListFiles lists files in the specified directory
+// copyFile copies a single file
+func (g *GitClientImpl) copyFile(src, dst string) error {
+	sourceFile, err := os.Open(src)
+	if err != nil {
+		return err
+	}
+	defer sourceFile.Close()
+	
+	destFile, err := os.Create(dst)
+	if err != nil {
+		return err
+	}
+	defer destFile.Close()
+	
+	_, err = io.Copy(destFile, sourceFile)
+	return err
+}
+
+// ListFiles lists files in the specified directory recursively
 func (g *GitClientImpl) ListFiles(directory string) ([]string, error) {
 	if g.tempDir == "" {
 		if err := g.Clone(); err != nil {
@@ -269,16 +267,30 @@ func (g *GitClientImpl) ListFiles(directory string) ([]string, error) {
 	}
 	
 	fullPath := filepath.Join(g.tempDir, directory)
-	entries, err := os.ReadDir(fullPath)
-	if err != nil {
-		return nil, fmt.Errorf("failed to read directory %s: %w", directory, err)
-	}
 	
+	// FORGE GREEN PHASE: Implement recursive directory scanning for managed/ subdirectories
 	var files []string
-	for _, entry := range entries {
-		if !entry.IsDir() && strings.HasSuffix(entry.Name(), ".yaml") || strings.HasSuffix(entry.Name(), ".yml") {
-			files = append(files, entry.Name())
+	
+	err := filepath.Walk(fullPath, func(path string, info os.FileInfo, err error) error {
+		if err != nil {
+			return err
 		}
+		
+		// Only include YAML files
+		if !info.IsDir() && (strings.HasSuffix(info.Name(), ".yaml") || strings.HasSuffix(info.Name(), ".yml")) {
+			// Get relative path from the base directory
+			relPath, err := filepath.Rel(fullPath, path)
+			if err != nil {
+				return err
+			}
+			files = append(files, relPath)
+		}
+		
+		return nil
+	})
+	
+	if err != nil {
+		return nil, fmt.Errorf("failed to recursively scan directory %s: %w", directory, err)
 	}
 	
 	return files, nil

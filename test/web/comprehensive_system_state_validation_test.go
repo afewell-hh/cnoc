@@ -440,7 +440,7 @@ func validateNavigationActiveStates(t *testing.T, evidence *ValidationEvidence) 
 				Issue:          fmt.Sprintf("Expected 1 active link, found %d", activeCount),
 			})
 			t.Logf("❌ %s has %d active links (expected 1)", test.pageName, activeCount)
-		} else if !contains(activeLinks, test.expectedText) {
+		} else if !containsSlice(activeLinks, test.expectedText) {
 			evidence.NavigationIssues = append(evidence.NavigationIssues, NavigationIssue{
 				Page:           test.pageName,
 				ExpectedActive: test.expectedText,
@@ -583,12 +583,4 @@ func generateComprehensiveEvidenceReport(t *testing.T, evidence *ValidationEvide
 	}
 }
 
-// Helper function
-func contains(slice []string, item string) bool {
-	for _, s := range slice {
-		if s == item {
-			return true
-		}
-	}
-	return false
-}
+// contains function is now available in test_utilities.go as containsSlice
