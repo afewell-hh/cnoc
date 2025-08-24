@@ -1,0 +1,23 @@
+[
+  {
+    "ID": "BUG001",
+    "Description": "Navigation counters show non-zero values when no data exists",
+    "Reproduction": "curl http://localhost:8080/crds/servers | grep 'id=\"total-servers\"'",
+    "Observed": "Shows random numbers like 5, 2, 4",
+    "Expected": "Should show 0 when no fabrics configured"
+  },
+  {
+    "ID": "BUG002",
+    "Description": "Template execution failures cause fallback to direct rendering",
+    "Reproduction": "Check server logs after loading any CRD page",
+    "Observed": "❌ Base template execution failed messages",
+    "Expected": "✅ Base template rendered successfully"
+  },
+  {
+    "ID": "BUG003",
+    "Description": "Some pages still show VPC content instead of their own",
+    "Reproduction": "curl -s http://localhost:8080/crds/servers | grep '\u003ctitle\u003e'",
+    "Observed": "Random pages show 'VPCs - CNOC' title",
+    "Expected": "Each page shows its own title"
+  }
+]

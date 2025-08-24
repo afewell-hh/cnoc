@@ -439,9 +439,9 @@
             </button>
             
             <!-- Breadcrumb Navigation -->
-            <nav aria-label="breadcrumb" class="flex-grow-1">
-                <ol class="breadcrumb">
-                    {{if .Breadcrumbs}}
+            {{if .Breadcrumbs}}
+                <nav aria-label="breadcrumb" class="flex-grow-1">
+                    <ol class="breadcrumb">
                         {{range .Breadcrumbs}}
                             {{if .Active}}
                                 <li class="breadcrumb-item active" aria-current="page">{{.Name}}</li>
@@ -451,16 +451,13 @@
                                 </li>
                             {{end}}
                         {{end}}
-                    {{else}}
-                        <li class="breadcrumb-item">
-                            <a href="/">Dashboard</a>
-                        </li>
-                        {{if .PageTitle}}
-                            <li class="breadcrumb-item active" aria-current="page">{{.PageTitle}}</li>
-                        {{end}}
-                    {{end}}
-                </ol>
-            </nav>
+                    </ol>
+                </nav>
+            {{else if eq .ContentTemplate "fabric_list"}}
+                {{template "fabric_breadcrumbs" .}}
+            {{else}}
+                {{template "breadcrumbs" .}}
+            {{end}}
             
             <!-- User Actions -->
             <div class="d-flex align-items-center">
@@ -482,7 +479,7 @@
         <div class="content-area">
             {{if eq .ContentTemplate "dashboard"}}
                 {{template "dashboard_content" .}}
-            {{else if eq .ContentTemplate "vpc_list"}}
+            {{else if eq .ContentTemplate "vpcs_list"}}
                 {{template "vpc_content" .}}
             {{else if eq .ContentTemplate "connection_list"}}
                 {{template "connection_content" .}}
@@ -515,13 +512,13 @@
             {{else if eq .ContentTemplate "repository_edit"}}
                 {{template "repository_edit_content" .}}
             {{else if eq .ContentTemplate "fabric_list"}}
-                {{template "content" .}}
+                {{template "fabric_content" .}}
             {{else}}
                 <!-- DEBUG: ContentTemplate = {{.ContentTemplate}} -->
                 <div class="alert alert-danger">
                     <h4>Template Resolution Debug</h4>
                     <p>ContentTemplate value: <code>{{.ContentTemplate}}</code></p>
-                    <p>This should have matched 'repository_detail' but didn't.</p>
+                    <p>This template name is not handled in base_with_sidebar.html</p>
                 </div>
             {{end}}
         </div>
@@ -580,6 +577,7 @@
             
             // Update navigation badges with real-time data
             function updateSidebarCounts() {
+                console.log('updateSidebarCounts() called from:', window.location.pathname);
                 fetch('/api/v1/stats')
                     .then(response => response.json())
                     .then(data => {
@@ -602,15 +600,23 @@
                             'total-crds': data.TotalCRDs || 0
                         };
                         
+                        let updatedCount = 0;
                         Object.keys(badges).forEach(id => {
                             const badge = document.querySelector(`[data-badge="${id}"]`);
                             if (badge) {
+                                const oldValue = badge.textContent;
                                 badge.textContent = badges[id];
-                                badge.style.display = badges[id] > 0 ? 'inline-block' : 'none';
+                                badge.style.display = badges[id] > 0 ? 'inline-block' : 'inline-block'; // Always show badges for debugging
+                                if (oldValue !== badges[id].toString()) {
+                                    console.log(`Badge ${id}: ${oldValue} -> ${badges[id]}`);
+                                }
+                                updatedCount++;
+                            } else {
+                                console.log(`Badge element not found for: ${id}`);
                             }
                         });
                         
-                        console.log('Navigation badges updated successfully:', badges);
+                        console.log(`Navigation badges updated from ${window.location.pathname}: ${updatedCount} badges updated. API data:`, data);
                     })
                     .catch(error => {
                         console.warn('Could not update navigation badges:', error);

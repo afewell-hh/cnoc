@@ -53,7 +53,7 @@ func TestGitRepositoryMockData_NoMockRecords(t *testing.T) {
 		
 		// Repository count badge should show 0 (or be empty)
 		// Looking for the nav-badge span after Git Repositories
-		pattern := `Git Repositories\s*<span class="nav-badge">(\d+)</span>`
+		// pattern := `Git Repositories\s*<span class="nav-badge">(\d+)</span>`
 		if strings.Contains(bodyStr, "nav-badge") {
 			// If badge exists, it should show 0
 			require.Contains(t, bodyStr, `<span class="nav-badge">0</span>`,

@@ -1649,12 +1649,14 @@ func (h *WebHandler) HandleFabricList(w http.ResponseWriter, r *http.Request) {
 		totalCRDs += fabric.CachedCRDCount
 	}
 
-	stats := DashboardStats{
-		TotalFabrics: len(fabrics),
-		InSyncCount:  inSyncCount,
-		DriftCount:   driftCount,
-		TotalCRDs:    totalCRDs,
-	}
+	// Use comprehensive stats for navigation badges consistency
+	stats := h.getComprehensiveStats(r.Context())
+	
+	// Override with page-specific fabric stats for display
+	stats.TotalFabrics = len(fabrics)
+	stats.InSyncCount = inSyncCount
+	stats.DriftCount = driftCount
+	stats.TotalCRDs = totalCRDs
 
 	// Empty git repositories for now
 	gitRepositories := []GitRepository{}
@@ -2101,13 +2103,16 @@ func (h *WebHandler) HandleRepositoryList(w http.ResponseWriter, r *http.Request
 		gitRepositories = []GitRepository{}
 	}
 	
-	// Calculate repository-specific statistics
-	repoStats := h.calculateRepositoryStats(gitRepositories)
+	// Use comprehensive stats for navigation badges consistency
+	stats := h.getComprehensiveStats(r.Context())
+	
+	// Use comprehensive stats for navigation badges consistency
+	// This ensures all pages show the same badge counts
 	
 	data := TemplateData{
 		ActivePage:      "repositories",
 		PageTitle:       "Repository Management",
-		Stats:           repoStats,
+		Stats:           stats,
 		GitRepositories: gitRepositories,
 	}
 

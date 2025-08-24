@@ -33,6 +33,11 @@ func contains(s string, substrings ...string) bool {
 	return false
 }
 
+// findStringIndex finds the index of a substring in a string
+func findStringIndex(s, substr string) int {
+	return strings.Index(s, substr)
+}
+
 // extractQuickAccessSection extracts the quick access section from HTML content
 func extractQuickAccessSection(html string) string {
 	// Look for the quick access section pattern
