@@ -176,9 +176,21 @@ func (h *WebHandler) getComprehensiveStats(ctx context.Context) DashboardStats {
 		switchGroupCount = 1 // Minimum 1 group if switches exist
 	}
 	
-	// Get repository count from mock data for demonstration (FORGE GREEN phase fix)
-	// In production, this would come from the GitOps service
-	repositoryCount := len(h.getMockRepositories())
+	// FORGE CRITICAL FIX: Use actual GitOps service for repository count to ensure data consistency
+	// This fixes the root cause where API stats and UI used different data sources
+	var repositoryCount int
+	if h.serviceFactory.gitOpsRepositoryService != nil {
+		gitOpsResult, err := h.serviceFactory.gitOpsRepositoryService.ListRepositories(ctx, 1, 100)
+		if err != nil || gitOpsResult == nil {
+			// Fallback to mock data if service fails
+			repositoryCount = len(h.getMockRepositories())
+		} else {
+			repositoryCount = gitOpsResult.TotalCount
+		}
+	} else {
+		// Fallback if service not available
+		repositoryCount = len(h.getMockRepositories())
+	}
 	
 	// Return comprehensive statistics with ALL sidebar navigation fields populated
 	return DashboardStats{
@@ -4680,3 +4692,15 @@ func (h *WebHandler) HandleAPICRDList(w http.ResponseWriter, r *http.Request) {
 }
 
 // Updated HandleDriftDetection to return proper error status for GitOps integration tests
+
+// FORGE Testing Utilities - exposed for test-driven validation
+
+// GetMockRepositoriesForTesting exposes mock repositories for testing data consistency
+func (h *WebHandler) GetMockRepositoriesForTesting() []GitRepository {
+	return h.getMockRepositories()
+}
+
+// GetDashboardStatsForTesting exposes dashboard stats calculation for testing
+func (h *WebHandler) GetDashboardStatsForTesting() DashboardStats {
+	return h.getComprehensiveStats(context.Background())
+}

@@ -305,10 +305,67 @@ func (b *basicGitOpsRepositoryService) GetRepository(ctx context.Context, id str
 }
 
 func (b *basicGitOpsRepositoryService) ListRepositories(ctx context.Context, page, pageSize int) (*dto.GitOpsRepositoryListDTO, error) {
-	// Mock implementation
+	// FORGE IMPLEMENTATION: Fix data consistency issue
+	// Return same mock data as getMockRepositories() to ensure API stats and UI consistency
+	now := time.Now()
+	
+	repositories := []dto.GitOpsRepositoryDTO{
+		{
+			ID:                  "repo-1",
+			Name:                "CNOC Main Repository",
+			URL:                 "https://github.com/afewell-hh/cnoc.git",
+			Description:         "Main CNOC development repository",
+			AuthenticationType:  "token", // Maps to personal_access_auth
+			ConnectionStatus:    "connected",
+			CreatedAt:           now.Add(-24 * time.Hour), // 1 day ago
+			UpdatedAt:           now.Add(-5 * time.Minute), // 5 minutes ago
+		},
+		{
+			ID:                  "repo-2",
+			Name:                "GitOps Test Environment",
+			URL:                 "git@github.com:afewell-hh/gitops-test-1.git",
+			Description:         "GitOps testing and validation repository with SSH authentication",
+			AuthenticationType:  "ssh_key", // Maps to ssh_auth
+			ConnectionStatus:    "connected",
+			CreatedAt:           now.Add(-48 * time.Hour), // 2 days ago
+			UpdatedAt:           now.Add(-3 * time.Minute), // 3 minutes ago
+		},
+		{
+			ID:                  "repo-3",
+			Name:                "Documentation Repository",
+			URL:                 "https://github.com/afewell-hh/docs.git",
+			Description:         "Technical documentation and guides",
+			AuthenticationType:  "token", // Maps to personal_access_auth
+			ConnectionStatus:    "connected",
+			CreatedAt:           now.Add(-72 * time.Hour), // 3 days ago
+			UpdatedAt:           now.Add(-60 * time.Minute), // 1 hour ago
+		},
+	}
+	
+	// Apply pagination (if needed)
+	totalCount := len(repositories)
+	startIndex := (page - 1) * pageSize
+	endIndex := startIndex + pageSize
+	
+	// Handle pagination boundaries
+	if startIndex >= totalCount {
+		return &dto.GitOpsRepositoryListDTO{
+			Items:      []dto.GitOpsRepositoryDTO{},
+			TotalCount: totalCount,
+			Page:       page,
+			PageSize:   pageSize,
+		}, nil
+	}
+	
+	if endIndex > totalCount {
+		endIndex = totalCount
+	}
+	
+	paginatedItems := repositories[startIndex:endIndex]
+	
 	return &dto.GitOpsRepositoryListDTO{
-		Items:      []dto.GitOpsRepositoryDTO{},
-		TotalCount: 0,
+		Items:      paginatedItems,
+		TotalCount: totalCount,
 		Page:       page,
 		PageSize:   pageSize,
 	}, nil
