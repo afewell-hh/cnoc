@@ -45,6 +45,35 @@ func NewServiceFactory() *ServiceFactory {
 	return NewServiceFactoryWithGitOps() // Enable GitOps services for real dashboard integration
 }
 
+// NewServiceFactoryFromDatabaseServices creates a web service factory from database-backed services
+// This allows the web handlers to use PostgreSQL-backed services instead of mock services
+func NewServiceFactoryFromDatabaseServices(
+	configService interface{},
+	fabricService interface{},
+	gitOpsService interface{},
+) *ServiceFactory {
+	// Create a web service factory with the database-backed services
+	factory := &ServiceFactory{}
+	
+	// Type assert and assign the services if they implement the expected interfaces
+	if cs, ok := configService.(services.SimpleConfigurationApplicationService); ok {
+		factory.configurationService = cs
+	}
+	if fs, ok := fabricService.(services.FabricApplicationService); ok {
+		factory.fabricService = fs
+	}
+	if gs, ok := gitOpsService.(services.GitOpsRepositoryApplicationService); ok {
+		factory.gitOpsRepositoryService = gs
+	}
+	
+	// Use basic implementations for other services
+	factory.workflowOrchestrator = &BasicWorkflowOrchestrator{}
+	factory.driftDetectionService = &BasicDriftDetectionService{}
+	factory.configurationValidator = &BasicConfigurationValidator{}
+	
+	return factory
+}
+
 // NewServiceFactoryWithoutGitOps creates a service factory without GitOps services (for testing)
 func NewServiceFactoryWithoutGitOps() *ServiceFactory {
 	// Create in-memory database for development/demo
@@ -388,12 +417,25 @@ func NewBasicGitOpsRepositoryService() *BasicGitOpsRepositoryService {
 }
 
 func (b *BasicGitOpsRepositoryService) CreateRepository(ctx context.Context, request dto.CreateGitOpsRepositoryDTO) (*dto.GitOpsRepositoryDTO, error) {
+	now := time.Now()
+	repoID := fmt.Sprintf("repo-%d", now.Unix())
+	
 	repo := &dto.GitOpsRepositoryDTO{
-		ID:   "test-repo-1",
-		Name: request.Name,
-		URL:  request.URL,
+		ID:                  repoID,
+		Name:                request.Name,
+		URL:                 request.URL,
+		Description:         request.Description,
+		AuthenticationType:  request.AuthenticationType,
+		ConnectionStatus:    "unknown", // Default to unknown until tested
+		Labels:              request.Labels,
+		Metadata:            request.Metadata,
+		CreatedAt:           now,
+		UpdatedAt:           now,
+		LastValidated:       nil, // Not validated yet
 	}
+	
 	b.repositories[repo.ID] = repo
+	log.Printf("✅ Repository %s (%s) created and stored in service", repo.Name, repo.ID)
 	return repo, nil
 }
 

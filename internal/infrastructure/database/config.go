@@ -94,9 +94,12 @@ func NewDatabase() (*sql.DB, error) {
 // RunMigrations executes database migrations
 func RunMigrations(db *sql.DB) error {
 	migrationSQL := `
+		-- Enable uuid extension for UUID generation
+		CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+		
 		-- Create fabrics table with comprehensive field support
 		CREATE TABLE IF NOT EXISTS fabrics (
-			id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+			id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
 			name VARCHAR(100) UNIQUE NOT NULL,
 			description TEXT,
 			
@@ -157,6 +160,7 @@ func RunMigrations(db *sql.DB) error {
 		END;
 		$$ language 'plpgsql';
 
+		DROP TRIGGER IF EXISTS update_fabrics_last_modified ON fabrics;
 		CREATE TRIGGER update_fabrics_last_modified 
 			BEFORE UPDATE ON fabrics 
 			FOR EACH ROW 
@@ -226,7 +230,7 @@ func RunMigrations(db *sql.DB) error {
 
 		-- Create VPCs table for VPC service integration testing
 		CREATE TABLE IF NOT EXISTS vpcs (
-			id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+			id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
 			fabric_id UUID NOT NULL,
 			name VARCHAR(100) NOT NULL,
 			namespace VARCHAR(100) NOT NULL,
@@ -271,6 +275,7 @@ func RunMigrations(db *sql.DB) error {
 		CREATE INDEX IF NOT EXISTS idx_vpcs_last_modified ON vpcs(last_modified);
 
 		-- Create trigger for VPCs last_modified auto-update
+		DROP TRIGGER IF EXISTS update_vpcs_last_modified ON vpcs;
 		CREATE TRIGGER update_vpcs_last_modified 
 			BEFORE UPDATE ON vpcs 
 			FOR EACH ROW 
@@ -284,14 +289,14 @@ func RunMigrations(db *sql.DB) error {
 		) 
 		SELECT 
 			f.id,
-			'sample-vpc-' || generate_random_uuid()::text,
+			'sample-vpc-' || uuid_generate_v4()::text,
 			'production',
 			1000 + (row_number() OVER ())::integer,
 			'production-ipv4',
 			'["10.0.1.0/24", "10.0.2.0/24"]'::jsonb,
 			'active',
 			'synced',
-			'k8s-uid-' || generate_random_uuid()::text,
+			'k8s-uid-' || uuid_generate_v4()::text,
 			1,
 			'cnoc-system',
 			'cnoc-system'
@@ -336,6 +341,62 @@ func RunMigrations(db *sql.DB) error {
 			MAX(last_sync_time) as latest_vpc_sync_time,
 			MIN(created) as oldest_vpc_created
 		FROM vpcs;
+
+		-- ================================================================================
+		-- Git Repositories Table - FORGE Implementation for GitOps
+		-- ================================================================================
+		
+		CREATE TABLE IF NOT EXISTS git_repositories (
+			id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+			name VARCHAR(100) NOT NULL UNIQUE,
+			url TEXT NOT NULL,
+			description TEXT,
+			
+			-- Authentication configuration (corrected to match domain model)
+			authentication_type VARCHAR(50) NOT NULL DEFAULT 'personal_access_auth',
+			encrypted_credentials TEXT,
+			credentials_key_version INTEGER DEFAULT 1,
+			
+			-- Connection status tracking
+			connection_status VARCHAR(20) NOT NULL DEFAULT 'unknown',
+			last_validated TIMESTAMP,
+			validation_error TEXT,
+			
+			-- Repository metadata
+			default_branch VARCHAR(100) DEFAULT 'main',
+			last_commit_hash VARCHAR(64),
+			last_fetched TIMESTAMP,
+			
+			-- Audit fields
+			created TIMESTAMP DEFAULT NOW(),
+			last_modified TIMESTAMP DEFAULT NOW(),
+			created_by VARCHAR(100),
+			modified_by VARCHAR(100),
+			
+			-- Constraints (corrected to match domain model)
+			CONSTRAINT git_repositories_auth_type_check 
+				CHECK (authentication_type IN ('personal_access_auth', 'ssh_auth', 'delegated_auth', 'basic_auth')),
+			CONSTRAINT git_repositories_connection_status_check
+				CHECK (connection_status IN ('unknown', 'connected', 'failed', 'pending', 'expired')),
+			CONSTRAINT git_repositories_name_length_check
+				CHECK (char_length(name) > 0 AND char_length(name) <= 100),
+			CONSTRAINT git_repositories_url_length_check
+				CHECK (char_length(url) > 0)
+		);
+
+		-- Indexes for performance optimization
+		CREATE INDEX IF NOT EXISTS idx_git_repositories_connection_status ON git_repositories(connection_status);
+		CREATE INDEX IF NOT EXISTS idx_git_repositories_last_validated ON git_repositories(last_validated);
+		CREATE INDEX IF NOT EXISTS idx_git_repositories_created ON git_repositories(created);
+		CREATE INDEX IF NOT EXISTS idx_git_repositories_auth_type ON git_repositories(authentication_type);
+		CREATE INDEX IF NOT EXISTS idx_git_repositories_url_hash ON git_repositories USING hash(url);
+
+		-- Add trigger for git_repositories automatic timestamp updates
+		DROP TRIGGER IF EXISTS update_git_repositories_last_modified ON git_repositories;
+		CREATE TRIGGER update_git_repositories_last_modified 
+			BEFORE UPDATE ON git_repositories 
+			FOR EACH ROW 
+			EXECUTE PROCEDURE update_last_modified_column();
 	`
 
 	_, err := db.Exec(migrationSQL)
@@ -368,7 +429,14 @@ func HealthCheck(db *sql.DB) error {
 		return fmt.Errorf("database read test (vpcs) failed: %w", err)
 	}
 
-	log.Printf("Database health check passed - %d fabrics, %d vpcs in database", fabricCount, vpcCount)
+	// Test read operation on git_repositories table
+	var gitRepoCount int
+	err = db.QueryRow("SELECT COUNT(*) FROM git_repositories").Scan(&gitRepoCount)
+	if err != nil {
+		return fmt.Errorf("database read test (git_repositories) failed: %w", err)
+	}
+
+	log.Printf("Database health check passed - %d fabrics, %d vpcs, %d git repositories in database", fabricCount, vpcCount, gitRepoCount)
 	return nil
 }
 
