@@ -1833,9 +1833,37 @@ func (h *WebHandler) HandleFabricDetail(w http.ResponseWriter, r *http.Request) 
 
 // HandleRepositoryList renders the repository list page
 func (h *WebHandler) HandleRepositoryList(w http.ResponseWriter, r *http.Request) {
-	// Get mock repositories for testing (matches getMockRepositories)
-	// TODO: Replace with actual GitOps service data when available
-	gitRepositories := h.getMockRepositories()
+	// Get repositories from actual GitOps service
+	gitOpsService := h.serviceFactory.GetGitOpsRepositoryService()
+	var gitRepositories []GitRepository
+	
+	if gitOpsService != nil {
+		// Get repositories from service
+		repoList, err := gitOpsService.ListRepositories(r.Context(), 1, 100)
+		if err != nil {
+			log.Printf("⚠️ Failed to get repositories from service: %v", err)
+			// Fall back to empty list
+			gitRepositories = []GitRepository{}
+		} else {
+			// Convert DTOs to template format
+			for _, repoDTO := range repoList.Items {
+				gitRepositories = append(gitRepositories, GitRepository{
+					ID:                  repoDTO.ID,
+					Name:                repoDTO.Name,
+					URL:                 repoDTO.URL,
+					AuthType:           "personal_access_auth", // Default for display
+					ConnectionStatus:   "connected",           // Default for display
+					Description:        "",                    // Not in DTO currently
+					LastValidated:      nil,
+					LastValidatedAgo:   "Never",
+					FabricCount:        0,
+				})
+			}
+		}
+	} else {
+		log.Printf("⚠️ GitOps service not available, showing empty repository list")
+		gitRepositories = []GitRepository{}
+	}
 	
 	// Calculate repository-specific statistics
 	repoStats := h.calculateRepositoryStats(gitRepositories)
@@ -3806,9 +3834,32 @@ func (h *WebHandler) HandleAPIRepositoryDelete(w http.ResponseWriter, r *http.Re
 		return
 	}
 	
-	// For mock implementation, we'll simulate successful deletion
-	// In a real implementation, this would remove from database/storage
-	log.Printf("✅ Repository %s deleted successfully (mock deletion)", repositoryID)
+	// Actually delete the repository using the GitOps repository service
+	gitOpsService := h.serviceFactory.GetGitOpsRepositoryService()
+	if gitOpsService == nil {
+		log.Printf("❌ GitOps repository service not available")
+		w.WriteHeader(http.StatusServiceUnavailable)
+		w.Write([]byte(`{"error": "Repository service not available", "repository_id": "` + repositoryID + `"}`))
+		return
+	}
+	
+	// Perform the actual deletion
+	err = gitOpsService.DeleteRepository(r.Context(), repositoryID)
+	if err != nil {
+		log.Printf("❌ Failed to delete repository %s: %v", repositoryID, err)
+		
+		// Return appropriate HTTP status code based on error
+		statusCode := http.StatusInternalServerError
+		if err.Error() == "repository not found" {
+			statusCode = http.StatusNotFound
+		}
+		
+		w.WriteHeader(statusCode)
+		w.Write([]byte(`{"error": "Failed to delete repository", "repository_id": "` + repositoryID + `", "details": "` + err.Error() + `"}`))
+		return
+	}
+	
+	log.Printf("✅ Repository %s deleted successfully", repositoryID)
 	
 	w.WriteHeader(http.StatusOK)
 	response := map[string]interface{}{
@@ -3825,15 +3876,11 @@ func (h *WebHandler) getFabricsUsingRepository(ctx context.Context, repositoryID
 	// Query fabric service for all fabrics
 	fabricService := h.serviceFactory.GetFabricService()
 	if fabricService == nil {
-		// Fallback to hardcoded logic if service is not available (for testing)
-		log.Printf("⚠️ Fabric service not available, using hardcoded dependency check")
-		if repositoryID == "repo-1" {
-			return []string{"production-fabric", "staging-fabric"}, nil
-		}
-		return []string{}, nil
+		log.Printf("⚠️ Fabric service not available, cannot check dependencies")
+		return nil, fmt.Errorf("fabric service not available")
 	}
 	
-	log.Printf("🔍 Fabric service available, querying for fabrics using repository: %s", repositoryID)
+	log.Printf("🔍 Checking fabrics for dependencies on repository: %s", repositoryID)
 	
 	// Get all fabrics from the service
 	fabricList, err := fabricService.ListFabrics(ctx, 1, 1000) // Get large page to check all fabrics

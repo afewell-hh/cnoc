@@ -83,7 +83,7 @@ func NewServiceFactoryWithGitOps() *ServiceFactory {
 	baseFactory := NewServiceFactoryWithoutGitOps()
 	
 	// Add basic GitOps service implementations for GREEN phase testing
-	gitOpsRepoService := &BasicGitOpsRepositoryService{}
+	gitOpsRepoService := NewBasicGitOpsRepositoryService()
 	workflowOrchestrator := &BasicWorkflowOrchestrator{}
 	driftDetectionService := &BasicDriftDetectionService{}
 	configValidator := &BasicConfigurationValidator{}
@@ -360,54 +360,73 @@ func seedFabricData(fabricService services.FabricApplicationService) {
 // Basic GitOps Service Implementations for GREEN phase testing
 
 // BasicGitOpsRepositoryService provides a basic implementation of GitOps repository service
-type BasicGitOpsRepositoryService struct{}
+type BasicGitOpsRepositoryService struct {
+	repositories map[string]*dto.GitOpsRepositoryDTO
+}
+
+// NewBasicGitOpsRepositoryService creates a new BasicGitOpsRepositoryService with initial data
+func NewBasicGitOpsRepositoryService() *BasicGitOpsRepositoryService {
+	return &BasicGitOpsRepositoryService{
+		repositories: map[string]*dto.GitOpsRepositoryDTO{
+			"repo-1": {ID: "repo-1", Name: "CNOC Main Repository", URL: "https://github.com/main/repo.git"},
+			"repo-2": {ID: "repo-2", Name: "Staging Repository", URL: "https://github.com/staging/repo.git"},
+		},
+	}
+}
 
 func (b *BasicGitOpsRepositoryService) CreateRepository(ctx context.Context, request dto.CreateGitOpsRepositoryDTO) (*dto.GitOpsRepositoryDTO, error) {
-	return &dto.GitOpsRepositoryDTO{
+	repo := &dto.GitOpsRepositoryDTO{
 		ID:   "test-repo-1",
 		Name: request.Name,
 		URL:  request.URL,
-	}, nil
+	}
+	b.repositories[repo.ID] = repo
+	return repo, nil
 }
 
 func (b *BasicGitOpsRepositoryService) GetRepository(ctx context.Context, id string) (*dto.GitOpsRepositoryDTO, error) {
-	return &dto.GitOpsRepositoryDTO{
-		ID:   id,
-		Name: "Test Repository",
-		URL:  "https://github.com/test/repo.git",
-	}, nil
+	if repo, exists := b.repositories[id]; exists {
+		return repo, nil
+	}
+	return nil, errors.New("repository not found")
 }
 
 func (b *BasicGitOpsRepositoryService) ListRepositories(ctx context.Context, page, pageSize int) (*dto.GitOpsRepositoryListDTO, error) {
+	var items []dto.GitOpsRepositoryDTO
+	for _, repo := range b.repositories {
+		items = append(items, *repo)
+	}
+	
 	return &dto.GitOpsRepositoryListDTO{
-		Items: []dto.GitOpsRepositoryDTO{
-			{ID: "repo-1", Name: "Main Repository", URL: "https://github.com/main/repo.git"},
-			{ID: "repo-2", Name: "Staging Repository", URL: "https://github.com/staging/repo.git"},
-		},
-		TotalCount: 2,
+		Items:      items,
+		TotalCount: len(items),
 		Page:       page,
 		PageSize:   pageSize,
 	}, nil
 }
 
 func (b *BasicGitOpsRepositoryService) UpdateRepository(ctx context.Context, id string, request dto.UpdateGitOpsRepositoryDTO) (*dto.GitOpsRepositoryDTO, error) {
-	name := "Updated Repository"
-	if request.Name != nil {
-		name = *request.Name
-	}
-	url := "https://github.com/updated/repo.git"
-	if request.URL != nil {
-		url = *request.URL
+	repo, exists := b.repositories[id]
+	if !exists {
+		return nil, errors.New("repository not found")
 	}
 	
-	return &dto.GitOpsRepositoryDTO{
-		ID:   id,
-		Name: name,
-		URL:  url,
-	}, nil
+	if request.Name != nil {
+		repo.Name = *request.Name
+	}
+	if request.URL != nil {
+		repo.URL = *request.URL
+	}
+	
+	return repo, nil
 }
 
 func (b *BasicGitOpsRepositoryService) DeleteRepository(ctx context.Context, id string) error {
+	if _, exists := b.repositories[id]; !exists {
+		return errors.New("repository not found")
+	}
+	delete(b.repositories, id)
+	log.Printf("🗑️ Repository %s removed from service storage", id)
 	return nil
 }
 
