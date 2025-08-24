@@ -1847,16 +1847,30 @@ func (h *WebHandler) HandleRepositoryList(w http.ResponseWriter, r *http.Request
 		} else {
 			// Convert DTOs to template format
 			for _, repoDTO := range repoList.Items {
+				// Calculate "time ago" string for last validation
+				lastValidatedAgo := "Never"
+				if repoDTO.LastValidated != nil {
+					// Simple time ago calculation
+					duration := time.Since(*repoDTO.LastValidated)
+					if duration < time.Hour {
+						lastValidatedAgo = fmt.Sprintf("%d minutes ago", int(duration.Minutes()))
+					} else if duration < 24*time.Hour {
+						lastValidatedAgo = fmt.Sprintf("%d hours ago", int(duration.Hours()))
+					} else {
+						lastValidatedAgo = fmt.Sprintf("%d days ago", int(duration.Hours()/24))
+					}
+				}
+				
 				gitRepositories = append(gitRepositories, GitRepository{
 					ID:                  repoDTO.ID,
 					Name:                repoDTO.Name,
 					URL:                 repoDTO.URL,
-					AuthType:           "personal_access_auth", // Default for display
-					ConnectionStatus:   "connected",           // Default for display
-					Description:        "",                    // Not in DTO currently
-					LastValidated:      nil,
-					LastValidatedAgo:   "Never",
-					FabricCount:        0,
+					AuthType:           repoDTO.AuthenticationType,
+					ConnectionStatus:   repoDTO.ConnectionStatus, // Use actual status from DTO
+					Description:        repoDTO.Description,
+					LastValidated:      repoDTO.LastValidated,
+					LastValidatedAgo:   lastValidatedAgo,
+					FabricCount:        0, // Will be calculated by fabric dependency check
 				})
 			}
 		}
@@ -3922,69 +3936,52 @@ func (h *WebHandler) HandleAPIRepositoryTest(w http.ResponseWriter, r *http.Requ
 		return
 	}
 	
-	// Parse optional request body for test parameters
-	var testRequest struct {
-		TestConnection bool `json:"test_connection"`
-		TestAuth       bool `json:"test_auth"`
-		Timeout        int  `json:"timeout_seconds"`
+	// Use the GitOps repository service to perform actual connection testing
+	gitOpsService := h.serviceFactory.GetGitOpsRepositoryService()
+	connectionResult, err := gitOpsService.TestConnection(r.Context(), repositoryID)
+	if err != nil {
+		w.WriteHeader(http.StatusInternalServerError)
+		response := map[string]interface{}{
+			"error": "Failed to test repository connection",
+			"message": err.Error(),
+			"repository_id": repositoryID,
+		}
+		jsonData, _ := json.Marshal(response)
+		w.Write(jsonData)
+		return
 	}
 	
-	// Set defaults
-	testRequest.TestConnection = true
-	testRequest.TestAuth = true
-	testRequest.Timeout = 30
-	
-	// Try to parse request body (optional)
-	if r.ContentLength > 0 {
-		json.NewDecoder(r.Body).Decode(&testRequest)
-	}
-	
-	// Simulate connection test (FORGE methodology - implement interface first)
-	startTime := time.Now()
-	
-	// Simulate different test outcomes based on repository ID
-	var status string
-	var message string
-	var errors []string
-	
-	switch {
-	case repositoryID == "repo-invalid":
+	// Convert service result to API response format
+	status := "success"
+	errorList := []string{}
+	if !connectionResult.Success {
 		status = "failed"
-		message = "Connection test failed"
-		errors = []string{"Unable to resolve hostname", "Authentication failed"}
-	case repositoryID == "repo-timeout":
-		status = "timeout"
-		message = "Connection test timed out"
-		errors = []string{"Request timeout after 30 seconds"}
-	default:
-		status = "success"
-		message = "Connection test successful"
-		errors = []string{}
+		if connectionResult.Error != "" {
+			errorList = []string{connectionResult.Error}
+		}
 	}
-	
-	testDuration := time.Since(startTime)
 	
 	response := map[string]interface{}{
 		"repository_id":    repositoryID,
 		"status":          status,
-		"message":         message,
-		"test_duration_ms": testDuration.Milliseconds(),
+		"message":         connectionResult.Message,
+		"test_duration_ms": connectionResult.Latency,
 		"tests_performed": map[string]interface{}{
 			"connection": map[string]interface{}{
 				"status": status,
-				"duration_ms": testDuration.Milliseconds() / 2,
+				"duration_ms": connectionResult.Latency / 2,
 			},
 			"authentication": map[string]interface{}{
 				"status": status,
-				"duration_ms": testDuration.Milliseconds() / 2,
+				"duration_ms": connectionResult.Latency / 2,
 			},
 		},
-		"errors":     errors,
-		"timestamp":  time.Now().Format(time.RFC3339),
+		"errors":     errorList,
+		"timestamp":  connectionResult.TestedAt.Format(time.RFC3339),
 	}
 	
 	statusCode := http.StatusOK
-	if status == "failed" || status == "timeout" {
+	if !connectionResult.Success {
 		statusCode = http.StatusBadRequest
 	}
 	

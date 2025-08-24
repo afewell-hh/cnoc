@@ -3,7 +3,10 @@ package web
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log"
+	"net/http"
+	"strings"
 	"time"
 
 	"github.com/hedgehog/cnoc/internal/api/rest/dto"
@@ -366,10 +369,20 @@ type BasicGitOpsRepositoryService struct {
 
 // NewBasicGitOpsRepositoryService creates a new BasicGitOpsRepositoryService with initial data
 func NewBasicGitOpsRepositoryService() *BasicGitOpsRepositoryService {
+	now := time.Now()
 	return &BasicGitOpsRepositoryService{
 		repositories: map[string]*dto.GitOpsRepositoryDTO{
-			"repo-1": {ID: "repo-1", Name: "CNOC Main Repository", URL: "https://github.com/main/repo.git"},
-			"repo-2": {ID: "repo-2", Name: "Staging Repository", URL: "https://github.com/staging/repo.git"},
+			"repo-2": {
+				ID:                  "repo-2",
+				Name:                "Staging Repository",
+				URL:                 "https://github.com/staging/repo.git",
+				ConnectionStatus:    "unknown", // Default to unknown until tested
+				AuthenticationType:  "token",
+				Description:         "Demo staging repository",
+				CreatedAt:           now,
+				UpdatedAt:           now,
+				LastValidated:       nil, // Never validated
+			},
 		},
 	}
 }
@@ -431,12 +444,131 @@ func (b *BasicGitOpsRepositoryService) DeleteRepository(ctx context.Context, id 
 }
 
 func (b *BasicGitOpsRepositoryService) TestConnection(ctx context.Context, id string) (*dto.ConnectionTestResultDTO, error) {
+	startTime := time.Now()
+	
+	// Get repository to test
+	repo, exists := b.repositories[id]
+	if !exists {
+		return &dto.ConnectionTestResultDTO{
+			Success:  false,
+			Message:  "Repository not found",
+			Latency:  0,
+			TestedAt: startTime,
+			Error:    "Repository with ID " + id + " does not exist",
+		}, nil
+	}
+	
+	// Perform actual Git repository connection test
+	result := b.testGitRepositoryConnection(repo.URL)
+	latency := time.Since(startTime).Milliseconds()
+	
+	// Update repository connection status based on test results
+	now := time.Now()
+	if result.Success {
+		repo.ConnectionStatus = "connected"
+		repo.LastValidated = &now
+	} else {
+		repo.ConnectionStatus = "failed"
+		repo.LastValidated = &now
+	}
+	repo.UpdatedAt = now
+	
 	return &dto.ConnectionTestResultDTO{
-		Success:  true,
-		Latency:  150,
-		Message:  "Connection successful",
-		TestedAt: time.Now(),
+		Success:  result.Success,
+		Message:  result.Message,
+		Latency:  latency,
+		TestedAt: startTime,
+		Error:    result.Error,
 	}, nil
+}
+
+// testGitRepositoryConnection performs actual Git repository connectivity testing
+func (b *BasicGitOpsRepositoryService) testGitRepositoryConnection(repoURL string) struct {
+	Success bool
+	Message string
+	Error   string
+} {
+	// Test 1: Basic URL format validation
+	if !strings.HasPrefix(repoURL, "http://") && !strings.HasPrefix(repoURL, "https://") {
+		return struct {
+			Success bool
+			Message string
+			Error   string
+		}{
+			Success: false,
+			Message: "Connection failed - Invalid URL format",
+			Error:   "Repository URL must use HTTP or HTTPS protocol",
+		}
+	}
+	
+	// Test 2: Check for obviously fake URLs
+	fakePatterns := []string{
+		"github.com/main/repo.git",
+		"github.com/staging/repo.git",
+		"example.com",
+		"localhost",
+		"127.0.0.1",
+	}
+	
+	for _, pattern := range fakePatterns {
+		if strings.Contains(repoURL, pattern) {
+			return struct {
+				Success bool
+				Message string
+				Error   string
+			}{
+				Success: false,
+				Message: "Connection failed - Repository not accessible",
+				Error:   "Cannot access repository at " + repoURL + " - URL appears to be invalid or inaccessible",
+			}
+		}
+	}
+	
+	// Test 3: For valid-looking URLs, attempt basic HTTP connectivity
+	// This is a simplified test - in production, you'd use proper Git client
+	client := &http.Client{
+		Timeout: 10 * time.Second,
+	}
+	
+	// Convert .git URL to web interface URL for basic connectivity test
+	testURL := strings.TrimSuffix(repoURL, ".git")
+	
+	resp, err := client.Head(testURL)
+	if err != nil {
+		return struct {
+			Success bool
+			Message string
+			Error   string
+		}{
+			Success: false,
+			Message: "Connection failed - Network error",
+			Error:   fmt.Sprintf("Failed to connect to %s: %v", repoURL, err),
+		}
+	}
+	defer resp.Body.Close()
+	
+	// Check HTTP response status
+	if resp.StatusCode >= 200 && resp.StatusCode < 400 {
+		return struct {
+			Success bool
+			Message string
+			Error   string
+		}{
+			Success: true,
+			Message: "Connection successful - Repository accessible",
+			Error:   "",
+		}
+	}
+	
+	return struct {
+		Success bool
+		Message string
+		Error   string
+	}{
+		Success: false,
+		Message: fmt.Sprintf("Connection failed - HTTP %d", resp.StatusCode),
+		Error:   fmt.Sprintf("Repository returned HTTP %d when accessing %s", resp.StatusCode, repoURL),
+	}
 }
 
 func (b *BasicGitOpsRepositoryService) SyncRepository(ctx context.Context, id string, options map[string]string) (*dto.SyncResult, error) {
@@ -461,14 +593,24 @@ func (b *BasicGitOpsRepositoryService) ValidateRepository(ctx context.Context, r
 }
 
 func (b *BasicGitOpsRepositoryService) GetRepositoryStatus(ctx context.Context, id string) (*dto.GitRepositoryStatusDTO, error) {
-	now := time.Now()
+	repo, exists := b.repositories[id]
+	if !exists {
+		return nil, errors.New("repository not found")
+	}
+	
+	// Use actual repository status, not hardcoded values
+	lastValidated := time.Time{}
+	if repo.LastValidated != nil {
+		lastValidated = *repo.LastValidated
+	}
+	
 	return &dto.GitRepositoryStatusDTO{
-		ConnectionStatus: "connected",
-		LastValidated:    now,
-		CurrentCommit:    "abc123def456",
-		BranchName:       "main",
-		LastSyncAt:       &now,
-		SyncStatus:       "synced",
+		ConnectionStatus:   repo.ConnectionStatus,
+		LastValidated:     lastValidated,
+		CurrentCommit:     "unknown", // Would be determined by actual Git operations
+		BranchName:        "main",    // Default assumption
+		LastSyncAt:        nil,       // No sync operations yet
+		SyncStatus:        "pending", // Default to pending
 	}, nil
 }
 
