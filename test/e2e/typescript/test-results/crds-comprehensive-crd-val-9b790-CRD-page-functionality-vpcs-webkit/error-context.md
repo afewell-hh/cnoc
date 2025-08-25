@@ -1,0 +1,334 @@
+# Page snapshot
+
+```yaml
+- generic [active] [ref=e1]:
+  - navigation [ref=e2]:
+    - link " CNOC" [ref=e4]:
+      - /url: /
+      - generic [ref=e5]: 
+      - text: CNOC
+    - list [ref=e6]:
+      - listitem [ref=e7]:
+        - generic [ref=e8]:
+          - generic [ref=e9]: 
+          - text: Dashboard
+        - link " Overview" [ref=e11]:
+          - /url: /
+          - generic [ref=e12]: 
+          - text: Overview
+      - listitem [ref=e13]:
+        - generic [ref=e14]:
+          - generic [ref=e15]: 
+          - text: Fabric Management
+        - link " Fabrics 3" [ref=e17]:
+          - /url: /fabrics
+          - generic [ref=e18]: 
+          - text: Fabrics
+          - generic [ref=e19]: "3"
+      - listitem [ref=e20]:
+        - generic [ref=e21]:
+          - generic [ref=e22]: 
+          - text: GitOps
+        - link "Git Repositories 3" [ref=e24]:
+          - /url: /repositories
+          - text: Git Repositories
+          - generic [ref=e25]: "3"
+      - listitem [ref=e26]:
+        - generic [ref=e27]:
+          - generic [ref=e28]: 
+          - text: VPC API
+        - link " VPCs 3" [ref=e30]:
+          - /url: /crds/vpcs
+          - generic [ref=e31]: 
+          - text: VPCs
+          - generic [ref=e32]: "3"
+        - link " External Systems 3" [ref=e34]:
+          - /url: /crds/externals
+          - generic [ref=e35]: 
+          - text: External Systems
+          - generic [ref=e36]: "3"
+        - link " External Attachments 9" [ref=e38]:
+          - /url: /crds/external-attachments
+          - generic [ref=e39]: 
+          - text: External Attachments
+          - generic [ref=e40]: "9"
+        - link " External Peerings 6" [ref=e42]:
+          - /url: /crds/external-peerings
+          - generic [ref=e43]: 
+          - text: External Peerings
+          - generic [ref=e44]: "6"
+        - link "IPv4 Namespaces 12" [ref=e46]:
+          - /url: /crds/ipv4-namespaces
+          - text: IPv4 Namespaces
+          - generic [ref=e47]: "12"
+        - link " VPC Attachments 6" [ref=e49]:
+          - /url: /crds/vpc-attachments
+          - generic [ref=e50]: 
+          - text: VPC Attachments
+          - generic [ref=e51]: "6"
+        - link " VPC Peerings 1" [ref=e53]:
+          - /url: /crds/vpc-peerings
+          - generic [ref=e54]: 
+          - text: VPC Peerings
+          - generic [ref=e55]: "1"
+      - listitem [ref=e56]:
+        - generic [ref=e57]:
+          - generic [ref=e58]: 
+          - text: Wiring API
+        - link " Connections 35" [ref=e60]:
+          - /url: /crds/connections
+          - generic [ref=e61]: 
+          - text: Connections
+          - generic [ref=e62]: "35"
+        - link " Switches 17" [ref=e64]:
+          - /url: /crds/switches
+          - generic [ref=e65]: 
+          - text: Switches
+          - generic [ref=e66]: "17"
+        - link " Servers 6" [ref=e68]:
+          - /url: /crds/servers
+          - generic [ref=e69]: 
+          - text: Servers
+          - generic [ref=e70]: "6"
+        - link " Switch Groups 4" [ref=e72]:
+          - /url: /crds/switch-groups
+          - generic [ref=e73]: 
+          - text: Switch Groups
+          - generic [ref=e74]: "4"
+        - link " VLAN Namespaces 15" [ref=e76]:
+          - /url: /crds/vlan-namespaces
+          - generic [ref=e77]: 
+          - text: VLAN Namespaces
+          - generic [ref=e78]: "15"
+      - listitem [ref=e79]:
+        - generic [ref=e80]:
+          - generic [ref=e81]: 
+          - text: Power User Tools
+        - link " All CRDs 70" [ref=e83]:
+          - /url: /crds
+          - generic [ref=e84]: 
+          - text: All CRDs
+          - generic [ref=e85]: "70"
+        - link " CRD Metadata" [ref=e87]:
+          - /url: /crds/metadata
+          - generic [ref=e88]: 
+          - text: CRD Metadata
+      - listitem [ref=e89]:
+        - generic [ref=e90]:
+          - generic [ref=e91]: 
+          - text: System
+        - link " Health Status" [ref=e93]:
+          - /url: /health
+          - generic [ref=e94]: 
+          - text: Health Status
+        - link " Metrics" [ref=e97]:
+          - /url: /metrics
+          - generic [ref=e98]: 
+          - text: Metrics
+  - main [ref=e99]:
+    - generic [ref=e100]:
+      - text: 
+      - navigation "breadcrumb" [ref=e101]:
+        - list [ref=e102]:
+          - listitem [ref=e103]:
+            - link " Home" [ref=e104]:
+              - /url: /
+              - generic [ref=e105]: 
+              - text: Home
+          - listitem [ref=e106]:
+            - text: /
+            - link "CRDs" [ref=e107]:
+              - /url: /crds
+          - listitem [ref=e108]:
+            - text: /
+            - link "VPC API" [ref=e109]:
+              - /url: "#"
+          - listitem [ref=e110]: / VPCs
+      - button "" [ref=e113] [cursor=pointer]:
+        - generic [ref=e114] [cursor=pointer]: 
+    - generic [ref=e115]:
+      - generic [ref=e118]:
+        - generic [ref=e119]:
+          - generic [ref=e121]:
+            - generic [ref=e122]:
+              - generic [ref=e123]: 
+              - heading "What are VPCs? (Virtual Private Clouds)" [level=6] [ref=e124]
+            - button " Learn More" [ref=e125] [cursor=pointer]:
+              - generic [ref=e126] [cursor=pointer]: 
+              - text: Learn More
+          - text:       
+        - generic [ref=e127]:
+          - generic [ref=e128]:
+            - heading " Virtual Private Clouds (VPCs)" [level=1] [ref=e129]:
+              - generic [ref=e130]: 
+              - text: Virtual Private Clouds (VPCs)
+            - paragraph [ref=e131]: Manage virtual network segments with isolated layer 2 and layer 3 domains
+          - button " Create VPC" [ref=e133] [cursor=pointer]:
+            - generic [ref=e134] [cursor=pointer]: 
+            - text: Create VPC
+        - generic [ref=e135]:
+          - generic [ref=e139]:
+            - generic [ref=e140]:
+              - heading "Total VPCs" [level=5] [ref=e141]
+              - heading "3" [level=3] [ref=e142]
+            - generic [ref=e144]: 
+          - generic [ref=e148]:
+            - generic [ref=e149]:
+              - heading "Active VPCs" [level=5] [ref=e150]
+              - heading "0" [level=3] [ref=e151]
+            - generic [ref=e153]: 
+          - generic [ref=e157]:
+            - generic [ref=e158]:
+              - heading "Peerings" [level=5] [ref=e159]
+              - heading "1" [level=3] [ref=e160]
+            - generic [ref=e162]: 
+          - generic [ref=e166]:
+            - generic [ref=e167]:
+              - heading "Attachments" [level=5] [ref=e168]
+              - heading "6" [level=3] [ref=e169]
+            - generic [ref=e171]: 
+        - alert [ref=e172]:
+          - generic [ref=e173]:
+            - generic [ref=e175]: 
+            - generic [ref=e176]:
+              - heading "What are VPCs?" [level=6] [ref=e177]
+              - paragraph [ref=e178]: VPCs (Virtual Private Clouds) create isolated network segments with their own VXLAN Network Identifier (VNI). Each VPC operates as a separate layer 2 domain while sharing the physical infrastructure.
+              - generic [ref=e179]:
+                - generic [ref=e180]:
+                  - strong [ref=e181]: "Key Concepts:"
+                  - list [ref=e182]:
+                    - listitem [ref=e183]:
+                      - strong [ref=e184]: VNI
+                      - text: ": 24-bit identifier for VXLAN encapsulation"
+                    - listitem [ref=e185]:
+                      - strong [ref=e186]: IPv4 Namespace
+                      - text: ": IP address space assignment"
+                    - listitem [ref=e187]:
+                      - strong [ref=e188]: Permit Lists
+                      - text: ": Inter-VPC communication rules"
+                - generic [ref=e189]:
+                  - strong [ref=e190]: "Related Components:"
+                  - list [ref=e191]:
+                    - listitem [ref=e192]:
+                      - strong [ref=e193]: VPC Attachments
+                      - text: ": Connect servers to VPCs"
+                    - listitem [ref=e194]:
+                      - strong [ref=e195]: VPC Peerings
+                      - text: ": Enable inter-VPC communication"
+                    - listitem [ref=e196]:
+                      - strong [ref=e197]: External Systems
+                      - text: ": Connect to external networks"
+        - generic [ref=e198]:
+          - generic [ref=e200]:
+            - heading " Advanced Filters & Search" [level=6] [ref=e202]:
+              - generic [ref=e203]: 
+              - text: Advanced Filters & Search
+            - group [ref=e205]:
+              - button " Save Filter" [ref=e206] [cursor=pointer]:
+                - generic [ref=e207] [cursor=pointer]: 
+                - text: Save Filter
+              - group [ref=e208]:
+                - button " Saved Filters" [ref=e209] [cursor=pointer]:
+                  - generic [ref=e210] [cursor=pointer]: 
+                  - text: Saved Filters
+              - button " Clear All" [ref=e211] [cursor=pointer]:
+                - generic [ref=e212] [cursor=pointer]: 
+                - text: Clear All
+          - generic [ref=e213]:
+            - generic [ref=e214]:
+              - generic [ref=e215]:
+                - generic [ref=e216]:
+                  - generic [ref=e217]: 
+                  - text: Fabric
+                - combobox " Fabric" [ref=e218]:
+                  - option "All Fabrics" [selected]
+                  - option "Main Fabric"
+              - generic [ref=e219]:
+                - generic [ref=e220]:
+                  - generic [ref=e221]: 
+                  - text: Status
+                - combobox " Status" [ref=e222]:
+                  - option "All Statuses" [selected]
+                  - option "✅ Active"
+                  - option "🟡 Pending"
+                  - option "❌ Error"
+                  - option "⏳ Deleting"
+              - generic [ref=e223]:
+                - generic [ref=e224]:
+                  - generic [ref=e225]: 
+                  - text: VNI Range
+                - combobox " VNI Range" [ref=e226]:
+                  - option "All VNIs" [selected]
+                  - option "🟢 1000-1999 (Dev)"
+                  - option "🟡 2000-2999 (Stage)"
+                  - option "🔴 3000-3999 (Prod)"
+                  - option "⚫ 4000+ (Reserved)"
+              - generic [ref=e227]:
+                - generic [ref=e228]: IPv4 Namespace
+                - combobox "IPv4 Namespace" [ref=e229]:
+                  - option "All Namespaces" [selected]
+                  - option "default"
+                  - option "production"
+                  - option "staging"
+                  - option "development"
+              - generic [ref=e230]:
+                - generic [ref=e231]:
+                  - generic [ref=e232]: 
+                  - text: Quick Search
+                - generic [ref=e233]:
+                  - generic [ref=e235]: 
+                  - textbox " Quick Search" [ref=e236]
+                  - button "" [ref=e237] [cursor=pointer]:
+                    - generic [ref=e238] [cursor=pointer]: 
+            - button " Advanced Filtering Options" [ref=e241] [cursor=pointer]:
+              - generic [ref=e242] [cursor=pointer]: 
+              - strong [ref=e243] [cursor=pointer]: Advanced Filtering Options
+            - text:    
+        - generic [ref=e244]:
+          - generic [ref=e245]:
+            - generic [ref=e246]:
+              - heading " VPC Resources" [level=6] [ref=e247]:
+                - generic [ref=e248]: 
+                - text: VPC Resources
+              - generic [ref=e249]: 0 total
+            - generic [ref=e250]:
+              - group [ref=e251]:
+                - button " Refresh" [ref=e252] [cursor=pointer]:
+                  - generic [ref=e253] [cursor=pointer]: 
+                  - text: Refresh
+                - button " Validate Selected" [disabled]:
+                  - generic: 
+                  - text: Validate Selected
+                - button " Sync Selected" [disabled]:
+                  - generic: 
+                  - text: Sync Selected
+              - generic [ref=e254]:
+                - button " Export" [ref=e255] [cursor=pointer]:
+                  - generic [ref=e256] [cursor=pointer]: 
+                  - text: Export
+                - text:    
+          - table [ref=e258]:
+            - rowgroup [ref=e259]:
+              - row "Name VNI IPv4 Namespace Fabric Status Permit Rules Attachments Last Sync Actions" [ref=e260]:
+                - cell [ref=e261]:
+                  - checkbox [ref=e262]
+                - cell "Name" [ref=e263]
+                - cell "VNI" [ref=e264]
+                - cell "IPv4 Namespace" [ref=e265]
+                - cell "Fabric" [ref=e266]
+                - cell "Status" [ref=e267]
+                - cell "Permit Rules" [ref=e268]
+                - cell "Attachments" [ref=e269]
+                - cell "Last Sync" [ref=e270]
+                - cell "Actions" [ref=e271]
+            - rowgroup
+          - generic [ref=e273]:
+            - generic [ref=e274]: Showing 0 to 0 of 0 VPCs
+            - navigation "VPC pagination" [ref=e275]:
+              - list [ref=e276]:
+                - listitem [ref=e277]:
+                  - generic: Previous
+                - listitem [ref=e278]:
+                  - generic: Next
+      - text:     
+```

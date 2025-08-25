@@ -1,0 +1,288 @@
+# Page snapshot
+
+```yaml
+- generic [active] [ref=e1]:
+  - navigation [ref=e2]:
+    - link " CNOC" [ref=e4] [cursor=pointer]:
+      - /url: /
+      - generic [ref=e5] [cursor=pointer]: 
+      - text: CNOC
+    - list [ref=e6]:
+      - listitem [ref=e7]:
+        - generic [ref=e8]:
+          - generic [ref=e9]: 
+          - text: Dashboard
+        - link " Overview" [ref=e11] [cursor=pointer]:
+          - /url: /
+          - generic [ref=e12] [cursor=pointer]: 
+          - text: Overview
+      - listitem [ref=e13]:
+        - generic [ref=e14]:
+          - generic [ref=e15]: 
+          - text: Fabric Management
+        - link " Fabrics 3" [ref=e17] [cursor=pointer]:
+          - /url: /fabrics
+          - generic [ref=e18] [cursor=pointer]: 
+          - text: Fabrics
+          - generic [ref=e19] [cursor=pointer]: "3"
+      - listitem [ref=e20]:
+        - generic [ref=e21]:
+          - generic [ref=e22]: 
+          - text: GitOps
+        - link "Git Repositories 3" [ref=e24] [cursor=pointer]:
+          - /url: /repositories
+          - text: Git Repositories
+          - generic [ref=e25] [cursor=pointer]: "3"
+      - listitem [ref=e26]:
+        - generic [ref=e27]:
+          - generic [ref=e28]: 
+          - text: VPC API
+        - link " VPCs 3" [ref=e30] [cursor=pointer]:
+          - /url: /crds/vpcs
+          - generic [ref=e31] [cursor=pointer]: 
+          - text: VPCs
+          - generic [ref=e32] [cursor=pointer]: "3"
+        - link " External Systems 3" [ref=e34] [cursor=pointer]:
+          - /url: /crds/externals
+          - generic [ref=e35] [cursor=pointer]: 
+          - text: External Systems
+          - generic [ref=e36] [cursor=pointer]: "3"
+        - link " External Attachments 9" [ref=e38] [cursor=pointer]:
+          - /url: /crds/external-attachments
+          - generic [ref=e39] [cursor=pointer]: 
+          - text: External Attachments
+          - generic [ref=e40] [cursor=pointer]: "9"
+        - link " External Peerings 6" [ref=e42] [cursor=pointer]:
+          - /url: /crds/external-peerings
+          - generic [ref=e43] [cursor=pointer]: 
+          - text: External Peerings
+          - generic [ref=e44] [cursor=pointer]: "6"
+        - link "IPv4 Namespaces 12" [ref=e46] [cursor=pointer]:
+          - /url: /crds/ipv4-namespaces
+          - text: IPv4 Namespaces
+          - generic [ref=e47] [cursor=pointer]: "12"
+        - link " VPC Attachments 6" [ref=e49] [cursor=pointer]:
+          - /url: /crds/vpc-attachments
+          - generic [ref=e50] [cursor=pointer]: 
+          - text: VPC Attachments
+          - generic [ref=e51] [cursor=pointer]: "6"
+        - link " VPC Peerings 1" [ref=e53] [cursor=pointer]:
+          - /url: /crds/vpc-peerings
+          - generic [ref=e54] [cursor=pointer]: 
+          - text: VPC Peerings
+          - generic [ref=e55] [cursor=pointer]: "1"
+      - listitem [ref=e56]:
+        - generic [ref=e57]:
+          - generic [ref=e58]: 
+          - text: Wiring API
+        - link " Connections 35" [ref=e60] [cursor=pointer]:
+          - /url: /crds/connections
+          - generic [ref=e61] [cursor=pointer]: 
+          - text: Connections
+          - generic [ref=e62] [cursor=pointer]: "35"
+        - link " Switches 17" [ref=e64] [cursor=pointer]:
+          - /url: /crds/switches
+          - generic [ref=e65] [cursor=pointer]: 
+          - text: Switches
+          - generic [ref=e66] [cursor=pointer]: "17"
+        - link " Servers 6" [ref=e68] [cursor=pointer]:
+          - /url: /crds/servers
+          - generic [ref=e69] [cursor=pointer]: 
+          - text: Servers
+          - generic [ref=e70] [cursor=pointer]: "6"
+        - link " Switch Groups 4" [ref=e72] [cursor=pointer]:
+          - /url: /crds/switch-groups
+          - generic [ref=e73] [cursor=pointer]: 
+          - text: Switch Groups
+          - generic [ref=e74] [cursor=pointer]: "4"
+        - link " VLAN Namespaces 15" [ref=e76] [cursor=pointer]:
+          - /url: /crds/vlan-namespaces
+          - generic [ref=e77] [cursor=pointer]: 
+          - text: VLAN Namespaces
+          - generic [ref=e78] [cursor=pointer]: "15"
+      - listitem [ref=e79]:
+        - generic [ref=e80]:
+          - generic [ref=e81]: 
+          - text: Power User Tools
+        - link " All CRDs 70" [ref=e83] [cursor=pointer]:
+          - /url: /crds
+          - generic [ref=e84] [cursor=pointer]: 
+          - text: All CRDs
+          - generic [ref=e85] [cursor=pointer]: "70"
+        - link " CRD Metadata" [ref=e87] [cursor=pointer]:
+          - /url: /crds/metadata
+          - generic [ref=e88] [cursor=pointer]: 
+          - text: CRD Metadata
+      - listitem [ref=e89]:
+        - generic [ref=e90]:
+          - generic [ref=e91]: 
+          - text: System
+        - link " Health Status" [ref=e93] [cursor=pointer]:
+          - /url: /health
+          - generic [ref=e94] [cursor=pointer]: 
+          - text: Health Status
+        - link " Metrics" [ref=e97] [cursor=pointer]:
+          - /url: /metrics
+          - generic [ref=e98] [cursor=pointer]: 
+          - text: Metrics
+  - main [ref=e99]:
+    - generic [ref=e100]:
+      - button "" [ref=e101] [cursor=pointer]:
+        - generic [ref=e102] [cursor=pointer]: 
+      - navigation "breadcrumb" [ref=e103]:
+        - list [ref=e104]:
+          - listitem [ref=e105]:
+            - link " Home" [ref=e106] [cursor=pointer]:
+              - /url: /
+              - generic [ref=e107] [cursor=pointer]: 
+              - text: Home
+          - listitem [ref=e108]:
+            - text: /
+            - link "CRDs" [ref=e109] [cursor=pointer]:
+              - /url: /crds
+          - listitem [ref=e110]:
+            - text: /
+            - link "VPC API" [ref=e111] [cursor=pointer]:
+              - /url: "#"
+          - listitem [ref=e112]: / VPCs
+      - button "" [ref=e115] [cursor=pointer]:
+        - generic [ref=e116] [cursor=pointer]: 
+    - generic [ref=e117]:
+      - generic [ref=e120]:
+        - generic [ref=e121]:
+          - generic [ref=e122]:
+            - heading " External Systems" [level=1] [ref=e123]:
+              - generic [ref=e124]: 
+              - text: External Systems
+            - paragraph [ref=e125]: Manage external network integrations, peering points, and third-party system connections
+          - button " Create External System" [ref=e127] [cursor=pointer]:
+            - generic [ref=e128] [cursor=pointer]: 
+            - text: Create External System
+        - generic [ref=e129]:
+          - generic [ref=e133]:
+            - generic [ref=e134]:
+              - heading "Total External Systems" [level=5] [ref=e135]
+              - heading "0" [level=3] [ref=e136]
+            - generic [ref=e138]: 
+          - generic [ref=e142]:
+            - generic [ref=e143]:
+              - heading "Active Connections" [level=5] [ref=e144]
+              - heading "0" [level=3] [ref=e145]
+            - generic [ref=e147]: 
+          - generic [ref=e151]:
+            - generic [ref=e152]:
+              - heading "BGP Peers" [level=5] [ref=e153]
+              - heading "0" [level=3] [ref=e154]
+            - generic [ref=e156]: 
+          - generic [ref=e160]:
+            - generic [ref=e161]:
+              - heading "External Attachments" [level=5] [ref=e162]
+              - heading "9" [level=3] [ref=e163]
+            - generic [ref=e165]: 
+        - alert [ref=e166]:
+          - generic [ref=e167]:
+            - generic [ref=e169]: 
+            - generic [ref=e170]:
+              - heading "External System Integration Overview" [level=6] [ref=e171]
+              - paragraph [ref=e172]: External systems represent network entities outside your fabric that require connectivity. These include ISP connections, datacenter interconnects, cloud providers, and third-party services.
+              - generic [ref=e173]:
+                - generic [ref=e174]:
+                  - strong [ref=e175]: "System Types:"
+                  - list [ref=e176]:
+                    - listitem [ref=e177]:
+                      - strong [ref=e178]: BGP Peer
+                      - text: ": External routing protocol peer"
+                    - listitem [ref=e179]:
+                      - strong [ref=e180]: DCI
+                      - text: ": Datacenter Interconnect links"
+                    - listitem [ref=e181]:
+                      - strong [ref=e182]: Internet Gateway
+                      - text: ": ISP connectivity"
+                    - listitem [ref=e183]:
+                      - strong [ref=e184]: Cloud Provider
+                      - text: ": AWS, Azure, GCP connections"
+                - generic [ref=e185]:
+                  - strong [ref=e186]: "Key Attributes:"
+                  - list [ref=e187]:
+                    - listitem [ref=e188]:
+                      - strong [ref=e189]: Remote ASN
+                      - text: ": Peer's Autonomous System Number"
+                    - listitem [ref=e190]:
+                      - strong [ref=e191]: Remote IP
+                      - text: ": Peer's IP address for BGP session"
+                    - listitem [ref=e192]:
+                      - strong [ref=e193]: IPv4 Namespace
+                      - text: ": Address space for external routes"
+        - generic [ref=e194]:
+          - generic [ref=e196]:
+            - heading " Filters and Search" [level=6] [ref=e198]:
+              - generic [ref=e199]: 
+              - text: Filters and Search
+            - button " Clear Filters" [ref=e201] [cursor=pointer]:
+              - generic [ref=e202] [cursor=pointer]: 
+              - text: Clear Filters
+          - generic [ref=e204]:
+            - generic [ref=e205]:
+              - generic [ref=e206]: Fabric
+              - combobox "Fabric" [ref=e207]:
+                - option "All Fabrics" [selected]
+                - option "Main Fabric"
+            - generic [ref=e208]:
+              - generic [ref=e209]: System Type
+              - combobox "System Type" [ref=e210]:
+                - option "All Types" [selected]
+                - option "BGP Peer"
+                - option "Datacenter Interconnect"
+                - option "Internet Gateway"
+                - option "Cloud Provider"
+            - generic [ref=e211]:
+              - generic [ref=e212]: Status
+              - combobox "Status" [ref=e213]:
+                - option "All Statuses" [selected]
+                - option "Active"
+                - option "Pending"
+                - option "Error"
+                - option "Maintenance"
+            - generic [ref=e214]:
+              - generic [ref=e215]: Search External Systems
+              - generic [ref=e216]:
+                - generic [ref=e218]: 
+                - textbox "Search External Systems" [ref=e219]
+        - generic [ref=e220]:
+          - generic [ref=e221]:
+            - heading " External System List" [level=6] [ref=e222]:
+              - generic [ref=e223]: 
+              - text: External System List
+            - generic [ref=e224]:
+              - button " Refresh" [ref=e225] [cursor=pointer]:
+                - generic [ref=e226] [cursor=pointer]: 
+                - text: Refresh
+              - button " Export" [ref=e228] [cursor=pointer]:
+                - generic [ref=e229] [cursor=pointer]: 
+                - text: Export
+          - table [ref=e231]:
+            - rowgroup [ref=e232]:
+              - row "Name Type Remote ASN Remote IP IPv4 Namespace Fabric Status Attachments Last Sync Actions" [ref=e233]:
+                - cell [ref=e234]:
+                  - checkbox [ref=e235]
+                - cell "Name" [ref=e236]
+                - cell "Type" [ref=e237]
+                - cell "Remote ASN" [ref=e238]
+                - cell "Remote IP" [ref=e239]
+                - cell "IPv4 Namespace" [ref=e240]
+                - cell "Fabric" [ref=e241]
+                - cell "Status" [ref=e242]
+                - cell "Attachments" [ref=e243]
+                - cell "Last Sync" [ref=e244]
+                - cell "Actions" [ref=e245]
+            - rowgroup
+          - generic [ref=e247]:
+            - generic [ref=e248]: Showing 0 to 0 of 0 external systems
+            - navigation "External system pagination" [ref=e249]:
+              - list [ref=e250]:
+                - listitem [ref=e251]:
+                  - generic: Previous
+                - listitem [ref=e252]:
+                  - generic: Next
+      - text:   
+```
