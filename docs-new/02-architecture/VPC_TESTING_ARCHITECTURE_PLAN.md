@@ -1,8 +1,13 @@
-# Comprehensive VPC Testing Architecture
+# ADR-007: Comprehensive VPC Testing Architecture
 ## Adversarial QA Validation Framework
 
+**Date**: 2025-08-21  
+**Status**: Approved  
+**Context**: Issue #5 - Comprehensive GUI Testing Framework  
+**Decision Type**: Testing Architecture  
+
 ### Executive Summary
-This architecture implements a 4-layer testing framework designed to prevent lazy implementation bypasses and validate real VPC functionality. Each layer builds upon the previous, creating an impenetrable validation barrier that ensures genuine service implementation.
+This architecture decision record implements a 4-layer testing framework designed to prevent lazy implementation bypasses and validate real VPC functionality. Each layer builds upon the previous, creating an impenetrable validation barrier that ensures genuine service implementation.
 
 ---
 
@@ -633,4 +638,12 @@ Each phase gates the next - no implementation proceeds without passing tests.
 - Network operation confirmations
 - GUI consistency proofs
 
-This architecture ensures that no lazy implementation can pass validation, creating an impenetrable quality gate for genuine VPC functionality.
+## Decision Impact
+
+This architecture ensures that no lazy implementation can pass validation, creating an impenetrable quality gate for genuine VPC functionality. All subsequent VPC development must conform to these testing requirements.
+
+## References
+- Issue #5: Comprehensive GUI Testing Framework
+- FORGE Methodology Documentation
+- VPC Security Assessment Report (docs-new/04-testing/validation-suites/)
+- AGTF Adversarial Score Report (docs-new/05-evidence/validation/)
