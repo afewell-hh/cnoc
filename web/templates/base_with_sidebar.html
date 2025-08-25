@@ -513,6 +513,8 @@
                 {{template "repository_edit_content" .}}
             {{else if eq .ContentTemplate "fabric_list"}}
                 {{template "fabric_content" .}}
+            {{else if eq .ContentTemplate "fabric_detail"}}
+                {{template "content" .}}
             {{else}}
                 <!-- DEBUG: ContentTemplate = {{.ContentTemplate}} -->
                 <div class="alert alert-danger">
