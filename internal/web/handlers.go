@@ -1752,8 +1752,25 @@ func (h *WebHandler) HandleFabricList(w http.ResponseWriter, r *http.Request) {
 	stats.DriftCount = driftCount
 	stats.TotalCRDs = totalCRDs
 
-	// Empty git repositories for now
+	// Fetch git repositories for fabric association dropdown
 	gitRepositories := []GitRepository{}
+	gitOpsService := h.serviceFactory.GetGitOpsRepositoryService()
+	if gitOpsService != nil {
+		repos, err := gitOpsService.ListRepositories(ctx, 1, 100) // Get all repositories for dropdown
+		if err == nil {
+			gitRepositories = make([]GitRepository, len(repos.Items))
+			for i, repo := range repos.Items {
+				gitRepositories[i] = GitRepository{
+					ID:               repo.ID,
+					Name:             repo.Name,
+					URL:              repo.URL,
+					Description:      repo.Description,
+					ConnectionStatus: string(repo.ConnectionStatus),
+					AuthType:         repo.AuthenticationType,
+				}
+			}
+		}
+	}
 
 	data := TemplateData{
 		ActivePage:      "fabrics",
@@ -4069,14 +4086,24 @@ func (h *WebHandler) HandleAPIRepositoryList(w http.ResponseWriter, r *http.Requ
 		}
 	}
 	
-	// TEMPORARY: Return empty repository list until GitOps service is configured without mock data
-	// TODO: Remove this when GitOps service returns real data instead of mock data
+	// Use the actual GitOps repository service to fetch repositories
+	gitOpsService := h.serviceFactory.GetGitOpsRepositoryService()
+	
+	// Get repositories from the service
+	repositoryList, err := gitOpsService.ListRepositories(r.Context(), page, pageSize)
+	if err != nil {
+		w.WriteHeader(http.StatusInternalServerError)
+		w.Write([]byte(fmt.Sprintf(`{"error": "Failed to fetch repositories", "message": "%s"}`, err.Error())))
+		return
+	}
+	
+	// Convert to API response format
 	result := map[string]interface{}{
-		"items":       []interface{}{},
-		"total_count": 0,
-		"page":        page,
-		"page_size":   pageSize,
-		"total_pages": 0,
+		"items":       repositoryList.Items,
+		"total_count": repositoryList.TotalCount,
+		"page":        repositoryList.Page,
+		"page_size":   repositoryList.PageSize,
+		"total_pages": repositoryList.TotalPages,
 	}
 	
 	jsonData, _ := json.Marshal(result)
