@@ -23,6 +23,7 @@ import (
 	"github.com/hedgehog/cnoc/internal/application/repositories"
 	"github.com/hedgehog/cnoc/internal/application/services"
 	"github.com/hedgehog/cnoc/internal/domain/configuration"
+	"github.com/hedgehog/cnoc/internal/domain/gitops"
 	cryptossh "golang.org/x/crypto/ssh"
 )
 
@@ -118,9 +119,10 @@ func NewServiceFactoryWithoutGitOps() *ServiceFactory {
 	
 	// Create fabric-related services
 	fabricRepo := repositories.NewMemoryFabricRepository()
+	gitRepoRepo := &MockGitRepositoryRepository{repositories: make(map[string]*gitops.GitRepository)}
 	gitOpsService := &MockGitOpsService{}
 	k8sService := &MockKubernetesService{}
-	fabricService := services.NewFabricApplicationService(fabricRepo, gitOpsService, k8sService)
+	fabricService := services.NewFabricApplicationService(fabricRepo, gitRepoRepo, gitOpsService, k8sService)
 	
 	// Production system starts empty - no mock data
 	// Business rule: No CRDs can exist without fabrics
@@ -977,4 +979,74 @@ func (b *BasicGitOpsRepositoryService) sanitizeCredentialError(errMsg string) st
 	}
 	
 	return sanitized
+}
+
+// MockGitRepositoryRepository provides a mock implementation for GitRepositoryRepository
+type MockGitRepositoryRepository struct {
+	repositories map[string]*gitops.GitRepository
+}
+
+func (m *MockGitRepositoryRepository) Create(ctx context.Context, repo *gitops.GitRepository) error {
+	if m.repositories == nil {
+		m.repositories = make(map[string]*gitops.GitRepository)
+	}
+	m.repositories[repo.ID] = repo
+	return nil
+}
+
+func (m *MockGitRepositoryRepository) GetByID(ctx context.Context, id string) (*gitops.GitRepository, error) {
+	if m.repositories == nil {
+		m.repositories = make(map[string]*gitops.GitRepository)
+	}
+	if repo, exists := m.repositories[id]; exists {
+		return repo, nil
+	}
+	return nil, fmt.Errorf("repository not found: %s", id)
+}
+
+func (m *MockGitRepositoryRepository) GetByName(ctx context.Context, name string) (*gitops.GitRepository, error) {
+	if m.repositories == nil {
+		m.repositories = make(map[string]*gitops.GitRepository)
+	}
+	for _, repo := range m.repositories {
+		if repo.Name == name {
+			return repo, nil
+		}
+	}
+	return nil, fmt.Errorf("repository not found: %s", name)
+}
+
+func (m *MockGitRepositoryRepository) List(ctx context.Context, offset, limit int) ([]*gitops.GitRepository, int, error) {
+	if m.repositories == nil {
+		m.repositories = make(map[string]*gitops.GitRepository)
+	}
+	
+	var repos []*gitops.GitRepository
+	for _, repo := range m.repositories {
+		repos = append(repos, repo)
+	}
+	
+	// Apply offset and limit
+	total := len(repos)
+	if offset >= total {
+		return []*gitops.GitRepository{}, total, nil
+	}
+	
+	end := offset + limit
+	if end > total {
+		end = total
+	}
+	
+	return repos[offset:end], total, nil
+}
+
+func (m *MockGitRepositoryRepository) Delete(ctx context.Context, id string) error {
+	if m.repositories == nil {
+		m.repositories = make(map[string]*gitops.GitRepository)
+	}
+	if _, exists := m.repositories[id]; !exists {
+		return fmt.Errorf("repository not found: %s", id)
+	}
+	delete(m.repositories, id)
+	return nil
 }
