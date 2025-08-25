@@ -1,0 +1,934 @@
+
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="auto">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fabrics - CNOC</title>
+    
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    
+    <style>
+         
+         
+        
+        .sidebar {
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 1000;
+            padding: 0;
+            box-shadow: inset -1px 0 0 rgba(0, 0, 0, .1);
+            width: 280px;
+            background-color: #f8f9fa;
+            border-right: 1px solid #dee2e6;
+            transition: transform 0.3s ease-in-out;
+        }
+        
+        .sidebar-collapsed {
+            transform: translateX(-100%);
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.show {
+                transform: translateX(0);
+            }
+        }
+        
+        .sidebar-header {
+            padding: 1rem;
+            background-color: #0d47a1;
+            color: white;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .sidebar-brand {
+            font-size: 1.5rem;
+            font-weight: 600;
+            text-decoration: none;
+            color: white;
+            display: flex;
+            align-items: center;
+        }
+        
+        .sidebar-brand:hover {
+            color: #e3f2fd;
+        }
+        
+        .sidebar-brand i {
+            margin-right: 0.5rem;
+            font-size: 1.8rem;
+        }
+        
+        .sidebar-nav {
+            padding: 0;
+            list-style: none;
+            margin: 0;
+        }
+        
+        .nav-section {
+            margin: 0;
+        }
+        
+        .nav-section-header {
+            padding: 0.75rem 1rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: #6c757d;
+            background-color: #e9ecef;
+            border-bottom: 1px solid #dee2e6;
+            margin: 0;
+            letter-spacing: 0.5px;
+        }
+        
+        .nav-item {
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .nav-link {
+            padding: 0.75rem 1rem;
+            color: #495057;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            transition: all 0.2s ease;
+        }
+        
+        .nav-link:hover {
+            background-color: #e9ecef;
+            color: #0d47a1;
+            text-decoration: none;
+        }
+        
+        .nav-link.active {
+            background-color: #0d47a1;
+            color: white;
+            font-weight: 500;
+        }
+        
+        .nav-link i {
+            margin-right: 0.75rem;
+            width: 18px;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+        
+        .nav-badge {
+            margin-left: auto;
+            background-color: #6c757d;
+            color: white;
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 10px;
+            min-width: 20px;
+            text-align: center;
+        }
+        
+        .nav-link.active .nav-badge {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        .main-content {
+            margin-left: 280px;
+            min-height: 100vh;
+            transition: margin-left 0.3s ease-in-out;
+        }
+        
+        .main-content.expanded {
+            margin-left: 0;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                margin-left: 0;
+            }
+        }
+        
+        .top-bar {
+            background-color: white;
+            border-bottom: 1px solid #dee2e6;
+            padding: 0.75rem 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: between;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .sidebar-toggle {
+            border: none;
+            background: none;
+            font-size: 1.2rem;
+            color: #495057;
+            margin-right: 1rem;
+        }
+        
+        .sidebar-toggle:hover {
+            color: #0d47a1;
+        }
+        
+        .breadcrumb {
+            margin: 0;
+            background: none;
+            padding: 0;
+        }
+        
+        .breadcrumb-item a {
+            color: #6c757d;
+            text-decoration: none;
+        }
+        
+        .breadcrumb-item a:hover {
+            color: #0d47a1;
+            text-decoration: underline;
+        }
+        
+        .breadcrumb-item.active {
+            color: #495057;
+            font-weight: 500;
+        }
+        
+        .content-area {
+            padding: 1.5rem;
+        }
+        
+         
+        @media (max-width: 768px) {
+            .sidebar-toggle {
+                display: block;
+            }
+        }
+        
+        @media (min-width: 769px) {
+            .sidebar-toggle {
+                display: none;
+            }
+        }
+        
+         
+        .nav-link.loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+        
+         
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-left: 0.5rem;
+        }
+        
+        .status-healthy { background-color: #28a745; }
+        .status-warning { background-color: #ffc107; }
+        .status-error { background-color: #dc3545; }
+        .status-unknown { background-color: #6c757d; }
+        
+         
+        .collapse-transition {
+            transition: height 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <a href="/" class="sidebar-brand">
+                <i class="bi bi-cloud-lightning"></i>
+                CNOC
+            </a>
+        </div>
+        
+        <ul class="sidebar-nav">
+            
+            <li class="nav-section">
+                <div class="nav-section-header">
+                    <i class="bi bi-speedometer2"></i> Dashboard
+                </div>
+                <div class="nav-item">
+                    <a href="/" class="nav-link ">
+                        <i class="bi bi-house"></i>
+                        Overview
+                    </a>
+                </div>
+            </li>
+            
+            
+            <li class="nav-section">
+                <div class="nav-section-header">
+                    <i class="bi bi-diagram-3"></i> Fabric Management
+                </div>
+                <div class="nav-item">
+                    <a href="/fabrics" class="nav-link active">
+                        <i class="bi bi-layers"></i>
+                        Fabrics
+                        <span class="nav-badge" data-badge="fabric-count">3</span>
+                    </a>
+                </div>
+            </li>
+            
+            
+            <li class="nav-section">
+                <div class="nav-section-header">
+                    <i class="bi bi-git"></i> GitOps
+                </div>
+                <div class="nav-item">
+                    <a href="/repositories" class="nav-link ">
+                        <i class="mdi mdi-git"></i>
+                        Git Repositories
+                        <span class="nav-badge" data-badge="repository-count">3</span>
+                    </a>
+                </div>
+            </li>
+            
+            
+            <li class="nav-section">
+                <div class="nav-section-header">
+                    <i class="bi bi-cloud"></i> VPC API
+                </div>
+                <div class="nav-item">
+                    <a href="/crds/vpcs" class="nav-link ">
+                        <i class="bi bi-cloud-fill"></i>
+                        VPCs
+                        <span class="nav-badge" data-badge="vpc-count">3</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="/crds/externals" class="nav-link ">
+                        <i class="bi bi-link-45deg"></i>
+                        External Systems
+                        <span class="nav-badge" data-badge="external-count">3</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="/crds/external-attachments" class="nav-link ">
+                        <i class="bi bi-paperclip"></i>
+                        External Attachments
+                        <span class="nav-badge" data-badge="external-attachment-count">9</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="/crds/external-peerings" class="nav-link ">
+                        <i class="bi bi-share"></i>
+                        External Peerings
+                        <span class="nav-badge" data-badge="external-peering-count">6</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="/crds/ipv4-namespaces" class="nav-link ">
+                        <i class="bi bi-network-widearea"></i>
+                        IPv4 Namespaces
+                        <span class="nav-badge" data-badge="ipv4-namespace-count">12</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="/crds/vpc-attachments" class="nav-link ">
+                        <i class="bi bi-plug"></i>
+                        VPC Attachments
+                        <span class="nav-badge" data-badge="vpc-attachment-count">6</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="/crds/vpc-peerings" class="nav-link ">
+                        <i class="bi bi-shuffle"></i>
+                        VPC Peerings
+                        <span class="nav-badge" data-badge="vpc-peering-count">1</span>
+                    </a>
+                </div>
+            </li>
+            
+            
+            <li class="nav-section">
+                <div class="nav-section-header">
+                    <i class="bi bi-diagram-2"></i> Wiring API
+                </div>
+                <div class="nav-item">
+                    <a href="/crds/connections" class="nav-link ">
+                        <i class="bi bi-ethernet"></i>
+                        Connections
+                        <span class="nav-badge" data-badge="connection-count">35</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="/crds/switches" class="nav-link ">
+                        <i class="bi bi-router"></i>
+                        Switches
+                        <span class="nav-badge" data-badge="switch-count">17</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="/crds/servers" class="nav-link ">
+                        <i class="bi bi-server"></i>
+                        Servers
+                        <span class="nav-badge" data-badge="server-count">6</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="/crds/switch-groups" class="nav-link ">
+                        <i class="bi bi-collection"></i>
+                        Switch Groups
+                        <span class="nav-badge" data-badge="switch-group-count">4</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="/crds/vlan-namespaces" class="nav-link ">
+                        <i class="bi bi-tags"></i>
+                        VLAN Namespaces
+                        <span class="nav-badge" data-badge="vlan-namespace-count">15</span>
+                    </a>
+                </div>
+            </li>
+            
+            
+            <li class="nav-section">
+                <div class="nav-section-header">
+                    <i class="bi bi-tools"></i> Power User Tools
+                </div>
+                <div class="nav-item">
+                    <a href="/crds" class="nav-link ">
+                        <i class="bi bi-list-ul"></i>
+                        All CRDs
+                        <span class="nav-badge" data-badge="total-crds">70</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="/crds/metadata" class="nav-link ">
+                        <i class="bi bi-info-circle"></i>
+                        CRD Metadata
+                    </a>
+                </div>
+            </li>
+            
+            
+            <li class="nav-section">
+                <div class="nav-section-header">
+                    <i class="bi bi-gear"></i> System
+                </div>
+                <div class="nav-item">
+                    <a href="/health" class="nav-link ">
+                        <i class="bi bi-heart-pulse"></i>
+                        Health Status
+                        <span class="status-indicator status-healthy"></span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="/metrics" class="nav-link ">
+                        <i class="bi bi-graph-up"></i>
+                        Metrics
+                    </a>
+                </div>
+            </li>
+        </ul>
+    </nav>
+    
+    
+    <main class="main-content" id="mainContent">
+        
+        <div class="top-bar">
+            <button class="sidebar-toggle" id="sidebarToggle">
+                <i class="bi bi-list"></i>
+            </button>
+            
+            
+            
+                
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a href="/" title="Dashboard"><i class="bi bi-house"></i> Home</a>
+        </li>
+        <li class="breadcrumb-item active" aria-current="page">Fabrics</li>
+    </ol>
+</nav>
+
+            
+            
+            
+            <div class="d-flex align-items-center">
+                <div class="dropdown">
+                    <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                        <i class="bi bi-person-circle"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="/profile">Profile</a></li>
+                        <li><a class="dropdown-item" href="/settings">Settings</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="/logout">Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        
+        <div class="content-area">
+            
+                
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h3><i class="mdi mdi-server-network"></i> Fabric Management</h3>
+                    <div>
+                        <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addFabricModal">
+                            <i class="mdi mdi-plus"></i> Add Fabric
+                        </button>
+                        <button class="btn btn-info ms-2" onclick="location.reload()">
+                            <i class="mdi mdi-refresh"></i> Refresh
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Description</th>
+                                    <th>Git Repository</th>
+                                    <th>GitOps Directory</th>
+                                    <th>Sync Status</th>
+                                    <th>Drift Status</th>
+                                    <th>CRD Count</th>
+                                    <th>Last Sync</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                
+                                <tr>
+                                    <td>
+                                        <a href="/fabrics/9b0baad4-3a89-4c10-a113-e16cd8957fe8" class="text-decoration-none fw-bold">
+                                            production-fabric-1
+                                        </a>
+                                    </td>
+                                    <td></td>
+                                    <td>
+                                        
+                                            <span class="badge bg-secondary">Not configured</span>
+                                        
+                                    </td>
+                                    <td>
+                                        
+                                            <code>gitops/production/fabric-1/</code>
+                                        
+                                    </td>
+                                    <td>
+                                        
+                                            <span class="badge bg-secondary">Never Synced</span>
+                                        
+                                    </td>
+                                    <td>
+                                        
+                                            <span class="badge bg-secondary">Unknown</span>
+                                        
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info">42</span>
+                                    </td>
+                                    <td>
+                                        
+                                            <span class="text-muted">Never</span>
+                                        
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <button class="btn btn-primary btn-sync-fabric" 
+                                                    data-fabric-id="9b0baad4-3a89-4c10-a113-e16cd8957fe8"
+                                                    title="Sync from Git">
+                                                <i class="mdi mdi-sync"></i>
+                                            </button>
+                                            <a href="/fabrics/9b0baad4-3a89-4c10-a113-e16cd8957fe8" class="btn btn-info" title="View Details">
+                                                <i class="mdi mdi-eye"></i>
+                                            </a>
+                                            <a href="/fabrics/9b0baad4-3a89-4c10-a113-e16cd8957fe8/edit" class="btn btn-warning" title="Edit">
+                                                <i class="mdi mdi-pencil"></i>
+                                            </a>
+                                            <button class="btn btn-danger" 
+                                                    data-confirm-delete="Are you sure you want to delete fabric 'production-fabric-1'?"
+                                                    onclick="deleteFabric('9b0baad4-3a89-4c10-a113-e16cd8957fe8')"
+                                                    title="Delete">
+                                                <i class="mdi mdi-delete"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                
+                                <tr>
+                                    <td>
+                                        <a href="/fabrics/10fe720e-ec56-4d49-bbc5-180830148c00" class="text-decoration-none fw-bold">
+                                            staging-fabric-1
+                                        </a>
+                                    </td>
+                                    <td></td>
+                                    <td>
+                                        
+                                            <span class="badge bg-secondary">Not configured</span>
+                                        
+                                    </td>
+                                    <td>
+                                        
+                                            <code>gitops/staging/fabric-1/</code>
+                                        
+                                    </td>
+                                    <td>
+                                        
+                                            <span class="badge bg-secondary">Never Synced</span>
+                                        
+                                    </td>
+                                    <td>
+                                        
+                                            <span class="badge bg-secondary">Unknown</span>
+                                        
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info">28</span>
+                                    </td>
+                                    <td>
+                                        
+                                            <span class="text-muted">Never</span>
+                                        
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <button class="btn btn-primary btn-sync-fabric" 
+                                                    data-fabric-id="10fe720e-ec56-4d49-bbc5-180830148c00"
+                                                    title="Sync from Git">
+                                                <i class="mdi mdi-sync"></i>
+                                            </button>
+                                            <a href="/fabrics/10fe720e-ec56-4d49-bbc5-180830148c00" class="btn btn-info" title="View Details">
+                                                <i class="mdi mdi-eye"></i>
+                                            </a>
+                                            <a href="/fabrics/10fe720e-ec56-4d49-bbc5-180830148c00/edit" class="btn btn-warning" title="Edit">
+                                                <i class="mdi mdi-pencil"></i>
+                                            </a>
+                                            <button class="btn btn-danger" 
+                                                    data-confirm-delete="Are you sure you want to delete fabric 'staging-fabric-1'?"
+                                                    onclick="deleteFabric('10fe720e-ec56-4d49-bbc5-180830148c00')"
+                                                    title="Delete">
+                                                <i class="mdi mdi-delete"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                
+                                <tr>
+                                    <td>
+                                        <a href="/fabrics/2e4356ca-ed31-4b91-9641-fb71317f4fcd" class="text-decoration-none fw-bold">
+                                            development-fabric-1
+                                        </a>
+                                    </td>
+                                    <td></td>
+                                    <td>
+                                        
+                                            <span class="badge bg-secondary">Not configured</span>
+                                        
+                                    </td>
+                                    <td>
+                                        
+                                            <code>gitops/development/fabric-1/</code>
+                                        
+                                    </td>
+                                    <td>
+                                        
+                                            <span class="badge bg-secondary">Never Synced</span>
+                                        
+                                    </td>
+                                    <td>
+                                        
+                                            <span class="badge bg-secondary">Unknown</span>
+                                        
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info">0</span>
+                                    </td>
+                                    <td>
+                                        
+                                            <span class="text-muted">Never</span>
+                                        
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <button class="btn btn-primary btn-sync-fabric" 
+                                                    data-fabric-id="2e4356ca-ed31-4b91-9641-fb71317f4fcd"
+                                                    title="Sync from Git">
+                                                <i class="mdi mdi-sync"></i>
+                                            </button>
+                                            <a href="/fabrics/2e4356ca-ed31-4b91-9641-fb71317f4fcd" class="btn btn-info" title="View Details">
+                                                <i class="mdi mdi-eye"></i>
+                                            </a>
+                                            <a href="/fabrics/2e4356ca-ed31-4b91-9641-fb71317f4fcd/edit" class="btn btn-warning" title="Edit">
+                                                <i class="mdi mdi-pencil"></i>
+                                            </a>
+                                            <button class="btn btn-danger" 
+                                                    data-confirm-delete="Are you sure you want to delete fabric 'development-fabric-1'?"
+                                                    onclick="deleteFabric('2e4356ca-ed31-4b91-9641-fb71317f4fcd')"
+                                                    title="Delete">
+                                                <i class="mdi mdi-delete"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    
+                    <div class="row mt-4">
+                        <div class="col-md-3">
+                            <div class="card border-primary">
+                                <div class="card-body text-center">
+                                    <h5>3</h5>
+                                    <small class="text-muted">Total Fabrics</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card border-success">
+                                <div class="card-body text-center">
+                                    <h5>2</h5>
+                                    <small class="text-muted">In Sync</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card border-warning">
+                                <div class="card-body text-center">
+                                    <h5>0</h5>
+                                    <small class="text-muted">With Drift</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card border-info">
+                                <div class="card-body text-center">
+                                    <h5>70</h5>
+                                    <small class="text-muted">Total CRDs</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade" id="addFabricModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="mdi mdi-server-network"></i> Add New Fabric</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form action="/fabrics/add" method="POST">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="fabricName" class="form-label">Fabric Name *</label>
+                        <input type="text" class="form-control" id="fabricName" name="name" required>
+                        <small class="text-muted">A unique name for this fabric installation</small>
+                    </div>
+                    <div class="mb-3">
+                        <label for="fabricDescription" class="form-label">Description</label>
+                        <textarea class="form-control" id="fabricDescription" name="description" rows="2"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="gitRepository" class="form-label">Git Repository</label>
+                        <select class="form-select" id="gitRepository" name="git_repository_id">
+                            <option value="">-- Select Repository --</option>
+                            
+                            <option value="repo-1">CNOC Main Repository (https://github.com/afewell-hh/cnoc.git)</option>
+                            
+                            <option value="repo-2">GitOps Test Environment (git@github.com:afewell-hh/gitops-test-1.git)</option>
+                            
+                            <option value="repo-3">Documentation Repository (https://github.com/afewell-hh/docs.git)</option>
+                            
+                        </select>
+                        <small class="text-muted">
+                            Select a configured Git repository or 
+                            <a href="/repositories" target="_blank">add a new repository</a>
+                        </small>
+                    </div>
+                    <div class="mb-3">
+                        <label for="gitopsDirectory" class="form-label">GitOps Directory</label>
+                        <input type="text" class="form-control" id="gitopsDirectory" name="gitops_directory" 
+                               placeholder="gitops/hedgehog/fabric-1/">
+                        <small class="text-muted">Path to the GitOps directory within the repository</small>
+                    </div>
+                    <div class="mb-3">
+                        <label for="gitBranch" class="form-label">Git Branch</label>
+                        <input type="text" class="form-control" id="gitBranch" name="gitops_branch" 
+                               value="main" placeholder="main">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="mdi mdi-plus"></i> Add Fabric
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+            
+        </div>
+    </main>
+    
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    
+    <script src="/static/js/cnoc.js"></script>
+    
+    
+    <script>
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            
+            
+            sidebarToggle.addEventListener('click', function() {
+                if (window.innerWidth <= 768) {
+                    sidebar.classList.toggle('show');
+                } else {
+                    sidebar.classList.toggle('sidebar-collapsed');
+                    mainContent.classList.toggle('expanded');
+                }
+            });
+            
+            
+            document.addEventListener('click', function(event) {
+                if (window.innerWidth <= 768) {
+                    const isClickInSidebar = sidebar.contains(event.target);
+                    const isClickOnToggle = sidebarToggle.contains(event.target);
+                    
+                    if (!isClickInSidebar && !isClickOnToggle && sidebar.classList.contains('show')) {
+                        sidebar.classList.remove('show');
+                    }
+                }
+            });
+            
+            
+            window.addEventListener('resize', function() {
+                if (window.innerWidth > 768) {
+                    sidebar.classList.remove('show');
+                    if (sidebar.classList.contains('sidebar-collapsed')) {
+                        mainContent.classList.add('expanded');
+                    } else {
+                        mainContent.classList.remove('expanded');
+                    }
+                } else {
+                    sidebar.classList.remove('sidebar-collapsed');
+                    mainContent.classList.remove('expanded');
+                }
+            });
+            
+            
+            function updateSidebarCounts() {
+                console.log('updateSidebarCounts() called from:', window.location.pathname);
+                fetch('/api/v1/stats')
+                    .then(response => response.json())
+                    .then(data => {
+                        
+                        const badges = {
+                            'fabric-count': data.FabricCount || 0,
+                            'repository-count': data.RepositoryCount || 0,
+                            'vpc-count': data.VPCCount || 0,
+                            'connection-count': data.ConnectionCount || 0,
+                            'switch-count': data.SwitchCount || 0,
+                            'server-count': data.ServerCount || 0,
+                            'external-count': data.ExternalCount || 0,
+                            'external-attachment-count': data.ExternalAttachmentCount || 0,
+                            'external-peering-count': data.ExternalPeeringCount || 0,
+                            'ipv4-namespace-count': data.IPv4NamespaceCount || 0,
+                            'vpc-attachment-count': data.VPCAttachmentCount || 0,
+                            'vpc-peering-count': data.VPCPeeringCount || 0,
+                            'switch-group-count': data.SwitchGroupCount || 0,
+                            'vlan-namespace-count': data.VLANNamespaceCount || 0,
+                            'total-crds': data.TotalCRDs || 0
+                        };
+                        
+                        let updatedCount = 0;
+                        Object.keys(badges).forEach(id => {
+                            const badge = document.querySelector(`[data-badge="${id}"]`);
+                            if (badge) {
+                                const oldValue = badge.textContent;
+                                badge.textContent = badges[id];
+                                badge.style.display = badges[id] > 0 ? 'inline-block' : 'inline-block'; 
+                                if (oldValue !== badges[id].toString()) {
+                                    console.log(`Badge ${id}: ${oldValue} -> ${badges[id]}`);
+                                }
+                                updatedCount++;
+                            } else {
+                                console.log(`Badge element not found for: ${id}`);
+                            }
+                        });
+                        
+                        console.log(`Navigation badges updated from ${window.location.pathname}: ${updatedCount} badges updated. API data:`, data);
+                    })
+                    .catch(error => {
+                        console.warn('Could not update navigation badges:', error);
+                    });
+            }
+            
+            
+            window.updateSidebarCounts = updateSidebarCounts;
+            
+            
+            updateSidebarCounts();
+            setInterval(updateSidebarCounts, 30000); 
+            
+            
+            const navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach(link => {
+                link.addEventListener('click', function() {
+                    if (this.href && !this.href.includes('#')) {
+                        this.classList.add('loading');
+                        setTimeout(() => {
+                            this.classList.remove('loading');
+                        }, 2000);
+                    }
+                });
+            });
+        });
+        
+        
+        function setTheme(theme) {
+            document.documentElement.setAttribute('data-bs-theme', theme);
+            localStorage.setItem('theme', theme);
+        }
+        
+        
+        const savedTheme = localStorage.getItem('theme') || 'auto';
+        setTheme(savedTheme);
+    </script>
+    
+    
+    
+        
+
+<script>
+
+console.log('Page loaded successfully');
+</script>
+
+    
+</body>
+</html>
