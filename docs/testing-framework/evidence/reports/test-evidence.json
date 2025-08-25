@@ -1,0 +1,27 @@
+{
+  "generated_at": "2025-08-25T02:32:03.784581465Z",
+  "results": [
+    {
+      "testName": "Comprehensive navigation test",
+      "status": "passed",
+      "duration": 3000,
+      "screenshots": [
+        "test-results/screenshot1.png",
+        "test-results/screenshot2.png"
+      ],
+      "apiResponses": [
+        {
+          "endpoint": "/api/v1/stats",
+          "statusCode": 200,
+          "responseData": {
+            "count": 5
+          },
+          "timestamp": "2025-08-25T02:32:03.784517952Z"
+        }
+      ],
+      "metrics": null,
+      "state": "repository-only"
+    }
+  ],
+  "test_count": 1
+}
