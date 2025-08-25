@@ -1,0 +1,243 @@
+# Page snapshot
+
+```yaml
+- generic [active] [ref=e1]:
+  - navigation [ref=e2]:
+    - link " CNOC" [ref=e4] [cursor=pointer]:
+      - /url: /
+      - generic [ref=e5] [cursor=pointer]: 
+      - text: CNOC
+    - list [ref=e6]:
+      - listitem [ref=e7]:
+        - generic [ref=e8]:
+          - generic [ref=e9]: 
+          - text: Dashboard
+        - link " Overview" [ref=e11] [cursor=pointer]:
+          - /url: /
+          - generic [ref=e12] [cursor=pointer]: 
+          - text: Overview
+      - listitem [ref=e13]:
+        - generic [ref=e14]:
+          - generic [ref=e15]: 
+          - text: Fabric Management
+        - link " Fabrics 3" [ref=e17] [cursor=pointer]:
+          - /url: /fabrics
+          - generic [ref=e18] [cursor=pointer]: 
+          - text: Fabrics
+          - generic [ref=e19] [cursor=pointer]: "3"
+      - listitem [ref=e20]:
+        - generic [ref=e21]:
+          - generic [ref=e22]: 
+          - text: GitOps
+        - link "Git Repositories 3" [ref=e24] [cursor=pointer]:
+          - /url: /repositories
+          - text: Git Repositories
+          - generic [ref=e25] [cursor=pointer]: "3"
+      - listitem [ref=e26]:
+        - generic [ref=e27]:
+          - generic [ref=e28]: 
+          - text: VPC API
+        - link " VPCs 3" [ref=e30] [cursor=pointer]:
+          - /url: /crds/vpcs
+          - generic [ref=e31] [cursor=pointer]: 
+          - text: VPCs
+          - generic [ref=e32] [cursor=pointer]: "3"
+        - link " External Systems 3" [ref=e34] [cursor=pointer]:
+          - /url: /crds/externals
+          - generic [ref=e35] [cursor=pointer]: 
+          - text: External Systems
+          - generic [ref=e36] [cursor=pointer]: "3"
+        - link " External Attachments 9" [ref=e38] [cursor=pointer]:
+          - /url: /crds/external-attachments
+          - generic [ref=e39] [cursor=pointer]: 
+          - text: External Attachments
+          - generic [ref=e40] [cursor=pointer]: "9"
+        - link " External Peerings 6" [ref=e42] [cursor=pointer]:
+          - /url: /crds/external-peerings
+          - generic [ref=e43] [cursor=pointer]: 
+          - text: External Peerings
+          - generic [ref=e44] [cursor=pointer]: "6"
+        - link "IPv4 Namespaces 12" [ref=e46] [cursor=pointer]:
+          - /url: /crds/ipv4-namespaces
+          - text: IPv4 Namespaces
+          - generic [ref=e47] [cursor=pointer]: "12"
+        - link " VPC Attachments 6" [ref=e49] [cursor=pointer]:
+          - /url: /crds/vpc-attachments
+          - generic [ref=e50] [cursor=pointer]: 
+          - text: VPC Attachments
+          - generic [ref=e51] [cursor=pointer]: "6"
+        - link " VPC Peerings 1" [ref=e53] [cursor=pointer]:
+          - /url: /crds/vpc-peerings
+          - generic [ref=e54] [cursor=pointer]: 
+          - text: VPC Peerings
+          - generic [ref=e55] [cursor=pointer]: "1"
+      - listitem [ref=e56]:
+        - generic [ref=e57]:
+          - generic [ref=e58]: 
+          - text: Wiring API
+        - link " Connections 35" [ref=e60] [cursor=pointer]:
+          - /url: /crds/connections
+          - generic [ref=e61] [cursor=pointer]: 
+          - text: Connections
+          - generic [ref=e62] [cursor=pointer]: "35"
+        - link " Switches 17" [ref=e64] [cursor=pointer]:
+          - /url: /crds/switches
+          - generic [ref=e65] [cursor=pointer]: 
+          - text: Switches
+          - generic [ref=e66] [cursor=pointer]: "17"
+        - link " Servers 6" [ref=e68] [cursor=pointer]:
+          - /url: /crds/servers
+          - generic [ref=e69] [cursor=pointer]: 
+          - text: Servers
+          - generic [ref=e70] [cursor=pointer]: "6"
+        - link " Switch Groups 4" [ref=e72] [cursor=pointer]:
+          - /url: /crds/switch-groups
+          - generic [ref=e73] [cursor=pointer]: 
+          - text: Switch Groups
+          - generic [ref=e74] [cursor=pointer]: "4"
+        - link " VLAN Namespaces 15" [ref=e76] [cursor=pointer]:
+          - /url: /crds/vlan-namespaces
+          - generic [ref=e77] [cursor=pointer]: 
+          - text: VLAN Namespaces
+          - generic [ref=e78] [cursor=pointer]: "15"
+      - listitem [ref=e79]:
+        - generic [ref=e80]:
+          - generic [ref=e81]: 
+          - text: Power User Tools
+        - link " All CRDs 70" [ref=e83] [cursor=pointer]:
+          - /url: /crds
+          - generic [ref=e84] [cursor=pointer]: 
+          - text: All CRDs
+          - generic [ref=e85] [cursor=pointer]: "70"
+        - link " CRD Metadata" [ref=e87] [cursor=pointer]:
+          - /url: /crds/metadata
+          - generic [ref=e88] [cursor=pointer]: 
+          - text: CRD Metadata
+      - listitem [ref=e89]:
+        - generic [ref=e90]:
+          - generic [ref=e91]: 
+          - text: System
+        - link " Health Status" [ref=e93] [cursor=pointer]:
+          - /url: /health
+          - generic [ref=e94] [cursor=pointer]: 
+          - text: Health Status
+        - link " Metrics" [ref=e97] [cursor=pointer]:
+          - /url: /metrics
+          - generic [ref=e98] [cursor=pointer]: 
+          - text: Metrics
+  - main [ref=e99]:
+    - generic [ref=e100]:
+      - text: 
+      - navigation "breadcrumb" [ref=e101]:
+        - list [ref=e102]:
+          - listitem [ref=e103]:
+            - link " Home" [ref=e104] [cursor=pointer]:
+              - /url: /
+              - generic [ref=e105] [cursor=pointer]: 
+              - text: Home
+          - listitem [ref=e106]:
+            - text: /
+            - link "CRDs" [ref=e107] [cursor=pointer]:
+              - /url: /crds
+          - listitem [ref=e108]:
+            - text: /
+            - link "VPC API" [ref=e109] [cursor=pointer]:
+              - /url: "#"
+          - listitem [ref=e110]: / VPCs
+      - button "" [ref=e113] [cursor=pointer]:
+        - generic [ref=e114] [cursor=pointer]: 
+    - generic [ref=e119]:
+      - heading "CNOC Dashboard" [level=3] [ref=e121]: CNOC Dashboard
+      - generic [ref=e122]:
+        - heading "Cloud NetOps Command System" [level=4] [ref=e123]
+        - paragraph [ref=e124]: Monitor and manage your cloud network infrastructure with GitOps integration.
+        - generic [ref=e125]:
+          - generic [ref=e128]:
+            - heading "3" [level=2] [ref=e129]
+            - paragraph [ref=e130]: Total Fabrics
+            - generic [ref=e131]: Active deployments
+          - generic [ref=e134]:
+            - heading "70" [level=2] [ref=e135]
+            - paragraph [ref=e136]: Total CRDs
+            - generic [ref=e137]: Resources managed
+          - generic [ref=e140]:
+            - heading "3" [level=2] [ref=e141]
+            - paragraph [ref=e142]: In Sync
+            - generic [ref=e143]: Git ↔ Cluster
+          - generic [ref=e146]:
+            - heading "0" [level=2] [ref=e147]
+            - paragraph [ref=e148]: Drift Detected
+            - generic [ref=e149]: Needs attention
+        - generic [ref=e150]:
+          - generic [ref=e153]:
+            - heading "Fabric Management" [level=5] [ref=e154]: Fabric Management
+            - paragraph [ref=e155]: Manage fabric deployments and configurations.
+            - link "Manage Fabrics" [ref=e156] [cursor=pointer]:
+              - /url: /fabrics
+              - text: Manage Fabrics
+          - generic [ref=e159]:
+            - heading "Git Repositories" [level=5] [ref=e160]: Git Repositories
+            - paragraph [ref=e161]: Manage Git repository authentication and connections.
+            - link "Manage Repositories" [ref=e162] [cursor=pointer]:
+              - /url: /repositories
+              - text: Manage Repositories
+          - generic [ref=e165]:
+            - heading "CRD Management" [level=5] [ref=e166]: CRD Management
+            - paragraph [ref=e167]: 70 Custom Resources configured.
+            - link "View CRDs" [ref=e168] [cursor=pointer]:
+              - /url: /crds
+              - text: View CRDs
+        - generic [ref=e170]:
+          - heading "Recent Activity" [level=5] [ref=e171]: Recent Activity
+          - table [ref=e173]:
+            - rowgroup [ref=e174]:
+              - row "Time Type Resource Action Status" [ref=e175]:
+                - cell "Time" [ref=e176]
+                - cell "Type" [ref=e177]
+                - cell "Resource" [ref=e178]
+                - cell "Action" [ref=e179]
+                - cell "Status" [ref=e180]
+            - rowgroup [ref=e181]:
+              - row "just now System Health Check Service heartbeat Success" [ref=e182]:
+                - cell "just now" [ref=e183]
+                - cell "System" [ref=e184]
+                - cell "Health Check" [ref=e185]
+                - cell "Service heartbeat" [ref=e186]
+                - cell "Success" [ref=e187]:
+                  - generic [ref=e188]: Success
+              - row "5 minutes ago Fabric System Status Loaded 3 fabrics with 70 CRDs Success" [ref=e189]:
+                - cell "5 minutes ago" [ref=e190]
+                - cell "Fabric" [ref=e191]
+                - cell "System Status" [ref=e192]
+                - cell "Loaded 3 fabrics with 70 CRDs" [ref=e193]
+                - cell "Success" [ref=e194]:
+                  - generic [ref=e195]: Success
+              - row "15 minutes ago Configuration Configuration Service Found 0 configurations warning" [ref=e196]:
+                - cell "15 minutes ago" [ref=e197]
+                - cell "Configuration" [ref=e198]
+                - cell "Configuration Service" [ref=e199]
+                - cell "Found 0 configurations" [ref=e200]
+                - cell "warning" [ref=e201]:
+                  - generic [ref=e202]: warning
+              - row "30 minutes ago Service Application Services Real service integration active Success" [ref=e203]:
+                - cell "30 minutes ago" [ref=e204]
+                - cell "Service" [ref=e205]
+                - cell "Application Services" [ref=e206]
+                - cell "Real service integration active" [ref=e207]
+                - cell "Success" [ref=e208]:
+                  - generic [ref=e209]: Success
+              - row "Aug 17, 2:16 AM Configuration Initial Setup System configured Error" [ref=e210]:
+                - cell "Aug 17, 2:16 AM" [ref=e211]
+                - cell "Configuration" [ref=e212]
+                - cell "Initial Setup" [ref=e213]
+                - cell "System configured" [ref=e214]
+                - cell "Error" [ref=e215]:
+                  - generic [ref=e216]: Error
+              - row "45 minutes ago Sync GitOps Repository Synchronization in progress pending" [ref=e217]:
+                - cell "45 minutes ago" [ref=e218]
+                - cell "Sync" [ref=e219]
+                - cell "GitOps Repository" [ref=e220]
+                - cell "Synchronization in progress" [ref=e221]
+                - cell "pending" [ref=e222]:
+                  - generic [ref=e223]: pending
+```

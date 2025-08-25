@@ -1,0 +1,313 @@
+# Page snapshot
+
+```yaml
+- generic [active] [ref=e1]:
+  - navigation [ref=e2]:
+    - link " CNOC" [ref=e4] [cursor=pointer]:
+      - /url: /
+      - generic [ref=e5] [cursor=pointer]: 
+      - text: CNOC
+    - list [ref=e6]:
+      - listitem [ref=e7]:
+        - generic [ref=e8]:
+          - generic [ref=e9]: 
+          - text: Dashboard
+        - link " Overview" [ref=e11] [cursor=pointer]:
+          - /url: /
+          - generic [ref=e12] [cursor=pointer]: 
+          - text: Overview
+      - listitem [ref=e13]:
+        - generic [ref=e14]:
+          - generic [ref=e15]: 
+          - text: Fabric Management
+        - link " Fabrics 3" [ref=e17] [cursor=pointer]:
+          - /url: /fabrics
+          - generic [ref=e18] [cursor=pointer]: 
+          - text: Fabrics
+          - generic [ref=e19] [cursor=pointer]: "3"
+      - listitem [ref=e20]:
+        - generic [ref=e21]:
+          - generic [ref=e22]: 
+          - text: GitOps
+        - link "Git Repositories 3" [ref=e24] [cursor=pointer]:
+          - /url: /repositories
+          - text: Git Repositories
+          - generic [ref=e25] [cursor=pointer]: "3"
+      - listitem [ref=e26]:
+        - generic [ref=e27]:
+          - generic [ref=e28]: 
+          - text: VPC API
+        - link " VPCs 3" [ref=e30] [cursor=pointer]:
+          - /url: /crds/vpcs
+          - generic [ref=e31] [cursor=pointer]: 
+          - text: VPCs
+          - generic [ref=e32] [cursor=pointer]: "3"
+        - link " External Systems 3" [ref=e34] [cursor=pointer]:
+          - /url: /crds/externals
+          - generic [ref=e35] [cursor=pointer]: 
+          - text: External Systems
+          - generic [ref=e36] [cursor=pointer]: "3"
+        - link " External Attachments 9" [ref=e38] [cursor=pointer]:
+          - /url: /crds/external-attachments
+          - generic [ref=e39] [cursor=pointer]: 
+          - text: External Attachments
+          - generic [ref=e40] [cursor=pointer]: "9"
+        - link " External Peerings 6" [ref=e42] [cursor=pointer]:
+          - /url: /crds/external-peerings
+          - generic [ref=e43] [cursor=pointer]: 
+          - text: External Peerings
+          - generic [ref=e44] [cursor=pointer]: "6"
+        - link "IPv4 Namespaces 12" [ref=e46] [cursor=pointer]:
+          - /url: /crds/ipv4-namespaces
+          - text: IPv4 Namespaces
+          - generic [ref=e47] [cursor=pointer]: "12"
+        - link " VPC Attachments 6" [ref=e49] [cursor=pointer]:
+          - /url: /crds/vpc-attachments
+          - generic [ref=e50] [cursor=pointer]: 
+          - text: VPC Attachments
+          - generic [ref=e51] [cursor=pointer]: "6"
+        - link " VPC Peerings 1" [ref=e53] [cursor=pointer]:
+          - /url: /crds/vpc-peerings
+          - generic [ref=e54] [cursor=pointer]: 
+          - text: VPC Peerings
+          - generic [ref=e55] [cursor=pointer]: "1"
+      - listitem [ref=e56]:
+        - generic [ref=e57]:
+          - generic [ref=e58]: 
+          - text: Wiring API
+        - link " Connections 35" [ref=e60] [cursor=pointer]:
+          - /url: /crds/connections
+          - generic [ref=e61] [cursor=pointer]: 
+          - text: Connections
+          - generic [ref=e62] [cursor=pointer]: "35"
+        - link " Switches 17" [ref=e64] [cursor=pointer]:
+          - /url: /crds/switches
+          - generic [ref=e65] [cursor=pointer]: 
+          - text: Switches
+          - generic [ref=e66] [cursor=pointer]: "17"
+        - link " Servers 6" [ref=e68] [cursor=pointer]:
+          - /url: /crds/servers
+          - generic [ref=e69] [cursor=pointer]: 
+          - text: Servers
+          - generic [ref=e70] [cursor=pointer]: "6"
+        - link " Switch Groups 4" [ref=e72] [cursor=pointer]:
+          - /url: /crds/switch-groups
+          - generic [ref=e73] [cursor=pointer]: 
+          - text: Switch Groups
+          - generic [ref=e74] [cursor=pointer]: "4"
+        - link " VLAN Namespaces 15" [ref=e76] [cursor=pointer]:
+          - /url: /crds/vlan-namespaces
+          - generic [ref=e77] [cursor=pointer]: 
+          - text: VLAN Namespaces
+          - generic [ref=e78] [cursor=pointer]: "15"
+      - listitem [ref=e79]:
+        - generic [ref=e80]:
+          - generic [ref=e81]: 
+          - text: Power User Tools
+        - link " All CRDs 70" [ref=e83] [cursor=pointer]:
+          - /url: /crds
+          - generic [ref=e84] [cursor=pointer]: 
+          - text: All CRDs
+          - generic [ref=e85] [cursor=pointer]: "70"
+        - link " CRD Metadata" [ref=e87] [cursor=pointer]:
+          - /url: /crds/metadata
+          - generic [ref=e88] [cursor=pointer]: 
+          - text: CRD Metadata
+      - listitem [ref=e89]:
+        - generic [ref=e90]:
+          - generic [ref=e91]: 
+          - text: System
+        - link " Health Status" [ref=e93] [cursor=pointer]:
+          - /url: /health
+          - generic [ref=e94] [cursor=pointer]: 
+          - text: Health Status
+        - link " Metrics" [ref=e97] [cursor=pointer]:
+          - /url: /metrics
+          - generic [ref=e98] [cursor=pointer]: 
+          - text: Metrics
+  - main [ref=e99]:
+    - generic [ref=e100]:
+      - text: 
+      - navigation "breadcrumb" [ref=e101]:
+        - list [ref=e102]:
+          - listitem [ref=e103]:
+            - link " Home" [ref=e104] [cursor=pointer]:
+              - /url: /
+              - generic [ref=e105] [cursor=pointer]: 
+              - text: Home
+          - listitem [ref=e106]:
+            - text: /
+            - link "CRDs" [ref=e107] [cursor=pointer]:
+              - /url: /crds
+          - listitem [ref=e108]:
+            - text: /
+            - link "VPC API" [ref=e109] [cursor=pointer]:
+              - /url: "#"
+          - listitem [ref=e110]: / VPCs
+      - button "" [ref=e113] [cursor=pointer]:
+        - generic [ref=e114] [cursor=pointer]: 
+    - generic [ref=e115]:
+      - generic [ref=e118]:
+        - generic [ref=e119]:
+          - generic [ref=e121]:
+            - generic [ref=e122]:
+              - generic [ref=e123]: 
+              - heading "What are Network Connections?" [level=6] [ref=e124]
+            - button " Learn More" [ref=e125] [cursor=pointer]:
+              - generic [ref=e126] [cursor=pointer]: 
+              - text: Learn More
+          - text:       
+        - generic [ref=e127]:
+          - generic [ref=e128]:
+            - heading " Network Connections" [level=1] [ref=e129]:
+              - generic [ref=e130]: 
+              - text: Network Connections
+            - paragraph [ref=e131]: Manage physical and logical network connections between switches, servers, and endpoints
+          - button " Create Connection" [ref=e133] [cursor=pointer]:
+            - generic [ref=e134] [cursor=pointer]: 
+            - text: Create Connection
+        - generic [ref=e135]:
+          - generic [ref=e139]:
+            - generic [ref=e140]:
+              - heading "Total Connections" [level=5] [ref=e141]
+              - heading "35" [level=3] [ref=e142]
+            - generic [ref=e144]: 
+          - generic [ref=e148]:
+            - generic [ref=e149]:
+              - heading "Active Links" [level=5] [ref=e150]
+              - heading "0" [level=3] [ref=e151]
+            - generic [ref=e153]: 
+          - generic [ref=e157]:
+            - generic [ref=e158]:
+              - heading "Server Connections" [level=5] [ref=e159]
+              - heading "0" [level=3] [ref=e160]
+            - generic [ref=e162]: 
+          - generic [ref=e166]:
+            - generic [ref=e167]:
+              - heading "Switch Links" [level=5] [ref=e168]
+              - heading "0" [level=3] [ref=e169]
+            - generic [ref=e171]: 
+        - alert [ref=e172]:
+          - generic [ref=e173]:
+            - generic [ref=e175]: 
+            - generic [ref=e176]:
+              - heading "Connection Types and Terminology" [level=6] [ref=e177]
+              - paragraph [ref=e178]: Connections define physical and logical links in the network topology. Each connection specifies endpoints, port assignments, and link characteristics.
+              - generic [ref=e179]:
+                - generic [ref=e180]:
+                  - strong [ref=e181]: "Connection Types:"
+                  - list [ref=e182]:
+                    - listitem [ref=e183]:
+                      - strong [ref=e184]: Server
+                      - text: ": Connect servers to leaf switches"
+                    - listitem [ref=e185]:
+                      - strong [ref=e186]: Fabric
+                      - text: ": Inter-switch links (spine-leaf)"
+                    - listitem [ref=e187]:
+                      - strong [ref=e188]: External
+                      - text: ": Connections to external networks"
+                    - listitem [ref=e189]:
+                      - strong [ref=e190]: MCLAG
+                      - text: ": Multi-chassis link aggregation"
+                - generic [ref=e191]:
+                  - strong [ref=e192]: "Port Types:"
+                  - list [ref=e193]:
+                    - listitem [ref=e194]:
+                      - strong [ref=e195]: Ethernet
+                      - text: ": Standard 1G/10G/25G/40G/100G ports"
+                    - listitem [ref=e196]:
+                      - strong [ref=e197]: Breakout
+                      - text: ": Split higher speed to multiple lower speed"
+                    - listitem [ref=e198]:
+                      - strong [ref=e199]: LAG
+                      - text: ": Link aggregation groups for redundancy"
+                    - listitem [ref=e200]:
+                      - strong [ref=e201]: Management
+                      - text: ": Out-of-band management interfaces"
+        - generic [ref=e202]:
+          - generic [ref=e204]:
+            - heading " Filters and Search" [level=6] [ref=e206]:
+              - generic [ref=e207]: 
+              - text: Filters and Search
+            - button " Clear Filters" [ref=e209] [cursor=pointer]:
+              - generic [ref=e210] [cursor=pointer]: 
+              - text: Clear Filters
+          - generic [ref=e212]:
+            - generic [ref=e213]:
+              - generic [ref=e214]: Fabric
+              - combobox "Fabric" [ref=e215]:
+                - option "All Fabrics" [selected]
+                - option "Main Fabric"
+            - generic [ref=e216]:
+              - generic [ref=e217]: Connection Type
+              - combobox "Connection Type" [ref=e218]:
+                - option "All Types" [selected]
+                - option "Server"
+                - option "Fabric"
+                - option "External"
+                - option "MCLAG"
+            - generic [ref=e219]:
+              - generic [ref=e220]: Status
+              - combobox "Status" [ref=e221]:
+                - option "All Statuses" [selected]
+                - option "Active"
+                - option "Pending"
+                - option "Error"
+                - option "Disabled"
+            - generic [ref=e222]:
+              - generic [ref=e223]: Link Speed
+              - combobox "Link Speed" [ref=e224]:
+                - option "All Speeds" [selected]
+                - option "1 Gigabit"
+                - option "10 Gigabit"
+                - option "25 Gigabit"
+                - option "40 Gigabit"
+                - option "100 Gigabit"
+            - generic [ref=e225]:
+              - generic [ref=e226]: Search Connections
+              - generic [ref=e227]:
+                - generic [ref=e229]: 
+                - textbox "Search Connections" [ref=e230]
+        - generic [ref=e231]:
+          - generic [ref=e232]:
+            - heading " Connection List" [level=6] [ref=e233]:
+              - generic [ref=e234]: 
+              - text: Connection List
+            - generic [ref=e235]:
+              - button " Refresh" [ref=e236] [cursor=pointer]:
+                - generic [ref=e237] [cursor=pointer]: 
+                - text: Refresh
+              - generic [ref=e238]:
+                - button " View" [ref=e239] [cursor=pointer]:
+                  - generic [ref=e240] [cursor=pointer]: 
+                  - text: View
+                - text:  
+              - button " Export" [ref=e242] [cursor=pointer]:
+                - generic [ref=e243] [cursor=pointer]: 
+                - text: Export
+          - table [ref=e245]:
+            - rowgroup [ref=e246]:
+              - row "Connection Name Type Switch/Source Source Port Target Target Port Link Speed Status Last Sync Actions" [ref=e247]:
+                - cell [ref=e248]:
+                  - checkbox [ref=e249]
+                - cell "Connection Name" [ref=e250]
+                - cell "Type" [ref=e251]
+                - cell "Switch/Source" [ref=e252]
+                - cell "Source Port" [ref=e253]
+                - cell "Target" [ref=e254]
+                - cell "Target Port" [ref=e255]
+                - cell "Link Speed" [ref=e256]
+                - cell "Status" [ref=e257]
+                - cell "Last Sync" [ref=e258]
+                - cell "Actions" [ref=e259]
+            - rowgroup
+          - generic [ref=e261]:
+            - generic [ref=e262]: Showing 0 to 0 of 0 connections
+            - navigation "Connection pagination" [ref=e263]:
+              - list [ref=e264]:
+                - listitem [ref=e265]:
+                  - generic: Previous
+                - listitem [ref=e266]:
+                  - generic: Next
+      - text:    
+```
