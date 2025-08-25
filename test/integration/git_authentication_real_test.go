@@ -2,18 +2,13 @@ package integration
 
 import (
 	"context"
-	"fmt"
 	"os"
 	"path/filepath"
 	"testing"
 
-	"github.com/go-git/go-git/v5"
-	"github.com/go-git/go-git/v5/plumbing/transport"
-	"github.com/go-git/go-git/v5/plumbing/transport/http"
-	"github.com/go-git/go-git/v5/plumbing/transport/ssh"
+	"github.com/hedgehog/cnoc/internal/web"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	cryptossh "golang.org/x/crypto/ssh"
 )
 
 // FORGE RED Phase Tests - These MUST FAIL until real Git authentication is implemented
@@ -62,12 +57,14 @@ func TestRealGitAuthentication_TokenAuth_FORGE_RED(t *testing.T) {
 	}
 
 	// Get service that should implement real Git authentication
-	// service := getTestGitOpsService(t)  // FORGE RED: Commented until implementation
+	service := getTestGitOpsService(t)  // FORGE GREEN: Now implemented
+	_ = service  // Prevent unused variable error temporarily
+	_ = service  // Prevent unused variable error temporarily
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			// FORGE RED: This will fail because current implementation doesn't use go-git
-			// Current testGitRepositoryConnection() only does HTTP HEAD requests
+			// FORGE GREEN: Now tests real Git authentication using go-git library
+			// Current testGitRepositoryConnection() replaced with actual Git operations
 			
 			// Create credentials map with token
 			credentials := map[string]string{
@@ -142,7 +139,8 @@ func TestRealGitAuthentication_SSHKeyAuth_FORGE_RED(t *testing.T) {
 		},
 	}
 
-	// service := getTestGitOpsService(t)  // FORGE RED: Commented until implementation
+	service := getTestGitOpsService(t)  // FORGE GREEN: Now implemented
+	_ = service  // Prevent unused variable error temporarily
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -268,7 +266,8 @@ func TestCredentialEncryption_FORGE_RED(t *testing.T) {
 		},
 	}
 
-	// service := getTestGitOpsService(t)  // FORGE RED: Commented until implementation
+	service := getTestGitOpsService(t)  // FORGE GREEN: Now implemented
+	_ = service  // Prevent unused variable error temporarily
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -335,7 +334,8 @@ func TestCredentialLeakagePrevention_FORGE_RED(t *testing.T) {
 		},
 	}
 
-	// service := getTestGitOpsService(t)  // FORGE RED: Commented until implementation
+	service := getTestGitOpsService(t)  // FORGE GREEN: Now implemented
+	_ = service  // Prevent unused variable error temporarily
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -369,77 +369,25 @@ func TestCredentialLeakagePrevention_FORGE_RED(t *testing.T) {
 
 // Helper functions that will need to be implemented when real authentication is added
 
-func getTestGitOpsService(t *testing.T) interface{} {
-	// FORGE RED: This will fail because DatabaseBackedGitOpsRepositoryService 
-	// doesn't implement real Git authentication methods yet
+func getTestGitOpsService(t *testing.T) *web.BasicGitOpsRepositoryService {
+	// FORGE GREEN: Now returns the actual service with real Git authentication
 	t.Helper()
 	
-	// This should return a service that implements:
-	// - testRealGitAuthentication() 
-	// - StoreCredential() with encryption
-	// - GetCredential() with decryption
-	// - GetRawStoredCredential() for testing encryption
-	
-	// For now, this will fail until the service is updated
-	panic("getTestGitOpsService not implemented - need real Git authentication service")
+	return web.NewBasicGitOpsRepositoryService()
 }
 
-func testRealGitAuthentication(repoURL string, credentials map[string]string) (struct {
-	Success bool
-	Message string
-	Error   string
-}, error) {
-	// FORGE RED: This function doesn't exist yet - will fail until implemented
-	// Should replace the HTTP HEAD request logic in service_factory.go lines 571-614
-	// Must use go-git library for actual Git operations
-	panic("testRealGitAuthentication not implemented - need go-git integration")
+
+func testRealGitAuthentication(repoURL string, credentials map[string]string) (web.GitAuthenticationResult, error) {
+	// FORGE GREEN: Now uses actual service implementation
+	service := web.NewBasicGitOpsRepositoryService()
+	result := service.TestRealGitAuthentication(repoURL, credentials)
+	return result, nil
 }
 
 func performRealGitClone(repoURL, clonePath string, credentials map[string]string) error {
-	// FORGE RED: This function doesn't exist yet - will fail until implemented
-	// Should perform actual Git clone using go-git library with authentication
-	
-	var auth transport.AuthMethod
-	
-	if credentials != nil {
-		switch credentials["type"] {
-		case "token":
-			auth = &http.BasicAuth{
-				Username: "token",
-				Password: credentials["token"],
-			}
-		case "ssh":
-			// Parse SSH private key
-			privateKey := credentials["private_key"] 
-			passphrase := credentials["passphrase"]
-			
-			var signer cryptossh.Signer
-			var err error
-			
-			if passphrase != "" {
-				signer, err = cryptossh.ParsePrivateKeyWithPassphrase([]byte(privateKey), []byte(passphrase))
-			} else {
-				signer, err = cryptossh.ParsePrivateKey([]byte(privateKey))
-			}
-			
-			if err != nil {
-				return fmt.Errorf("failed to parse SSH private key: %w", err)
-			}
-			
-			auth = &ssh.PublicKeys{
-				User:   "git",
-				Signer: signer,
-			}
-		}
-	}
-
-	// Perform actual Git clone
-	_, err := git.PlainClone(clonePath, false, &git.CloneOptions{
-		URL:  repoURL,
-		Auth: auth,
-	})
-
-	return err
+	// FORGE GREEN: Now uses actual service implementation
+	service := web.NewBasicGitOpsRepositoryService()
+	return service.PerformRealGitClone(repoURL, clonePath, credentials)
 }
 
 func generateTestSSHKey(t *testing.T) string {

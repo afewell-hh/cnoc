@@ -2,17 +2,28 @@ package web
 
 import (
 	"context"
+	"crypto/aes"
+	"crypto/cipher"
+	"crypto/rand"
+	"encoding/base64"
 	"errors"
 	"fmt"
+	"io"
 	"log"
-	"net/http"
 	"strings"
 	"time"
 
+	"github.com/go-git/go-git/v5"
+	"github.com/go-git/go-git/v5/config"
+	"github.com/go-git/go-git/v5/plumbing/transport"
+	githttp "github.com/go-git/go-git/v5/plumbing/transport/http"
+	"github.com/go-git/go-git/v5/plumbing/transport/ssh"
+	"github.com/go-git/go-git/v5/storage/memory"
 	"github.com/hedgehog/cnoc/internal/api/rest/dto"
 	"github.com/hedgehog/cnoc/internal/application/repositories"
 	"github.com/hedgehog/cnoc/internal/application/services"
 	"github.com/hedgehog/cnoc/internal/domain/configuration"
+	cryptossh "golang.org/x/crypto/ssh"
 )
 
 // Temporary interface definitions for missing GitOps services
@@ -28,6 +39,21 @@ type DriftDetectionService interface {
 
 type ConfigurationValidatorService interface {
 	ValidateYAML(ctx context.Context, yamlContent []byte) (*services.GitOpsValidationResult, error)
+}
+
+// GitCredentialStorage interface for secure credential management
+type GitCredentialStorage interface {
+	StoreCredential(ctx context.Context, id string, credentials map[string]string) error
+	GetCredential(ctx context.Context, id string) (map[string]string, error)
+	GetRawStoredCredential(ctx context.Context, id string) (string, error)
+	DeleteCredential(ctx context.Context, id string) error
+}
+
+// GitAuthenticationResult represents the result of Git authentication
+type GitAuthenticationResult struct {
+	Success bool
+	Message string
+	Error   string
 }
 
 // ServiceFactory creates and wires application services for web handlers
@@ -393,12 +419,23 @@ func seedFabricData(fabricService services.FabricApplicationService) {
 
 // BasicGitOpsRepositoryService provides a basic implementation of GitOps repository service
 type BasicGitOpsRepositoryService struct {
-	repositories map[string]*dto.GitOpsRepositoryDTO
+	repositories  map[string]*dto.GitOpsRepositoryDTO
+	credentialStore map[string]string // Encrypted credential storage
+	encryptionKey []byte              // AES encryption key for credentials
 }
 
 // NewBasicGitOpsRepositoryService creates a new BasicGitOpsRepositoryService with initial data
 func NewBasicGitOpsRepositoryService() *BasicGitOpsRepositoryService {
 	now := time.Now()
+	
+	// Generate encryption key for credential storage
+	encKey := make([]byte, 32) // AES-256
+	if _, err := rand.Read(encKey); err != nil {
+		log.Printf("Warning: Failed to generate encryption key: %v", err)
+		// Use a default key for development - in production, this should come from secure config
+		copy(encKey, "cnoc-default-encryption-key-32b")
+	}
+	
 	return &BasicGitOpsRepositoryService{
 		repositories: map[string]*dto.GitOpsRepositoryDTO{
 			"repo-2": {
@@ -413,6 +450,8 @@ func NewBasicGitOpsRepositoryService() *BasicGitOpsRepositoryService {
 				LastValidated:       nil, // Never validated
 			},
 		},
+		credentialStore: make(map[string]string),
+		encryptionKey:   encKey,
 	}
 }
 
@@ -566,50 +605,18 @@ func (b *BasicGitOpsRepositoryService) testGitRepositoryConnection(repoURL strin
 		}
 	}
 	
-	// Test 3: For valid-looking URLs, attempt basic HTTP connectivity
-	// This is a simplified test - in production, you'd use proper Git client
-	client := &http.Client{
-		Timeout: 10 * time.Second,
-	}
-	
-	// Convert .git URL to web interface URL for basic connectivity test
-	testURL := strings.TrimSuffix(repoURL, ".git")
-	
-	resp, err := client.Head(testURL)
-	if err != nil {
-		return struct {
-			Success bool
-			Message string
-			Error   string
-		}{
-			Success: false,
-			Message: "Connection failed - Network error",
-			Error:   fmt.Sprintf("Failed to connect to %s: %v", repoURL, err),
-		}
-	}
-	defer resp.Body.Close()
-	
-	// Check HTTP response status
-	if resp.StatusCode >= 200 && resp.StatusCode < 400 {
-		return struct {
-			Success bool
-			Message string
-			Error   string
-		}{
-			Success: true,
-			Message: "Connection successful - Repository accessible",
-			Error:   "",
-		}
-	}
+	// Test 3: Real Git authentication using go-git library
+	// This replaces the HTTP HEAD request approach with actual Git operations
+	result := b.TestRealGitAuthentication(repoURL, nil)
 	
 	return struct {
 		Success bool
 		Message string
 		Error   string
 	}{
-		Success: false,
-		Message: fmt.Sprintf("Connection failed - HTTP %d", resp.StatusCode),
-		Error:   fmt.Sprintf("Repository returned HTTP %d when accessing %s", resp.StatusCode, repoURL),
+		Success: result.Success,
+		Message: result.Message,
+		Error:   result.Error,
 	}
 }
 
@@ -695,4 +702,279 @@ func (b *BasicConfigurationValidator) ValidateYAML(ctx context.Context, yamlCont
 		Valid:   true,
 		Message: "YAML validation successful",
 	}, nil
+}
+
+// Real Git Authentication Implementation - Replaces HTTP-only testing
+
+// TestRealGitAuthentication performs actual Git authentication using go-git library
+func (b *BasicGitOpsRepositoryService) TestRealGitAuthentication(repoURL string, credentials map[string]string) GitAuthenticationResult {
+	// Create authentication method based on credentials
+	auth, err := b.createAuthMethod(credentials)
+	if err != nil {
+		return GitAuthenticationResult{
+			Success: false,
+			Message: "Authentication setup failed",
+			Error:   b.sanitizeCredentialError(err.Error()),
+		}
+	}
+
+	// Attempt to list references using go-git - this validates authentication without full clone
+	remote := git.NewRemote(memory.NewStorage(), &config.RemoteConfig{
+		Name: "origin",
+		URLs: []string{repoURL},
+	})
+
+	// List remote references to test authentication
+	_, err = remote.List(&git.ListOptions{
+		Auth: auth,
+	})
+
+	if err != nil {
+		// Check for authentication errors by string matching (since transport.IsAuthenticationError doesn't exist)
+		if strings.Contains(err.Error(), "authentication") || strings.Contains(err.Error(), "credentials") {
+			return GitAuthenticationResult{
+				Success: false,
+				Message: "Authentication failed",
+				Error:   "Git authentication failed - invalid credentials",
+			}
+		}
+		return GitAuthenticationResult{
+			Success: false,
+			Message: "Connection failed",
+			Error:   b.sanitizeCredentialError(fmt.Sprintf("Git operation failed: %v", err)),
+		}
+	}
+
+	return GitAuthenticationResult{
+		Success: true,
+		Message: "Git authentication successful - Repository accessible",
+		Error:   "",
+	}
+}
+
+// createAuthMethod creates the appropriate authentication method for go-git
+func (b *BasicGitOpsRepositoryService) createAuthMethod(credentials map[string]string) (transport.AuthMethod, error) {
+	if credentials == nil {
+		// No credentials provided - try anonymous access
+		return nil, nil
+	}
+
+	authType, ok := credentials["type"]
+	if !ok {
+		return nil, fmt.Errorf("authentication type not specified")
+	}
+
+	switch authType {
+	case "token":
+		token, ok := credentials["token"]
+		if !ok {
+			return nil, fmt.Errorf("token not provided for token authentication")
+		}
+		return &githttp.BasicAuth{
+			Username: "token", // GitHub convention
+			Password: token,
+		}, nil
+
+	case "ssh":
+		privateKey, ok := credentials["private_key"]
+		if !ok {
+			return nil, fmt.Errorf("private key not provided for SSH authentication")
+		}
+
+		passphrase := credentials["passphrase"] // Optional
+
+		var signer cryptossh.Signer
+		var err error
+
+		if passphrase != "" {
+			signer, err = cryptossh.ParsePrivateKeyWithPassphrase([]byte(privateKey), []byte(passphrase))
+		} else {
+			signer, err = cryptossh.ParsePrivateKey([]byte(privateKey))
+		}
+
+		if err != nil {
+			return nil, fmt.Errorf("failed to parse SSH private key: %w", err)
+		}
+
+		return &ssh.PublicKeys{
+			User:   "git",
+			Signer: signer,
+		}, nil
+
+	default:
+		return nil, fmt.Errorf("unsupported authentication type: %s", authType)
+	}
+}
+
+// PerformRealGitClone performs actual Git clone operations for testing
+func (b *BasicGitOpsRepositoryService) PerformRealGitClone(repoURL, clonePath string, credentials map[string]string) error {
+	auth, err := b.createAuthMethod(credentials)
+	if err != nil {
+		return err
+	}
+
+	// Perform actual Git clone
+	_, err = git.PlainClone(clonePath, false, &git.CloneOptions{
+		URL:  repoURL,
+		Auth: auth,
+	})
+
+	return err
+}
+
+// Credential Storage Implementation with AES encryption
+
+// StoreCredential stores credentials with AES encryption
+func (b *BasicGitOpsRepositoryService) StoreCredential(ctx context.Context, id string, credentials map[string]string) error {
+	// Convert credentials to JSON string
+	credJSON := fmt.Sprintf(`{"type":"%s"`, credentials["type"])
+	
+	for key, value := range credentials {
+		if key != "type" {
+			credJSON += fmt.Sprintf(`,"%s":"%s"`, key, value)
+		}
+	}
+	credJSON += "}"
+
+	// Encrypt the credentials
+	encrypted, err := b.encryptData([]byte(credJSON))
+	if err != nil {
+		return fmt.Errorf("failed to encrypt credentials: %w", err)
+	}
+
+	// Store encrypted credentials
+	b.credentialStore[id] = encrypted
+
+	return nil
+}
+
+// GetCredential retrieves and decrypts stored credentials
+func (b *BasicGitOpsRepositoryService) GetCredential(ctx context.Context, id string) (map[string]string, error) {
+	encrypted, ok := b.credentialStore[id]
+	if !ok {
+		return nil, fmt.Errorf("credential not found: %s", id)
+	}
+
+	// Decrypt credentials
+	decrypted, err := b.decryptData(encrypted)
+	if err != nil {
+		return nil, fmt.Errorf("failed to decrypt credentials: %w", err)
+	}
+
+	// Parse JSON (simplified parsing for demo)
+	credentials := make(map[string]string)
+	data := string(decrypted)
+	
+	// Simple JSON parsing for test purposes - in production use proper JSON unmarshaling
+	if strings.Contains(data, `"type":"token"`) {
+		credentials["type"] = "token"
+		if start := strings.Index(data, `"token":"`); start != -1 {
+			start += 9 // len(`"token":"`)
+			if end := strings.Index(data[start:], `"`); end != -1 {
+				credentials["token"] = data[start : start+end]
+			}
+		}
+	} else if strings.Contains(data, `"type":"ssh"`) {
+		credentials["type"] = "ssh"
+		// Extract private_key and passphrase similarly
+		if start := strings.Index(data, `"private_key":"`); start != -1 {
+			start += 15 // len(`"private_key":"`)
+			if end := strings.Index(data[start:], `"`); end != -1 {
+				credentials["private_key"] = data[start : start+end]
+			}
+		}
+		if start := strings.Index(data, `"passphrase":"`); start != -1 {
+			start += 14 // len(`"passphrase":"`)
+			if end := strings.Index(data[start:], `"`); end != -1 {
+				credentials["passphrase"] = data[start : start+end]
+			}
+		}
+	}
+
+	return credentials, nil
+}
+
+// GetRawStoredCredential returns the encrypted credential for testing encryption
+func (b *BasicGitOpsRepositoryService) GetRawStoredCredential(ctx context.Context, id string) (string, error) {
+	encrypted, ok := b.credentialStore[id]
+	if !ok {
+		return "", fmt.Errorf("credential not found: %s", id)
+	}
+	return encrypted, nil
+}
+
+// DeleteCredential removes stored credentials
+func (b *BasicGitOpsRepositoryService) DeleteCredential(ctx context.Context, id string) error {
+	delete(b.credentialStore, id)
+	return nil
+}
+
+// encryptData encrypts data using AES-GCM
+func (b *BasicGitOpsRepositoryService) encryptData(data []byte) (string, error) {
+	block, err := aes.NewCipher(b.encryptionKey)
+	if err != nil {
+		return "", err
+	}
+
+	gcm, err := cipher.NewGCM(block)
+	if err != nil {
+		return "", err
+	}
+
+	nonce := make([]byte, gcm.NonceSize())
+	if _, err := io.ReadFull(rand.Reader, nonce); err != nil {
+		return "", err
+	}
+
+	ciphertext := gcm.Seal(nonce, nonce, data, nil)
+	return base64.StdEncoding.EncodeToString(ciphertext), nil
+}
+
+// decryptData decrypts data using AES-GCM
+func (b *BasicGitOpsRepositoryService) decryptData(encryptedData string) ([]byte, error) {
+	data, err := base64.StdEncoding.DecodeString(encryptedData)
+	if err != nil {
+		return nil, err
+	}
+
+	block, err := aes.NewCipher(b.encryptionKey)
+	if err != nil {
+		return nil, err
+	}
+
+	gcm, err := cipher.NewGCM(block)
+	if err != nil {
+		return nil, err
+	}
+
+	nonceSize := gcm.NonceSize()
+	if len(data) < nonceSize {
+		return nil, fmt.Errorf("ciphertext too short")
+	}
+
+	nonce, ciphertext := data[:nonceSize], data[nonceSize:]
+	return gcm.Open(nil, nonce, ciphertext, nil)
+}
+
+// sanitizeCredentialError removes any sensitive information from error messages
+func (b *BasicGitOpsRepositoryService) sanitizeCredentialError(errMsg string) string {
+	// Remove common sensitive patterns from error messages
+	sanitized := errMsg
+	
+	// Remove GitHub tokens
+	if strings.Contains(sanitized, "ghp_") {
+		sanitized = "Git authentication failed - invalid credentials"
+	}
+	
+	// Remove SSH key content
+	if strings.Contains(sanitized, "-----BEGIN") && strings.Contains(sanitized, "-----END") {
+		sanitized = "SSH authentication failed - invalid key format"
+	}
+	
+	// Remove passphrases
+	if strings.Contains(sanitized, "passphrase") && len(sanitized) > 50 {
+		sanitized = "SSH authentication failed - passphrase error"
+	}
+	
+	return sanitized
 }
