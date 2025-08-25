@@ -51,6 +51,23 @@ type FabricApplicationService interface {
 	
 	// ListFabrics retrieves all managed fabrics
 	ListFabrics(ctx context.Context, page, pageSize int) (*FabricListDTO, error)
+	
+	// GITHUB ISSUE #48 FIX: Fabric-Repository Association Methods
+	
+	// SetGitRepository associates a fabric with a git repository for GitOps operations
+	SetGitRepository(ctx context.Context, fabricID string, gitRepositoryID string, gitOpsDirectory string, gitOpsBranch string) error
+	
+	// GetFabricGitRepository retrieves the git repository associated with a fabric
+	GetFabricGitRepository(ctx context.Context, fabricID string) (*FabricGitRepositoryAssociation, error)
+	
+	// RemoveGitRepository removes the git repository association from a fabric
+	RemoveGitRepository(ctx context.Context, fabricID string) error
+	
+	// GetFabric retrieves a fabric by ID with optional repository data
+	GetFabric(ctx context.Context, fabricID string, includeRepository bool) (*FabricWithRepositoryDTO, error)
+	
+	// ListFabricsWithRepositories retrieves fabrics with their associated repository information
+	ListFabricsWithRepositories(ctx context.Context, page, pageSize int) (*FabricWithRepositoryListDTO, error)
 }
 
 // GitOpsRepositoryApplicationService defines GitOps repository management use cases
@@ -654,11 +671,60 @@ type HealthMetrics struct {
 	CollectedAt    time.Time         `json:"collected_at"`
 }
 
+// GITHUB ISSUE #48 FIX: Fabric-Repository Association DTOs
+
+// FabricGitRepositoryAssociation represents a fabric's association with a git repository
+type FabricGitRepositoryAssociation struct {
+	FabricID         string    `json:"fabric_id"`
+	FabricName       string    `json:"fabric_name"`
+	GitRepositoryID  string    `json:"git_repository_id"`
+	GitRepositoryName string   `json:"git_repository_name"`
+	GitRepositoryURL string    `json:"git_repository_url"`
+	GitOpsDirectory  string    `json:"gitops_directory"`
+	GitOpsBranch     string    `json:"gitops_branch"`
+	AssociatedAt     time.Time `json:"associated_at"`
+	LastSyncAt       *time.Time `json:"last_sync_at,omitempty"`
+	SyncStatus       string    `json:"sync_status"`
+}
+
+// FabricWithRepositoryDTO represents a fabric with its associated repository information
+type FabricWithRepositoryDTO struct {
+	domain.Fabric
+	GitRepository *GitRepositoryBasicInfo `json:"git_repository,omitempty"`
+}
+
+// GitRepositoryBasicInfo represents basic git repository information for fabric associations
+type GitRepositoryBasicInfo struct {
+	ID               string    `json:"id"`
+	Name             string    `json:"name"`
+	URL              string    `json:"url"`
+	Description      string    `json:"description"`
+	DefaultBranch    string    `json:"default_branch"`
+	ConnectionStatus string    `json:"connection_status"`
+	LastValidated    *time.Time `json:"last_validated,omitempty"`
+}
+
+// FabricWithRepositoryListDTO represents a list of fabrics with repository information
+type FabricWithRepositoryListDTO struct {
+	Items      []FabricWithRepositoryDTO `json:"items"`
+	TotalCount int                       `json:"total_count"`
+	Page       int                       `json:"page"`
+	PageSize   int                       `json:"page_size"`
+	HasMore    bool                      `json:"has_more"`
+}
+
+// FabricRepositoryAssociationRequest represents a request to associate a fabric with a repository
+type FabricRepositoryAssociationRequest struct {
+	GitRepositoryID string `json:"git_repository_id" validate:"required"`
+	GitOpsDirectory string `json:"gitops_directory" validate:"required"`
+	GitOpsBranch    string `json:"gitops_branch"`
+}
+
 // FORGE Movement 2 Interface Requirements Summary:
 //
 // 1. APPLICATION SERVICE LAYER:
 //    - ConfigurationApplicationService: High-level configuration management
-//    - FabricApplicationService: GitOps fabric synchronization
+//    - FabricApplicationService: GitOps fabric synchronization with repository association
 //    - CRDApplicationService: Kubernetes Custom Resource management
 //
 // 2. DOMAIN SERVICE INTERFACES:
@@ -667,7 +733,7 @@ type HealthMetrics struct {
 //
 // 3. REPOSITORY INTERFACES:
 //    - ConfigurationRepository: Configuration persistence operations
-//    - FabricRepository: Fabric data management
+//    - FabricRepository: Fabric data management with repository associations
 //    - CRDRepository: CRD state management
 //
 // 4. ANTI-CORRUPTION LAYER:
@@ -676,7 +742,7 @@ type HealthMetrics struct {
 //    - MonitoringService: Observability and metrics abstraction
 //
 // 5. COMPREHENSIVE DTO LAYER:
-//    - Request/Response DTOs for all operations
+//    - Request/Response DTOs for all operations including fabric-repository associations
 //    - Error and warning structures with detailed information
 //    - Performance and health monitoring DTOs
 //
@@ -685,3 +751,4 @@ type HealthMetrics struct {
 //    - Performance monitoring and metrics
 //    - Comprehensive error handling and recovery
 //    - Distributed tracing support
+//    - Fabric-repository association management (GitHub Issue #48 Fix)

@@ -6,23 +6,36 @@ import (
 	"time"
 
 	"github.com/hedgehog/cnoc/internal/domain"
+	"github.com/hedgehog/cnoc/internal/domain/gitops"
 )
 
 // fabricApplicationServiceImpl implements FabricApplicationService interface
 type fabricApplicationServiceImpl struct {
-	fabricRepo    FabricRepository
-	gitOpsService GitOpsService
-	k8sService    KubernetesService
+	fabricRepo     FabricRepository
+	gitRepoRepo    GitRepositoryRepository
+	gitOpsService  GitOpsService
+	k8sService     KubernetesService
+}
+
+// GitRepositoryRepository interface needs to be defined if not exists
+type GitRepositoryRepository interface {
+	Create(ctx context.Context, repo *gitops.GitRepository) error
+	GetByID(ctx context.Context, id string) (*gitops.GitRepository, error)
+	GetByName(ctx context.Context, name string) (*gitops.GitRepository, error)
+	List(ctx context.Context, offset, limit int) ([]*gitops.GitRepository, int, error)
+	Delete(ctx context.Context, id string) error
 }
 
 // NewFabricApplicationService creates a new fabric application service
 func NewFabricApplicationService(
 	fabricRepo FabricRepository,
+	gitRepoRepo GitRepositoryRepository,
 	gitOpsService GitOpsService,
 	k8sService KubernetesService,
 ) FabricApplicationService {
 	return &fabricApplicationServiceImpl{
 		fabricRepo:    fabricRepo,
+		gitRepoRepo:   gitRepoRepo,
 		gitOpsService: gitOpsService,
 		k8sService:    k8sService,
 	}
@@ -345,6 +358,208 @@ func (s *fabricApplicationServiceImpl) ListFabrics(ctx context.Context, page, pa
 	}
 
 	return &FabricListDTO{
+		Items:      items,
+		TotalCount: totalCount,
+		Page:       page,
+		PageSize:   pageSize,
+		HasMore:    (page * pageSize) < totalCount,
+	}, nil
+}
+
+// GITHUB ISSUE #48 FIX: Fabric-Repository Association Methods
+
+// SetGitRepository associates a fabric with a git repository for GitOps operations
+func (s *fabricApplicationServiceImpl) SetGitRepository(ctx context.Context, fabricID string, gitRepositoryID string, gitOpsDirectory string, gitOpsBranch string) error {
+	// Validate parameters
+	if fabricID == "" {
+		return fmt.Errorf("fabric ID is required")
+	}
+	if gitRepositoryID == "" {
+		return fmt.Errorf("git repository ID is required")
+	}
+	if gitOpsDirectory == "" {
+		return fmt.Errorf("GitOps directory is required")
+	}
+	if gitOpsBranch == "" {
+		gitOpsBranch = "main" // Default branch
+	}
+	
+	// Retrieve the fabric
+	fabric, err := s.fabricRepo.GetByID(ctx, fabricID)
+	if err != nil {
+		return fmt.Errorf("failed to get fabric %s: %w", fabricID, err)
+	}
+	
+	// Verify git repository exists
+	gitRepo, err := s.gitRepoRepo.GetByID(ctx, gitRepositoryID)
+	if err != nil {
+		return fmt.Errorf("failed to get git repository %s: %w", gitRepositoryID, err)
+	}
+	
+	// Validate git repository is connected
+	if !gitRepo.IsConnected() {
+		return fmt.Errorf("git repository %s is not connected (status: %s)", gitRepositoryID, gitRepo.ConnectionStatus)
+	}
+	
+	// Update fabric with git repository association
+	fabric.GitRepositoryID = &gitRepositoryID
+	fabric.GitOpsDirectory = gitOpsDirectory
+	fabric.GitOpsBranch = gitOpsBranch
+	fabric.GitSyncStatus = domain.GitSyncStatusNeverSynced
+	fabric.LastModified = time.Now()
+	fabric.ModifiedBy = "system" // TODO: Get from context
+	
+	// Save updated fabric
+	err = s.fabricRepo.Save(ctx, fabric)
+	if err != nil {
+		return fmt.Errorf("failed to save fabric with git repository association: %w", err)
+	}
+	
+	return nil
+}
+
+// GetFabricGitRepository retrieves the git repository associated with a fabric
+func (s *fabricApplicationServiceImpl) GetFabricGitRepository(ctx context.Context, fabricID string) (*FabricGitRepositoryAssociation, error) {
+	if fabricID == "" {
+		return nil, fmt.Errorf("fabric ID is required")
+	}
+	
+	// Retrieve the fabric
+	fabric, err := s.fabricRepo.GetByID(ctx, fabricID)
+	if err != nil {
+		return nil, fmt.Errorf("failed to get fabric %s: %w", fabricID, err)
+	}
+	
+	// Check if fabric has git repository association
+	if fabric.GitRepositoryID == nil || *fabric.GitRepositoryID == "" {
+		return nil, fmt.Errorf("fabric %s is not associated with any git repository", fabricID)
+	}
+	
+	// Retrieve the git repository
+	gitRepo, err := s.gitRepoRepo.GetByID(ctx, *fabric.GitRepositoryID)
+	if err != nil {
+		return nil, fmt.Errorf("failed to get git repository %s: %w", *fabric.GitRepositoryID, err)
+	}
+	
+	// Build association response
+	association := &FabricGitRepositoryAssociation{
+		FabricID:         fabric.ID,
+		FabricName:       fabric.Name,
+		GitRepositoryID:  gitRepo.ID,
+		GitRepositoryName: gitRepo.Name,
+		GitRepositoryURL: gitRepo.URL,
+		GitOpsDirectory:  fabric.GitOpsDirectory,
+		GitOpsBranch:     fabric.GitOpsBranch,
+		AssociatedAt:     fabric.LastModified, // Approximation
+		LastSyncAt:       fabric.LastGitSync,
+		SyncStatus:       string(fabric.GitSyncStatus),
+	}
+	
+	return association, nil
+}
+
+// RemoveGitRepository removes the git repository association from a fabric
+func (s *fabricApplicationServiceImpl) RemoveGitRepository(ctx context.Context, fabricID string) error {
+	if fabricID == "" {
+		return fmt.Errorf("fabric ID is required")
+	}
+	
+	// Retrieve the fabric
+	fabric, err := s.fabricRepo.GetByID(ctx, fabricID)
+	if err != nil {
+		return fmt.Errorf("failed to get fabric %s: %w", fabricID, err)
+	}
+	
+	// Remove git repository association
+	fabric.GitRepositoryID = nil
+	fabric.GitOpsDirectory = ""
+	fabric.GitOpsBranch = "main"
+	fabric.GitSyncStatus = domain.GitSyncStatusNeverSynced
+	fabric.LastGitSync = nil
+	fabric.LastGitCommitHash = ""
+	fabric.LastModified = time.Now()
+	fabric.ModifiedBy = "system" // TODO: Get from context
+	
+	// Save updated fabric
+	err = s.fabricRepo.Save(ctx, fabric)
+	if err != nil {
+		return fmt.Errorf("failed to save fabric after removing git repository association: %w", err)
+	}
+	
+	return nil
+}
+
+// GetFabric retrieves a fabric by ID with optional repository data
+func (s *fabricApplicationServiceImpl) GetFabric(ctx context.Context, fabricID string, includeRepository bool) (*FabricWithRepositoryDTO, error) {
+	if fabricID == "" {
+		return nil, fmt.Errorf("fabric ID is required")
+	}
+	
+	// Retrieve the fabric
+	fabric, err := s.fabricRepo.GetByID(ctx, fabricID)
+	if err != nil {
+		return nil, fmt.Errorf("failed to get fabric %s: %w", fabricID, err)
+	}
+	
+	// Build response DTO
+	response := &FabricWithRepositoryDTO{
+		Fabric: *fabric,
+	}
+	
+	// Include repository data if requested and fabric has association
+	if includeRepository && fabric.GitRepositoryID != nil && *fabric.GitRepositoryID != "" {
+		gitRepo, err := s.gitRepoRepo.GetByID(ctx, *fabric.GitRepositoryID)
+		if err == nil { // Don't fail if repository not found - just exclude it
+			response.GitRepository = &GitRepositoryBasicInfo{
+				ID:               gitRepo.ID,
+				Name:             gitRepo.Name,
+				URL:              gitRepo.URL,
+				Description:      gitRepo.Description,
+				DefaultBranch:    gitRepo.DefaultBranch,
+				ConnectionStatus: string(gitRepo.ConnectionStatus),
+				LastValidated:    gitRepo.LastValidated,
+			}
+		}
+	}
+	
+	return response, nil
+}
+
+// ListFabricsWithRepositories retrieves fabrics with their associated repository information
+func (s *fabricApplicationServiceImpl) ListFabricsWithRepositories(ctx context.Context, page, pageSize int) (*FabricWithRepositoryListDTO, error) {
+	// Retrieve fabrics from repository
+	fabrics, totalCount, err := s.fabricRepo.List(ctx, page, pageSize)
+	if err != nil {
+		return nil, fmt.Errorf("failed to list fabrics: %w", err)
+	}
+	
+	// Convert to DTOs with repository information
+	var items []FabricWithRepositoryDTO
+	for _, fabric := range fabrics {
+		item := FabricWithRepositoryDTO{
+			Fabric: *fabric,
+		}
+		
+		// Include repository data if fabric has association
+		if fabric.GitRepositoryID != nil && *fabric.GitRepositoryID != "" {
+			gitRepo, err := s.gitRepoRepo.GetByID(ctx, *fabric.GitRepositoryID)
+			if err == nil { // Don't fail if repository not found - just exclude it
+				item.GitRepository = &GitRepositoryBasicInfo{
+					ID:               gitRepo.ID,
+					Name:             gitRepo.Name,
+					URL:              gitRepo.URL,
+					Description:      gitRepo.Description,
+					DefaultBranch:    gitRepo.DefaultBranch,
+					ConnectionStatus: string(gitRepo.ConnectionStatus),
+					LastValidated:    gitRepo.LastValidated,
+				}
+			}
+		}
+		
+		items = append(items, item)
+	}
+	
+	return &FabricWithRepositoryListDTO{
 		Items:      items,
 		TotalCount: totalCount,
 		Page:       page,

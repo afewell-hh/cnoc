@@ -430,6 +430,244 @@ func (fc *FabricControllerEnhanced) TestFabricConnection(w http.ResponseWriter, 
 	json.NewEncoder(w).Encode(response)
 }
 
+// GITHUB ISSUE #48 FIX: Fabric-Repository Association API Endpoints
+
+// SetFabricGitRepository handles PUT /api/fabrics/{id}/git-repository
+func (fc *FabricControllerEnhanced) SetFabricGitRepository(w http.ResponseWriter, r *http.Request) {
+	start := time.Now()
+	requestID := uuid.New().String()
+	ctx := context.Background()
+	
+	vars := mux.Vars(r)
+	fabricID := vars["id"]
+	
+	if fabricID == "" {
+		fc.writeErrorResponse(w, requestID, "Fabric ID is required", http.StatusBadRequest, start)
+		return
+	}
+	
+	// Parse request body
+	var associationReq services.FabricRepositoryAssociationRequest
+	if err := json.NewDecoder(r.Body).Decode(&associationReq); err != nil {
+		fc.writeErrorResponse(w, requestID, "Invalid JSON payload", http.StatusBadRequest, start)
+		return
+	}
+	
+	// Set default branch if not provided
+	if associationReq.GitOpsBranch == "" {
+		associationReq.GitOpsBranch = "main"
+	}
+	
+	// Associate fabric with repository
+	err := fc.fabricService.SetGitRepository(
+		ctx,
+		fabricID,
+		associationReq.GitRepositoryID,
+		associationReq.GitOpsDirectory,
+		associationReq.GitOpsBranch,
+	)
+	if err != nil {
+		if strings.Contains(err.Error(), "not found") {
+			fc.writeErrorResponse(w, requestID, err.Error(), http.StatusNotFound, start)
+		} else if strings.Contains(err.Error(), "not connected") {
+			fc.writeErrorResponse(w, requestID, err.Error(), http.StatusBadRequest, start)
+		} else {
+			fc.writeErrorResponse(w, requestID, fmt.Sprintf("Failed to associate fabric with repository: %v", err), http.StatusInternalServerError, start)
+		}
+		return
+	}
+	
+	// Get updated fabric to return
+	fabricWithRepo, err := fc.fabricService.GetFabric(ctx, fabricID, true)
+	if err != nil {
+		fc.writeErrorResponse(w, requestID, "Association successful but failed to retrieve updated fabric", http.StatusInternalServerError, start)
+		return
+	}
+	
+	response := APIResponse{
+		Success:   true,
+		Data:      fc.convertFabricWithRepoToAPI(fabricWithRepo),
+		Timestamp: time.Now(),
+		RequestID: requestID,
+		Duration:  time.Since(start).String(),
+	}
+	
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	json.NewEncoder(w).Encode(response)
+}
+
+// GetFabricGitRepository handles GET /api/fabrics/{id}/git-repository
+func (fc *FabricControllerEnhanced) GetFabricGitRepository(w http.ResponseWriter, r *http.Request) {
+	start := time.Now()
+	requestID := uuid.New().String()
+	ctx := context.Background()
+	
+	vars := mux.Vars(r)
+	fabricID := vars["id"]
+	
+	if fabricID == "" {
+		fc.writeErrorResponse(w, requestID, "Fabric ID is required", http.StatusBadRequest, start)
+		return
+	}
+	
+	// Get fabric git repository association
+	association, err := fc.fabricService.GetFabricGitRepository(ctx, fabricID)
+	if err != nil {
+		if strings.Contains(err.Error(), "not found") || strings.Contains(err.Error(), "not associated") {
+			fc.writeErrorResponse(w, requestID, "Fabric is not associated with any git repository", http.StatusNotFound, start)
+		} else {
+			fc.writeErrorResponse(w, requestID, fmt.Sprintf("Failed to get fabric repository association: %v", err), http.StatusInternalServerError, start)
+		}
+		return
+	}
+	
+	response := APIResponse{
+		Success:   true,
+		Data:      association,
+		Timestamp: time.Now(),
+		RequestID: requestID,
+		Duration:  time.Since(start).String(),
+	}
+	
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	json.NewEncoder(w).Encode(response)
+}
+
+// RemoveFabricGitRepository handles DELETE /api/fabrics/{id}/git-repository
+func (fc *FabricControllerEnhanced) RemoveFabricGitRepository(w http.ResponseWriter, r *http.Request) {
+	start := time.Now()
+	requestID := uuid.New().String()
+	ctx := context.Background()
+	
+	vars := mux.Vars(r)
+	fabricID := vars["id"]
+	
+	if fabricID == "" {
+		fc.writeErrorResponse(w, requestID, "Fabric ID is required", http.StatusBadRequest, start)
+		return
+	}
+	
+	// Remove git repository association
+	err := fc.fabricService.RemoveGitRepository(ctx, fabricID)
+	if err != nil {
+		if strings.Contains(err.Error(), "not found") {
+			fc.writeErrorResponse(w, requestID, "Fabric not found", http.StatusNotFound, start)
+		} else {
+			fc.writeErrorResponse(w, requestID, fmt.Sprintf("Failed to remove fabric repository association: %v", err), http.StatusInternalServerError, start)
+		}
+		return
+	}
+	
+	w.WriteHeader(http.StatusNoContent)
+}
+
+// GetFabricWithRepository handles GET /api/fabrics/{id}?include_repository=true
+func (fc *FabricControllerEnhanced) GetFabricWithRepository(w http.ResponseWriter, r *http.Request) {
+	start := time.Now()
+	requestID := uuid.New().String()
+	ctx := context.Background()
+	
+	vars := mux.Vars(r)
+	fabricID := vars["id"]
+	
+	if fabricID == "" {
+		fc.writeErrorResponse(w, requestID, "Fabric ID is required", http.StatusBadRequest, start)
+		return
+	}
+	
+	// Check if repository data should be included
+	includeRepository := r.URL.Query().Get("include_repository") == "true"
+	
+	// Get fabric with optional repository data
+	fabricWithRepo, err := fc.fabricService.GetFabric(ctx, fabricID, includeRepository)
+	if err != nil {
+		if strings.Contains(err.Error(), "not found") {
+			fc.writeErrorResponse(w, requestID, "Fabric not found", http.StatusNotFound, start)
+		} else {
+			fc.writeErrorResponse(w, requestID, "Failed to retrieve fabric", http.StatusInternalServerError, start)
+		}
+		return
+	}
+	
+	response := APIResponse{
+		Success:   true,
+		Data:      fc.convertFabricWithRepoToAPI(fabricWithRepo),
+		Timestamp: time.Now(),
+		RequestID: requestID,
+		Duration:  time.Since(start).String(),
+	}
+	
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	json.NewEncoder(w).Encode(response)
+}
+
+// ListFabricsWithRepositories handles GET /api/fabrics?include_repositories=true
+func (fc *FabricControllerEnhanced) ListFabricsWithRepositories(w http.ResponseWriter, r *http.Request) {
+	start := time.Now()
+	requestID := uuid.New().String()
+	ctx := context.Background()
+	
+	// Parse pagination parameters
+	page := 1
+	pageSize := 10
+	
+	if pageStr := r.URL.Query().Get("page"); pageStr != "" {
+		if p, err := strconv.Atoi(pageStr); err == nil && p > 0 {
+			page = p
+		}
+	}
+	
+	if pageSizeStr := r.URL.Query().Get("page_size"); pageSizeStr != "" {
+		if ps, err := strconv.Atoi(pageSizeStr); err == nil && ps > 0 && ps <= 100 {
+			pageSize = ps
+		}
+	}
+	
+	// Check if repository data should be included
+	includeRepositories := r.URL.Query().Get("include_repositories") == "true"
+	
+	if includeRepositories {
+		// Get fabrics with repository information
+		fabricsWithRepos, err := fc.fabricService.ListFabricsWithRepositories(ctx, page, pageSize)
+		if err != nil {
+			fc.writeErrorResponse(w, requestID, "Failed to list fabrics with repositories", http.StatusInternalServerError, start)
+			return
+		}
+		
+		// Convert to API response format
+		var fabricResps []FabricWithRepositoryResponse
+		for _, fabricWithRepo := range fabricsWithRepos.Items {
+			fabricResps = append(fabricResps, fc.convertFabricWithRepoToAPI(&fabricWithRepo))
+		}
+		
+		paginatedResp := PaginatedResponse{
+			Items:      fabricResps,
+			TotalCount: fabricsWithRepos.TotalCount,
+			Page:       fabricsWithRepos.Page,
+			PageSize:   fabricsWithRepos.PageSize,
+			HasMore:    fabricsWithRepos.HasMore,
+		}
+		
+		response := APIResponse{
+			Success:   true,
+			Data:      paginatedResp,
+			Timestamp: time.Now(),
+			RequestID: requestID,
+			Duration:  time.Since(start).String(),
+		}
+		
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+		json.NewEncoder(w).Encode(response)
+	} else {
+		// Use existing ListFabrics method
+		fc.ListFabrics(w, r)
+	}
+}
+
 // Helper methods
 
 // convertDomainToAPI converts domain.Fabric to API response format
@@ -474,6 +712,30 @@ func (fc *FabricControllerEnhanced) convertDomainToAPI(fabric *domain.Fabric) Fa
 			"needs_git_sync":   fabric.NeedsGitSync(),
 		},
 	}
+}
+
+// convertFabricWithRepoToAPI converts services.FabricWithRepositoryDTO to API response format
+func (fc *FabricControllerEnhanced) convertFabricWithRepoToAPI(fabricWithRepo *services.FabricWithRepositoryDTO) FabricWithRepositoryResponse {
+	fabricResp := fc.convertDomainToAPI(&fabricWithRepo.Fabric)
+	
+	response := FabricWithRepositoryResponse{
+		FabricResponse: fabricResp,
+		GitRepository:  nil,
+	}
+	
+	if fabricWithRepo.GitRepository != nil {
+		response.GitRepository = &GitRepositoryBasicResponse{
+			ID:               fabricWithRepo.GitRepository.ID,
+			Name:             fabricWithRepo.GitRepository.Name,
+			URL:              fabricWithRepo.GitRepository.URL,
+			Description:      fabricWithRepo.GitRepository.Description,
+			DefaultBranch:    fabricWithRepo.GitRepository.DefaultBranch,
+			ConnectionStatus: fabricWithRepo.GitRepository.ConnectionStatus,
+			LastValidated:    fabricWithRepo.GitRepository.LastValidated,
+		}
+	}
+	
+	return response
 }
 
 // writeErrorResponse writes a standardized error response
@@ -544,6 +806,23 @@ type FabricResponse struct {
 	Metadata             map[string]interface{} `json:"metadata"`
 }
 
+// GITHUB ISSUE #48 FIX: Additional DTOs for fabric-repository association
+
+type FabricWithRepositoryResponse struct {
+	FabricResponse
+	GitRepository *GitRepositoryBasicResponse `json:"git_repository,omitempty"`
+}
+
+type GitRepositoryBasicResponse struct {
+	ID               string     `json:"id"`
+	Name             string     `json:"name"`
+	URL              string     `json:"url"`
+	Description      string     `json:"description"`
+	DefaultBranch    string     `json:"default_branch"`
+	ConnectionStatus string     `json:"connection_status"`
+	LastValidated    *time.Time `json:"last_validated,omitempty"`
+}
+
 // NewFabricRouterEnhanced creates and configures the enhanced fabric API router
 func NewFabricRouterEnhanced() (*mux.Router, error) {
 	controller, err := NewFabricControllerEnhanced()
@@ -561,13 +840,18 @@ func NewFabricRouterEnhanced() (*mux.Router, error) {
 	apiRouter := router.PathPrefix("/api").Subrouter()
 	
 	// Fabric routes
-	apiRouter.HandleFunc("/fabrics", controller.ListFabrics).Methods("GET")
+	apiRouter.HandleFunc("/fabrics", controller.ListFabricsWithRepositories).Methods("GET") // Enhanced to support ?include_repositories=true
 	apiRouter.HandleFunc("/fabrics", controller.CreateFabric).Methods("POST")
-	apiRouter.HandleFunc("/fabrics/{id}", controller.GetFabric).Methods("GET")
+	apiRouter.HandleFunc("/fabrics/{id}", controller.GetFabricWithRepository).Methods("GET") // Enhanced to support ?include_repository=true
 	apiRouter.HandleFunc("/fabrics/{id}", controller.UpdateFabric).Methods("PUT")
 	apiRouter.HandleFunc("/fabrics/{id}", controller.DeleteFabric).Methods("DELETE")
 	apiRouter.HandleFunc("/fabrics/{id}/sync", controller.SyncFabric).Methods("POST")
 	apiRouter.HandleFunc("/fabrics/{id}/test", controller.TestFabricConnection).Methods("POST")
+	
+	// GITHUB ISSUE #48 FIX: Fabric-Repository Association routes
+	apiRouter.HandleFunc("/fabrics/{id}/git-repository", controller.SetFabricGitRepository).Methods("PUT")
+	apiRouter.HandleFunc("/fabrics/{id}/git-repository", controller.GetFabricGitRepository).Methods("GET")
+	apiRouter.HandleFunc("/fabrics/{id}/git-repository", controller.RemoveFabricGitRepository).Methods("DELETE")
 	
 	return router, nil
 }
