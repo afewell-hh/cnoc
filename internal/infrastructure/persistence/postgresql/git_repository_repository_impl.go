@@ -38,14 +38,14 @@ func (r *GitRepositoryRepositoryImpl) Create(repo *gitops.GitRepository) error {
 		return fmt.Errorf("validation failed: %w", err)
 	}
 
-	// Generate ID if not set
+	// Generate ID if not set - use UUID format for compatibility with fabric foreign key
 	if repo.ID == "" {
 		var id string
 		err := r.db.QueryRow("SELECT gen_random_uuid()::text").Scan(&id)
 		if err != nil {
 			return fmt.Errorf("failed to generate ID: %w", err)
 		}
-		repo.ID = id
+		repo.ID = id // ID is now a proper UUID string format
 	}
 
 	// Set timestamps if not already set

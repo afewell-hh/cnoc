@@ -474,7 +474,7 @@ func (b *basicGitOpsRepositoryService) ListRepositories(ctx context.Context, pag
 	
 	repositories := []dto.GitOpsRepositoryDTO{
 		{
-			ID:                  "repo-1",
+			ID:                  "f47ac10b-58cc-4372-a567-0e02b2c3d479", // UUID format for PostgreSQL compatibility
 			Name:                "CNOC Main Repository",
 			URL:                 "https://github.com/afewell-hh/cnoc.git",
 			Description:         "Main CNOC development repository",
@@ -484,7 +484,7 @@ func (b *basicGitOpsRepositoryService) ListRepositories(ctx context.Context, pag
 			UpdatedAt:           now.Add(-5 * time.Minute), // 5 minutes ago
 		},
 		{
-			ID:                  "repo-2",
+			ID:                  "6ba7b810-9dad-11d1-80b4-00c04fd430c8", // UUID format for PostgreSQL compatibility
 			Name:                "GitOps Test Environment",
 			URL:                 "git@github.com:afewell-hh/gitops-test-1.git",
 			Description:         "GitOps testing and validation repository with SSH authentication",
@@ -494,7 +494,7 @@ func (b *basicGitOpsRepositoryService) ListRepositories(ctx context.Context, pag
 			UpdatedAt:           now.Add(-3 * time.Minute), // 3 minutes ago
 		},
 		{
-			ID:                  "repo-3",
+			ID:                  "550e8400-e29b-41d4-a716-446655440000", // UUID format for PostgreSQL compatibility
 			Name:                "Documentation Repository",
 			URL:                 "https://github.com/afewell-hh/docs.git",
 			Description:         "Technical documentation and guides",

@@ -4642,7 +4642,7 @@ func (h *WebHandler) HandleAPIDashboardStats(w http.ResponseWriter, r *http.Requ
 func (h *WebHandler) getMockRepositories() []GitRepository {
 	return []GitRepository{
 		{
-			ID:                  "repo-1",
+			ID:                  "f47ac10b-58cc-4372-a567-0e02b2c3d479", // UUID format for PostgreSQL compatibility
 			Name:                "CNOC Main Repository",
 			URL:                 "https://github.com/afewell-hh/cnoc.git",
 			AuthType:           "personal_access_auth",
@@ -4652,7 +4652,7 @@ func (h *WebHandler) getMockRepositories() []GitRepository {
 			LastValidatedAgo:   "5 minutes ago",
 		},
 		{
-			ID:                  "repo-2", 
+			ID:                  "6ba7b810-9dad-11d1-80b4-00c04fd430c8", // UUID format for PostgreSQL compatibility
 			Name:                "GitOps Test Environment",
 			URL:                 "git@github.com:afewell-hh/gitops-test-1.git",
 			AuthType:           "ssh_auth",
@@ -4662,7 +4662,7 @@ func (h *WebHandler) getMockRepositories() []GitRepository {
 			LastValidatedAgo:   "3 minutes ago",
 		},
 		{
-			ID:                  "repo-3",
+			ID:                  "550e8400-e29b-41d4-a716-446655440000", // UUID format for PostgreSQL compatibility
 			Name:                "Documentation Repository",
 			URL:                 "https://github.com/afewell-hh/docs.git", 
 			AuthType:           "personal_access_auth",

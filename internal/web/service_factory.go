@@ -440,16 +440,38 @@ func NewBasicGitOpsRepositoryService() *BasicGitOpsRepositoryService {
 	
 	return &BasicGitOpsRepositoryService{
 		repositories: map[string]*dto.GitOpsRepositoryDTO{
-			"repo-2": {
-				ID:                  "repo-2",
-				Name:                "Staging Repository",
-				URL:                 "https://github.com/staging/repo.git",
-				ConnectionStatus:    "unknown", // Default to unknown until tested
-				AuthenticationType:  "token",
-				Description:         "Demo staging repository",
-				CreatedAt:           now,
-				UpdatedAt:           now,
-				LastValidated:       nil, // Never validated
+			"f47ac10b-58cc-4372-a567-0e02b2c3d479": { // CNOC Main Repository
+				ID:                  "f47ac10b-58cc-4372-a567-0e02b2c3d479",
+				Name:                "CNOC Main Repository",
+				URL:                 "https://github.com/afewell-hh/cnoc.git",
+				ConnectionStatus:    "connected",
+				AuthenticationType:  "personal_access_auth",
+				Description:         "Main CNOC development repository",
+				CreatedAt:           now.Add(-24 * time.Hour),
+				UpdatedAt:           now.Add(-5 * time.Minute),
+				LastValidated:       &now,
+			},
+			"6ba7b810-9dad-11d1-80b4-00c04fd430c8": { // GitOps Test Environment
+				ID:                  "6ba7b810-9dad-11d1-80b4-00c04fd430c8",
+				Name:                "GitOps Test Environment",
+				URL:                 "git@github.com:afewell-hh/gitops-test-1.git",
+				ConnectionStatus:    "connected",
+				AuthenticationType:  "ssh_auth",
+				Description:         "GitOps testing and validation repository with SSH authentication",
+				CreatedAt:           now.Add(-48 * time.Hour),
+				UpdatedAt:           now.Add(-3 * time.Minute),
+				LastValidated:       &now,
+			},
+			"550e8400-e29b-41d4-a716-446655440000": { // Documentation Repository
+				ID:                  "550e8400-e29b-41d4-a716-446655440000",
+				Name:                "Documentation Repository",
+				URL:                 "https://github.com/afewell-hh/docs.git",
+				ConnectionStatus:    "connected",
+				AuthenticationType:  "personal_access_auth",
+				Description:         "Technical documentation and guides",
+				CreatedAt:           now.Add(-72 * time.Hour),
+				UpdatedAt:           now.Add(-60 * time.Minute),
+				LastValidated:       &now,
 			},
 		},
 		credentialStore: make(map[string]string),

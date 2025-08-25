@@ -14,6 +14,7 @@ import (
 
 	"github.com/hedgehog/cnoc/internal/api/rest"
 	"github.com/hedgehog/cnoc/internal/domain"
+	"github.com/hedgehog/cnoc/internal/infrastructure/persistence/postgresql"
 	"github.com/hedgehog/cnoc/internal/testing/evidence"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -96,9 +97,12 @@ func (suite *FORGETestSuite) SetupSuite() {
 	// Setup test environment
 	suite.setupTestEnvironment()
 
-	// Initialize controllers
+	// Initialize controllers with mock repositories
 	suite.fabricController = rest.NewFabricController()
-	suite.crdController = rest.NewCRDController()
+	
+	// Create mock CRD repository for controller
+	mockCRDRepo := &postgresql.CRDRepository{} // This would need proper initialization in real usage
+	suite.crdController = rest.NewCRDController(mockCRDRepo)
 
 	// Setup test server
 	suite.setupTestServer()

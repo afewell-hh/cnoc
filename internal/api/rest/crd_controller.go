@@ -395,7 +395,7 @@ func (c *CRDController) GetCRDByType(w http.ResponseWriter, r *http.Request) {
 // UpdateCRDByType handles PUT /api/v1/crds/{type}/{crdId}
 func (c *CRDController) UpdateCRDByType(w http.ResponseWriter, r *http.Request) {
 	vars := mux.Vars(r)
-	crdID := vars["crdId"]
+	// crdID := vars["crdId"] // Not needed for delegation
 
 	// Delegate to main UpdateCRD logic
 	vars["fabricId"] = "any" // This is a hack - in real implementation, get fabric from the CRD
