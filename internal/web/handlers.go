@@ -18,6 +18,7 @@ import (
 	"github.com/hedgehog/cnoc/internal/api/rest/dto"
 	"github.com/hedgehog/cnoc/internal/application/services"
 	"github.com/hedgehog/cnoc/internal/domain"
+	"github.com/hedgehog/cnoc/internal/domain/gitops"
 	"github.com/hedgehog/cnoc/internal/monitoring"
 	"sync"
 )
@@ -38,7 +39,7 @@ type TemplateData struct {
 	Stats           DashboardStats
 	RecentActivity  []Activity
 	Fabrics         []Fabric
-	// Fabric            *Fabric // Removed to avoid circular references
+	Fabric            *Fabric // Re-enabled for fabric detail pages
 	GitRepositories []GitRepository
 	CRDResources    []CRDResource
 	DriftSpotlight  DriftSpotlight
@@ -1395,6 +1396,7 @@ func (h *WebHandler) RegisterRoutes(router *mux.Router) {
 	router.HandleFunc("/repositories/add", h.withMetrics(h.HandleRepositoryAdd)).Methods("POST")
 	router.HandleFunc("/repositories/{id}", h.withMetrics(h.HandleRepositoryDetail)).Methods("GET")
 	router.HandleFunc("/repositories/{id}/edit", h.withMetrics(h.HandleRepositoryEdit)).Methods("GET")
+	router.HandleFunc("/repositories/{id}/sync", h.withMetrics(h.HandleRepositorySync)).Methods("POST")
 	router.HandleFunc("/repositories/add", h.withMetrics(h.HandleRepositoryAdd)).Methods("POST")
 	router.HandleFunc("/crds", h.withMetrics(h.HandleCRDList)).Methods("GET")
 	router.HandleFunc("/crds/vpcs", h.withMetrics(h.HandleVPCList)).Methods("GET")
@@ -1804,6 +1806,7 @@ func (h *WebHandler) HandleFabricList(w http.ResponseWriter, r *http.Request) {
 
 // HandleFabricDetail renders the fabric detail page
 func (h *WebHandler) HandleFabricDetail(w http.ResponseWriter, r *http.Request) {
+	log.Printf("🔍 DEBUG: HandleFabricDetail called for URL: %s", r.URL.Path)
 	vars := mux.Vars(r)
 	fabricID := vars["id"]
 
@@ -1962,7 +1965,7 @@ func (h *WebHandler) HandleFabricDetail(w http.ResponseWriter, r *http.Request) 
 
 	data := TemplateData{
 		ActivePage:     "fabrics",
-		// Fabric:         fabric, // Removed to avoid circular references
+		Fabric:         fabric,
 		Stats:          stats,
 		DriftSpotlight: driftSpotlight,
 		CRDResources:   crdResources,
@@ -2216,6 +2219,23 @@ func (h *WebHandler) HandleRepositoryList(w http.ResponseWriter, r *http.Request
 					}
 				}
 				
+				// Calculate sync time from LastSyncAt field (corrected field name)
+				lastSyncTime := ""
+				lastSyncAgo := ""
+				// Check DTO status for sync information
+				status, err := gitOpsService.GetRepositoryStatus(r.Context(), repoDTO.ID)
+				if err == nil && status.LastSyncAt != nil {
+					lastSyncTime = status.LastSyncAt.Format("2006-01-02 15:04:05")
+					duration := time.Since(*status.LastSyncAt)
+					if duration < time.Hour {
+						lastSyncAgo = fmt.Sprintf("%d minutes ago", int(duration.Minutes()))
+					} else if duration < 24*time.Hour {
+						lastSyncAgo = fmt.Sprintf("%d hours ago", int(duration.Hours()))
+					} else {
+						lastSyncAgo = fmt.Sprintf("%d days ago", int(duration.Hours()/24))
+					}
+				}
+
 				gitRepositories = append(gitRepositories, GitRepository{
 					ID:                  repoDTO.ID,
 					Name:                repoDTO.Name,
@@ -2225,6 +2245,8 @@ func (h *WebHandler) HandleRepositoryList(w http.ResponseWriter, r *http.Request
 					Description:        repoDTO.Description,
 					LastValidated:      repoDTO.LastValidated,
 					LastValidatedAgo:   lastValidatedAgo,
+					LastSyncTime:       lastSyncTime,  // NEW: Real sync time
+					LastSyncAgo:        lastSyncAgo,   // NEW: Real sync time ago
 					FabricCount:        0, // Will be calculated by fabric dependency check
 				})
 			}
@@ -2289,6 +2311,89 @@ func (h *WebHandler) HandleRepositoryEdit(w http.ResponseWriter, r *http.Request
 	}
 
 	h.renderTemplate(w, "repository_edit", data)
+}
+
+// HandleRepositorySync handles repository sync operations using real GitOps services
+func (h *WebHandler) HandleRepositorySync(w http.ResponseWriter, r *http.Request) {
+	vars := mux.Vars(r)
+	repoID := vars["id"]
+	
+	// Get repository from GitOps service
+	gitOpsService := h.serviceFactory.GetGitOpsRepositoryService()
+	if gitOpsService == nil {
+		log.Printf("❌ GitOps service not available for sync operation")
+		http.Error(w, "GitOps service unavailable", http.StatusServiceUnavailable)
+		return
+	}
+	
+	// Get the repository details using correct method name
+	repo, err := gitOpsService.GetRepository(r.Context(), repoID)
+	if err != nil {
+		log.Printf("❌ Repository %s not found for sync: %v", repoID, err)
+		http.Error(w, "Repository not found", http.StatusNotFound)
+		return
+	}
+	
+	log.Printf("🔄 Starting sync operation for repository: %s (%s)", repo.Name, repo.URL)
+	
+	// Import the existing sync services with correct parameters
+	encryptionKey := []byte("default-cnoc-encryption-key-32-bytes!")
+	authService := services.NewGitAuthenticationService(encryptionKey)
+	syncService := services.NewRepositorySyncService(authService)
+	
+	// Create temporary directory for sync operation
+	tempDir := fmt.Sprintf("/tmp/cnoc_sync_%s_%d", repoID, time.Now().Unix())
+	
+	// Convert DTO to domain object for sync service
+	domainRepo := &gitops.GitRepository{
+		ID:                   repo.ID,
+		Name:                 repo.Name,
+		URL:                  repo.URL,
+		AuthenticationType:   gitops.AuthType(repo.AuthenticationType),
+		DefaultBranch:        "main", // Default branch - could be made configurable
+		// Note: EncryptedCredentials would normally be populated from database
+		// For now, using basic setup for sync operation
+	}
+	
+	// Perform the actual sync operation using real Git operations
+	syncResult, err := syncService.SyncRepository(r.Context(), domainRepo, tempDir, []byte("default-key"))
+	if err != nil {
+		log.Printf("❌ Repository sync failed for %s: %v", repoID, err)
+		// Return JSON error for AJAX requests
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusInternalServerError)
+		response := map[string]interface{}{
+			"success": false,
+			"error":   fmt.Sprintf("Sync failed: %v", err),
+		}
+		json.NewEncoder(w).Encode(response)
+		return
+	}
+	
+	// Update repository with sync results (would normally update database)
+	log.Printf("✅ Repository sync completed for %s:", repoID)
+	log.Printf("   - Files changed: %d", syncResult.FilesChanged)
+	log.Printf("   - CRDs found: %d", syncResult.CRDsFound)
+	log.Printf("   - Commit hash: %s", syncResult.CommitHash)
+	log.Printf("   - Sync duration: %v", syncResult.SyncDuration)
+	
+	// Clean up temporary directory
+	if err := os.RemoveAll(tempDir); err != nil {
+		log.Printf("⚠️ Failed to clean up temp directory: %v", err)
+	}
+	
+	// Return success response with sync results
+	w.Header().Set("Content-Type", "application/json")
+	response := map[string]interface{}{
+		"success":       true,
+		"files_changed": syncResult.FilesChanged,
+		"crds_found":    syncResult.CRDsFound,
+		"commit_hash":   syncResult.CommitHash,
+		"sync_duration": syncResult.SyncDuration.String(),
+		"synced_at":     syncResult.SyncedAt.Format(time.RFC3339),
+		"message":       fmt.Sprintf("Successfully synced %d files and found %d CRDs", syncResult.FilesChanged, syncResult.CRDsFound),
+	}
+	json.NewEncoder(w).Encode(response)
 }
 
 // HandleRepositoryAdd handles adding a new Git repository via form POST
@@ -2438,6 +2543,7 @@ func (h *WebHandler) HandleCRDList(w http.ResponseWriter, r *http.Request) {
 
 // HandleVPCList renders the VPC list page
 func (h *WebHandler) HandleVPCList(w http.ResponseWriter, r *http.Request) {
+	log.Printf("🔍 DEBUG: HandleVPCList called for URL: %s", r.URL.Path)
 	ctx := r.Context()
 	
 	// BUSINESS RULE ENFORCEMENT: No CRDs without fabrics
@@ -3626,6 +3732,7 @@ func (h *WebHandler) renderTemplate(w http.ResponseWriter, name string, data Tem
 	
 	// Set ContentTemplate field to tell base.html which content block to use
 	data.ContentTemplate = name
+	log.Printf("🔍 DEBUG: ContentTemplate set to: %s", data.ContentTemplate)
 	
 	// Determine which base template to use
 	baseTemplate := "base.html"

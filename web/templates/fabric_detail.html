@@ -1,6 +1,6 @@
 {{define "title"}}{{.Fabric.Name}} - Fabric Details - CNOC{{end}}
 
-{{define "content"}}
+{{define "fabric_detail_content"}}
 <div class="container-fluid">
     <!-- Breadcrumb Navigation -->
     <nav aria-label="breadcrumb">
@@ -387,19 +387,19 @@
                             <tbody>
                                 {{range .RecentActivity}}
                                 <tr>
-                                    <td>{{.TimestampAgo}}</td>
-                                    <td>{{.OperationType}}</td>
-                                    <td>{{.Details}}</td>
+                                    <td>{{.TimestampFormatted}}</td>
+                                    <td>{{.Type}}</td>
+                                    <td>{{.Action}}</td>
                                     <td>
-                                        {{if eq .OperationStatus "completed"}}
+                                        {{if eq .Status "completed"}}
                                             <span class="badge bg-success">Success</span>
-                                        {{else if eq .OperationStatus "failed"}}
+                                        {{else if eq .Status "failed"}}
                                             <span class="badge bg-danger">Failed</span>
                                         {{else}}
-                                            <span class="badge bg-info">{{.OperationStatus}}</span>
+                                            <span class="badge bg-info">{{.Status}}</span>
                                         {{end}}
                                     </td>
-                                    <td>{{.DurationMs}}ms</td>
+                                    <td>{{.Resource}}</td>
                                 </tr>
                                 {{end}}
                             </tbody>
