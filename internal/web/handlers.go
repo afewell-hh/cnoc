@@ -420,6 +420,26 @@ type GitRepository struct {
 	FabricCount         int       // Template expects .FabricCount
 }
 
+// normalizeAuthType converts data layer auth types to template-compatible values
+// FIXES GitHub Issue #47: Repository Authentication Always Shows 'Invalid: token'
+func normalizeAuthType(dataAuthType string) string {
+	switch dataAuthType {
+	case "token", "personal_access_token":
+		return "personal_access_auth"
+	case "ssh_key", "ssh":
+		return "ssh_auth"
+	case "oauth", "oauth_token":
+		return "delegated_auth"
+	case "basic", "basic_auth":
+		return "basic_auth"
+	case "personal_access_auth", "ssh_auth", "delegated_auth": // Already correct
+		return dataAuthType
+	default:
+		// For debugging, return the original value to help identify new types
+		return dataAuthType
+	}
+}
+
 // Switch represents a network switch
 type Switch struct {
 	ID          string
@@ -2200,7 +2220,7 @@ func (h *WebHandler) HandleRepositoryList(w http.ResponseWriter, r *http.Request
 					ID:                  repoDTO.ID,
 					Name:                repoDTO.Name,
 					URL:                 repoDTO.URL,
-					AuthType:           repoDTO.AuthenticationType,
+					AuthType:           normalizeAuthType(repoDTO.AuthenticationType), // FIX: Normalize auth type
 					ConnectionStatus:   repoDTO.ConnectionStatus, // Use actual status from DTO
 					Description:        repoDTO.Description,
 					LastValidated:      repoDTO.LastValidated,
