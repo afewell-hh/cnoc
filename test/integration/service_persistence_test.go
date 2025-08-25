@@ -64,7 +64,7 @@ func TestServicePersistenceArchitecture(t *testing.T) {
 		
 		// Step 3: Restart CNOC server to test persistence
 		t.Log("Restarting CNOC server to test data persistence...")
-		err = restartCNOCServer()
+		err = restartCNOCServerPersistence()
 		require.NoError(t, err, "Failed to restart CNOC server")
 		
 		// Wait for server to be ready
@@ -151,7 +151,7 @@ func TestServicePersistenceArchitecture(t *testing.T) {
 		require.True(t, crdFoundBefore, "CRD should exist before restart")
 		
 		// Step 3: Restart server
-		err = restartCNOCServer()
+		err = restartCNOCServerPersistence()
 		require.NoError(t, err, "Failed to restart CNOC server")
 		time.Sleep(3 * time.Second)
 		
@@ -218,7 +218,7 @@ func TestServicePersistenceArchitecture(t *testing.T) {
 		require.Greater(t, countBefore["count"], 0, "Repository count should be > 0 before restart")
 		
 		// Step 3: Restart server
-		err = restartCNOCServer()
+		err = restartCNOCServerPersistence()
 		require.NoError(t, err, "Failed to restart CNOC server")
 		time.Sleep(3 * time.Second)
 		
@@ -241,7 +241,7 @@ func TestServicePersistenceArchitecture(t *testing.T) {
 }
 
 // Helper function to restart CNOC server for testing
-func restartCNOCServer() error {
+func restartCNOCServerPersistence() error {
 	// Find CNOC server process
 	findCmd := exec.Command("pgrep", "-f", "cnoc-server")
 	output, err := findCmd.Output()
