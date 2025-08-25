@@ -1,0 +1,168 @@
+{
+  "test_id": "reality_check_1756087809",
+  "timestamp": "2025-08-25T02:10:09.782840721Z",
+  "server_url": "http://localhost:8080",
+  "total_endpoints": 12,
+  "success_count": 12,
+  "failure_count": 0,
+  "results": [
+    {
+      "timestamp": "2025-08-25T02:10:09.782841259Z",
+      "endpoint": "http://localhost:8080/crds/servers",
+      "expected": "Servers",
+      "actual": "Servers",
+      "success": true,
+      "raw_response": "\n\u003c!DOCTYPE html\u003e\n\u003chtml lang=\"en\" data-bs-theme=\"auto\"\u003e\n\u003chead\u003e\n    \u003cmeta charset=\"UTF-8\"\u003e\n    \u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"\u003e\n    \u003ctitle\u003eServers - CNOC\u003c/title\u003e\n    \n    \n    \u003clink href=\"https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css\" rel=\"stylesheet\"\u003e\n    \n    \u003clink href=\"https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css\" rel=\"stylesheet\"\u003e\n    \n    \u003cstyle\u003e\n         \n         \n        \n        .sidebar {\n   ...",
+      "http_status": 200,
+      "metadata": {
+        "description": "Servers CRD page",
+        "path": "/crds/servers"
+      }
+    },
+    {
+      "timestamp": "2025-08-25T02:10:09.798526626Z",
+      "endpoint": "http://localhost:8080/crds/external-systems",
+      "expected": "External Systems",
+      "actual": "External Systems",
+      "success": true,
+      "raw_response": "\n\u003c!DOCTYPE html\u003e\n\u003chtml lang=\"en\" data-bs-theme=\"auto\"\u003e\n\u003chead\u003e\n    \u003cmeta charset=\"UTF-8\"\u003e\n    \u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"\u003e\n    \u003ctitle\u003eExternal Systems - CNOC\u003c/title\u003e\n    \n    \n    \u003clink href=\"https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css\" rel=\"stylesheet\"\u003e\n    \n    \u003clink href=\"https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css\" rel=\"stylesheet\"\u003e\n    \n    \u003cstyle\u003e\n         \n         \n        \n        .side...",
+      "http_status": 200,
+      "metadata": {
+        "description": "External Systems CRD page",
+        "path": "/crds/external-systems"
+      }
+    },
+    {
+      "timestamp": "2025-08-25T02:10:09.815780486Z",
+      "endpoint": "http://localhost:8080/crds/switches",
+      "expected": "Switches",
+      "actual": "Switches",
+      "success": true,
+      "raw_response": "\n\u003c!DOCTYPE html\u003e\n\u003chtml lang=\"en\" data-bs-theme=\"auto\"\u003e\n\u003chead\u003e\n    \u003cmeta charset=\"UTF-8\"\u003e\n    \u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"\u003e\n    \u003ctitle\u003eSwitches - CNOC\u003c/title\u003e\n    \n    \n    \u003clink href=\"https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css\" rel=\"stylesheet\"\u003e\n    \n    \u003clink href=\"https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css\" rel=\"stylesheet\"\u003e\n    \n    \u003cstyle\u003e\n         \n         \n        \n        .sidebar {\n  ...",
+      "http_status": 200,
+      "metadata": {
+        "description": "Switches CRD page",
+        "path": "/crds/switches"
+      }
+    },
+    {
+      "timestamp": "2025-08-25T02:10:09.826373696Z",
+      "endpoint": "http://localhost:8080/crds/vpcs",
+      "expected": "VPCs",
+      "actual": "VPCs",
+      "success": true,
+      "raw_response": "\n\u003c!DOCTYPE html\u003e\n\u003chtml lang=\"en\" data-bs-theme=\"auto\"\u003e\n\u003chead\u003e\n    \u003cmeta charset=\"UTF-8\"\u003e\n    \u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"\u003e\n    \u003ctitle\u003eVPCs - CNOC\u003c/title\u003e\n    \n    \n    \u003clink href=\"https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css\" rel=\"stylesheet\"\u003e\n    \n    \u003clink href=\"https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css\" rel=\"stylesheet\"\u003e\n    \n    \u003cstyle\u003e\n         \n         \n        \n        .sidebar {\n      ...",
+      "http_status": 200,
+      "metadata": {
+        "description": "VPCs CRD page",
+        "path": "/crds/vpcs"
+      }
+    },
+    {
+      "timestamp": "2025-08-25T02:10:09.837156866Z",
+      "endpoint": "http://localhost:8080/crds/connections",
+      "expected": "Connections",
+      "actual": "Connections",
+      "success": true,
+      "raw_response": "\n\u003c!DOCTYPE html\u003e\n\u003chtml lang=\"en\" data-bs-theme=\"auto\"\u003e\n\u003chead\u003e\n    \u003cmeta charset=\"UTF-8\"\u003e\n    \u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"\u003e\n    \u003ctitle\u003eConnections - CNOC\u003c/title\u003e\n    \n    \n    \u003clink href=\"https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css\" rel=\"stylesheet\"\u003e\n    \n    \u003clink href=\"https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css\" rel=\"stylesheet\"\u003e\n    \n    \u003cstyle\u003e\n         \n         \n        \n        .sidebar {...",
+      "http_status": 200,
+      "metadata": {
+        "description": "Connections CRD page",
+        "path": "/crds/connections"
+      }
+    },
+    {
+      "timestamp": "2025-08-25T02:10:09.847958347Z",
+      "endpoint": "http://localhost:8080/crds/external-attachments",
+      "expected": "External Attachments",
+      "actual": "External Attachments",
+      "success": true,
+      "raw_response": "\n\u003c!DOCTYPE html\u003e\n\u003chtml lang=\"en\" data-bs-theme=\"auto\"\u003e\n\u003chead\u003e\n    \u003cmeta charset=\"UTF-8\"\u003e\n    \u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"\u003e\n    \u003ctitle\u003eExternal Attachments - CNOC\u003c/title\u003e\n    \n    \n    \u003clink href=\"https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css\" rel=\"stylesheet\"\u003e\n    \n    \u003clink href=\"https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css\" rel=\"stylesheet\"\u003e\n    \n    \u003cstyle\u003e\n         \n         \n        \n        ....",
+      "http_status": 200,
+      "metadata": {
+        "description": "External Attachments CRD page",
+        "path": "/crds/external-attachments"
+      }
+    },
+    {
+      "timestamp": "2025-08-25T02:10:09.859685434Z",
+      "endpoint": "http://localhost:8080/crds/external-peerings",
+      "expected": "External Peerings",
+      "actual": "External Peerings",
+      "success": true,
+      "raw_response": "\n\u003c!DOCTYPE html\u003e\n\u003chtml lang=\"en\" data-bs-theme=\"auto\"\u003e\n\u003chead\u003e\n    \u003cmeta charset=\"UTF-8\"\u003e\n    \u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"\u003e\n    \u003ctitle\u003eExternal Peerings - CNOC\u003c/title\u003e\n    \n    \n    \u003clink href=\"https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css\" rel=\"stylesheet\"\u003e\n    \n    \u003clink href=\"https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css\" rel=\"stylesheet\"\u003e\n    \n    \u003cstyle\u003e\n         \n         \n        \n        .sid...",
+      "http_status": 200,
+      "metadata": {
+        "description": "External Peerings CRD page",
+        "path": "/crds/external-peerings"
+      }
+    },
+    {
+      "timestamp": "2025-08-25T02:10:09.871646267Z",
+      "endpoint": "http://localhost:8080/crds/ipv4-namespaces",
+      "expected": "IPv4 Namespaces",
+      "actual": "IPv4 Namespaces",
+      "success": true,
+      "raw_response": "\n\u003c!DOCTYPE html\u003e\n\u003chtml lang=\"en\" data-bs-theme=\"auto\"\u003e\n\u003chead\u003e\n    \u003cmeta charset=\"UTF-8\"\u003e\n    \u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"\u003e\n    \u003ctitle\u003eIPv4 Namespaces - CNOC\u003c/title\u003e\n    \n    \n    \u003clink href=\"https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css\" rel=\"stylesheet\"\u003e\n    \n    \u003clink href=\"https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css\" rel=\"stylesheet\"\u003e\n    \n    \u003cstyle\u003e\n         \n         \n        \n        .sideb...",
+      "http_status": 200,
+      "metadata": {
+        "description": "IPv4 Namespaces CRD page",
+        "path": "/crds/ipv4-namespaces"
+      }
+    },
+    {
+      "timestamp": "2025-08-25T02:10:09.882448558Z",
+      "endpoint": "http://localhost:8080/crds/vpc-attachments",
+      "expected": "VPC Attachments",
+      "actual": "VPC Attachments",
+      "success": true,
+      "raw_response": "\n\u003c!DOCTYPE html\u003e\n\u003chtml lang=\"en\" data-bs-theme=\"auto\"\u003e\n\u003chead\u003e\n    \u003cmeta charset=\"UTF-8\"\u003e\n    \u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"\u003e\n    \u003ctitle\u003eVPC Attachments - CNOC\u003c/title\u003e\n    \n    \n    \u003clink href=\"https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css\" rel=\"stylesheet\"\u003e\n    \n    \u003clink href=\"https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css\" rel=\"stylesheet\"\u003e\n    \n    \u003cstyle\u003e\n         \n         \n        \n        .sideb...",
+      "http_status": 200,
+      "metadata": {
+        "description": "VPC Attachments CRD page",
+        "path": "/crds/vpc-attachments"
+      }
+    },
+    {
+      "timestamp": "2025-08-25T02:10:09.893596457Z",
+      "endpoint": "http://localhost:8080/crds/vpc-peerings",
+      "expected": "VPC Peerings",
+      "actual": "VPC Peerings",
+      "success": true,
+      "raw_response": "\n\u003c!DOCTYPE html\u003e\n\u003chtml lang=\"en\" data-bs-theme=\"auto\"\u003e\n\u003chead\u003e\n    \u003cmeta charset=\"UTF-8\"\u003e\n    \u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"\u003e\n    \u003ctitle\u003eVPC Peerings - CNOC\u003c/title\u003e\n    \n    \n    \u003clink href=\"https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css\" rel=\"stylesheet\"\u003e\n    \n    \u003clink href=\"https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css\" rel=\"stylesheet\"\u003e\n    \n    \u003cstyle\u003e\n         \n         \n        \n        .sidebar ...",
+      "http_status": 200,
+      "metadata": {
+        "description": "VPC Peerings CRD page",
+        "path": "/crds/vpc-peerings"
+      }
+    },
+    {
+      "timestamp": "2025-08-25T02:10:09.906138324Z",
+      "endpoint": "http://localhost:8080/crds/switch-groups",
+      "expected": "Switch Groups",
+      "actual": "Switch Groups",
+      "success": true,
+      "raw_response": "\n\u003c!DOCTYPE html\u003e\n\u003chtml lang=\"en\" data-bs-theme=\"auto\"\u003e\n\u003chead\u003e\n    \u003cmeta charset=\"UTF-8\"\u003e\n    \u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"\u003e\n    \u003ctitle\u003eSwitch Groups - CNOC\u003c/title\u003e\n    \n    \n    \u003clink href=\"https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css\" rel=\"stylesheet\"\u003e\n    \n    \u003clink href=\"https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css\" rel=\"stylesheet\"\u003e\n    \n    \u003cstyle\u003e\n         \n         \n        \n        .sidebar...",
+      "http_status": 200,
+      "metadata": {
+        "description": "Switch Groups CRD page",
+        "path": "/crds/switch-groups"
+      }
+    },
+    {
+      "timestamp": "2025-08-25T02:10:09.919463392Z",
+      "endpoint": "http://localhost:8080/crds/vlan-namespaces",
+      "expected": "VLAN Namespaces",
+      "actual": "VLAN Namespaces",
+      "success": true,
+      "raw_response": "\n\u003c!DOCTYPE html\u003e\n\u003chtml lang=\"en\" data-bs-theme=\"auto\"\u003e\n\u003chead\u003e\n    \u003cmeta charset=\"UTF-8\"\u003e\n    \u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"\u003e\n    \u003ctitle\u003eVLAN Namespaces - CNOC\u003c/title\u003e\n    \n    \n    \u003clink href=\"https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css\" rel=\"stylesheet\"\u003e\n    \n    \u003clink href=\"https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css\" rel=\"stylesheet\"\u003e\n    \n    \u003cstyle\u003e\n         \n         \n        \n        .sideb...",
+      "http_status": 200,
+      "metadata": {
+        "description": "VLAN Namespaces CRD page",
+        "path": "/crds/vlan-namespaces"
+      }
+    }
+  ],
+  "system_hypothesis": "System appears to be functioning correctly - all pages show expected titles",
+  "next_steps": []
+}

@@ -1,0 +1,48 @@
+{
+  "name": "cnoc-e2e-testing-framework",
+  "version": "1.0.0",
+  "description": "CNOC Comprehensive E2E Testing Framework - FORGE TDD GREEN Phase",
+  "main": "index.js",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:debug": "playwright test --debug",
+    "test:ui": "playwright test --ui",
+    "test:states": "playwright test tests/states/",
+    "test:navigation": "playwright test tests/navigation/",
+    "test:crds": "playwright test tests/crds/",
+    "test:integration": "playwright test tests/integration/",
+    "test:visual": "playwright test tests/visual/",
+    "test:performance": "playwright test tests/performance/",
+    "test:websocket": "playwright test tests/websocket/",
+    "test:badges": "playwright test --grep @badges",
+    "test:critical": "playwright test --grep @critical",
+    "test:smoke": "playwright test --grep @smoke",
+    "report": "playwright show-report",
+    "install:browsers": "playwright install",
+    "install:deps": "playwright install-deps"
+  },
+  "keywords": [
+    "playwright",
+    "e2e",
+    "testing",
+    "cnoc",
+    "forge-tdd",
+    "state-based-testing",
+    "visual-regression"
+  ],
+  "author": "CNOC Development Team",
+  "license": "MIT",
+  "devDependencies": {
+    "@playwright/test": "^1.40.0",
+    "@types/node": "^20.0.0",
+    "typescript": "^5.0.0"
+  },
+  "dependencies": {
+    "axios": "^1.6.0",
+    "ws": "^8.14.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
