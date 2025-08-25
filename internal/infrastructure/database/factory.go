@@ -290,9 +290,15 @@ type DatabaseBackedGitOpsRepositoryService struct {
 }
 
 func (d *DatabaseBackedGitOpsRepositoryService) CreateRepository(ctx context.Context, request dto.CreateGitOpsRepositoryDTO) (*dto.GitOpsRepositoryDTO, error) {
-	// REAL IMPLEMENTATION: Actually persist to PostgreSQL database
+	// REAL IMPLEMENTATION: Actually persist to PostgreSQL database using UUID format for fabric foreign key compatibility
 	now := time.Now()
-	repoID := fmt.Sprintf("repo-%d", now.Unix())
+	
+	// Generate UUID format ID for PostgreSQL compatibility (Issues #38, #48)
+	var repoID string
+	err := d.db.QueryRow("SELECT gen_random_uuid()::text").Scan(&repoID)
+	if err != nil {
+		return nil, fmt.Errorf("failed to generate UUID: %w", err)
+	}
 	
 	repo := &dto.GitOpsRepositoryDTO{
 		ID:                  repoID,
