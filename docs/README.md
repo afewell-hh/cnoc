@@ -62,17 +62,19 @@
 
 ## Related Structures
 
-### Testing Framework: [../tests-new/](../tests-new/)
+### Testing Framework: [../test/](../test/)
 **Executable test suites aligned with documentation**
-- [e2e/](../tests-new/e2e/) - End-to-end test implementations
-- [system/](../tests-new/system/) - System-level integration tests
-- [integration/](../tests-new/integration/) - Component integration tests
+- [e2e/playwright/](../test/e2e/playwright/) - End-to-end browser automation tests
+- [web/](../test/web/) - Web interface unit tests
+- [integration/](../test/integration/) - Integration testing suites
+- [web/](../test/web/) - Web interface testing
 
-### Executable Specifications: [../specifications-new/](../specifications-new/)
-**BDD features and contract definitions**
-- [features/](../specifications-new/features/) - Gherkin feature files
-- [contracts/](../specifications-new/contracts/) - API and service contracts
-- [state/](../specifications-new/state/) - State validation specifications
+### Development Tools: [../](../)
+**Development and deployment tools**
+- [cmd/](../cmd/) - CLI application entry points  
+- [internal/](../internal/) - Core application modules
+- [web/](../web/) - Web interface templates and assets
+- [infrastructure/](../infrastructure/) - Infrastructure and deployment configuration
 
 ## Maintenance
 

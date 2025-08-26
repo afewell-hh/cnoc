@@ -168,31 +168,31 @@ CNOC development follows the FORGE (Formal Operations with Rigorous Guaranteed E
 
 This repository follows a comprehensive documentation strategy:
 
-- **[00-overview/](./00-overview/)** - Project overview and getting started guides
-- **[01-user-guides/](../01-user-guides/)** - End user documentation and tutorials
+- **[00-overview/](./)** - Project overview and getting started guides
+- **[01-specifications/](../01-specifications/)** - System specifications and contracts
 - **[02-architecture/](../02-architecture/)** - Architecture decisions and technical documentation
 - **[03-operations/](../03-operations/)** - Deployment, configuration, and operational guides
 - **[04-testing/](../04-testing/)** - Testing strategies, frameworks, and validation suites
 - **[05-evidence/](../05-evidence/)** - FORGE evidence, audit reports, and validation results
-- **[06-integration/](../06-integration/)** - Integration guides and API documentation
+- **[05-evidence/](../05-evidence/)** - Implementation evidence and audit reports
 
 ## Support and Contributing
 
 ### Contributing
 
-Please read our [Contributing Guide](CONTRIBUTING.md) for details on our code of conduct and the process for submitting pull requests.
+Please read our [Contributing Guide](../CONTRIBUTING.md) for details on our code of conduct and the process for submitting pull requests.
 
 ### Support
 
 For support and questions:
 - Create an issue in the GitHub repository
 - Contact the development team at cnoc-dev@hedgehog.com
-- View the comprehensive documentation in [docs-new/](../README.md)
+- View the comprehensive documentation in [docs/](../README.md)
 
 ### Development Resources
 
 - **Live System Status**: [Dashboard](http://localhost:8080) (when running locally)
-- **API Documentation**: [Integration Guide](../06-integration/api/)
+- **API Documentation**: [API Contracts](../01-specifications/api-contracts/)
 - **Testing Guide**: [Testing Framework](../04-testing/)
 - **Deployment Guide**: [Operations](../03-operations/)
 
